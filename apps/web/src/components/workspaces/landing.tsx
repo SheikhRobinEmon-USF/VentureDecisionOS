@@ -8,6 +8,7 @@ import { fmtDate } from "@/lib/format";
 import { WORKSPACES } from "../shell";
 import { ClaimStatus, LabelTag, Pill } from "../ui";
 import { DecisionBadge } from "./decision-parts";
+import { useMounted } from "../page";
 
 const PRINCIPLES = [
   ["Evidence before prose", "Every factual claim is verified against an immutable snapshot, or labeled hypothesis, unverified, contradicted or missing."],
@@ -17,13 +18,14 @@ const PRINCIPLES = [
 ];
 
 export function Landing() {
+  const mounted = useMounted();
   const list = useVentureList();
   const featured = list.data?.find((v) => v.id === "clinicflow") ?? list.data?.[0];
   const v = useVenture(featured?.id ?? null);
   const ev = useEvaluation(featured?.id ?? null);
   const wdi = v.data?.sources.find((s) => s.kind === "OFFICIAL_API");
   const counts = (v.data?.claims ?? []).reduce<Record<string, number>>((a, c) => ((a[c.state] = (a[c.state] ?? 0) + 1), a), {});
-  const q = featured ? `?venture=${featured.id}` : "";
+  const q = mounted && featured ? `?venture=${featured.id}` : "";
   return (
     <div className="space-y-16">
       <section className="grid gap-10 pt-4 lg:grid-cols-[1.25fr_1fr] lg:items-end">
@@ -44,19 +46,19 @@ export function Landing() {
           <div aria-hidden className="pointer-events-none absolute -top-24 -right-24 h-56 w-56 rounded-full bg-amber/10 blur-3xl" />
           <div className="flex items-center justify-between gap-3">
             <p className="eyebrow">Featured venture</p>
-            {featured ? <LabelTag label={featured.label} /> : null}
+            {mounted && featured ? <LabelTag label={featured.label} /> : null}
           </div>
-          <h2 className="mt-2 font-display text-2xl font-semibold">{featured?.name ?? "Loading"}</h2>
-          <p className="mt-1 text-sm text-ink-2">{featured?.idea}</p>
-          <div className="mt-5 flex flex-wrap gap-1.5">{Object.entries(counts).map(([s, n]) => <span key={s} className="inline-flex items-center gap-1"><ClaimStatus state={s} /><span className="font-mono text-xs text-muted">{n}</span></span>)}</div>
+          <h2 className="mt-2 font-display text-2xl font-semibold">{mounted ? featured?.name ?? "Loading" : "Loading"}</h2>
+          <p className="mt-1 text-sm text-ink-2">{mounted ? featured?.idea : null}</p>
+          <div className="mt-5 flex flex-wrap gap-1.5">{(mounted ? Object.entries(counts) : []).map(([s, n]) => <span key={s} className="inline-flex items-center gap-1"><ClaimStatus state={s} /><span className="font-mono text-xs text-muted">{n}</span></span>)}</div>
           <div className="mt-5 flex items-center justify-between gap-3 border-t border-line pt-4">
             <div>
               <p className="eyebrow">System recommendation</p>
-              <div className="mt-1">{ev.data ? <DecisionBadge d={ev.data.decision.recommendation} /> : <span className="text-sm text-muted">computing</span>}</div>
+              <div className="mt-1">{mounted && ev.data ? <DecisionBadge d={ev.data.decision.recommendation} /> : <span className="text-sm text-muted">computing</span>}</div>
             </div>
             <Link href={`/decision/${q}`} className="btn">Why <ArrowRight size={14} aria-hidden /></Link>
           </div>
-          {wdi ? (
+          {mounted && wdi ? (
             <p className="mt-4 flex items-start gap-2 text-xs text-muted"><Database size={13} aria-hidden className="mt-0.5 text-mineral" />
               Official indicators: {wdi.publisher}, snapshot retrieved {fmtDate(wdi.retrieved_at)} (SHA-256 {wdi.text_sha256?.slice(0, 12)}).</p>
           ) : null}
@@ -64,7 +66,7 @@ export function Landing() {
       </section>
 
       <section aria-labelledby="ws-title">
-        <div className="mb-6 flex items-end justify-between gap-4"><h2 id="ws-title" className="font-display text-2xl font-semibold">Seven workspaces, one evidence trail</h2><Pill tone="amber">{list.data?.length ?? 0} ventures loaded</Pill></div>
+        <div className="mb-6 flex items-end justify-between gap-4"><h2 id="ws-title" className="font-display text-2xl font-semibold">Seven workspaces, one evidence trail</h2><Pill tone="amber">{mounted ? list.data?.length ?? 0 : 0} ventures loaded</Pill></div>
         <ol className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {WORKSPACES.map((w, i) => {
             const Icon = w.icon;

@@ -68,7 +68,7 @@ function Matrix({ r, v }: { r: RoundEvaluation; v: Venture }) {
   if (!rows.length) return <EmptyState title="No material claims in this bundle" />;
   const cell = (x: string | null) => <span className={cx("font-mono text-xs font-semibold", x ? VERDICT_TONE[x] : "text-faint")}>{x ? human(x) : "not reviewed"}</span>;
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
       <table className="data-table">
         <caption>Support matrix over the frozen bundle. Agreement counts only supported material claims that both independent reviewers evaluated.</caption>
         <thead><tr><th scope="col">Claim</th><th scope="col">Evidence state</th><th scope="col">Reviewer A</th><th scope="col">Reviewer B</th><th scope="col">Skeptic</th><th scope="col">Board</th></tr></thead>

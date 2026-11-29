@@ -23,7 +23,7 @@ function CountryPairComparison({ obs, countries, v }: { obs: Evidence[]; countri
   const src = v.sources.find((s) => s.kind === "OFFICIAL_API");
   const get = (code: string, c: string) => obs.find((o) => o.indicator === code && o.geography === c);
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
       <table className="data-table">
         <caption>Official indicators with definition, unit and vintage. Missing values show as missing, never zero.</caption>
         <thead><tr><th scope="col">Indicator</th>{countries.map((c) => <th key={c} scope="col" className="num">{NAMES[c]}</th>)}</tr></thead>
@@ -90,7 +90,7 @@ function FxVsPpp({ obs }: { obs: Evidence[] }) {
 function UnitEconomics({ v }: { v: Venture }) {
   const results = useQueries({ queries: v.scenarios.map((s) => ({ queryKey: ["compute", s.id, s.inputs], queryFn: () => getGateway().compute(s.inputs) })) });
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
       <table className="data-table">
         <caption>Unit economics per saved scenario version, computed by the deterministic engine in each scenario&apos;s own currency.</caption>
         <thead><tr><th scope="col">Scenario</th><th scope="col">Currency</th><th scope="col" className="num">Price / mo</th><th scope="col" className="num">Variable / mo</th><th scope="col" className="num">Contribution margin</th><th scope="col" className="num">Break-even customers</th><th scope="col" className="num">LTV / CAC</th><th scope="col">FX</th></tr></thead>
@@ -130,7 +130,7 @@ function Provenance({ v }: { v: Venture }) {
     ["Starting cash", s.inputs.starting_cash, "stock", "cash"],
   ];
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
       <table className="data-table">
         <caption>Every input carries unit, frequency, category, geography and source. Base scenario {s.name} v{s.version}.</caption>
         <thead><tr><th scope="col">Input</th><th scope="col" className="num">Value</th><th scope="col">Unit and frequency</th><th scope="col">Category</th><th scope="col">Source</th></tr></thead>

@@ -24,3 +24,5 @@ data/analytics/
 *.safetensors
 apps/web/next-env.d.ts
 apps/web/public/demo-data/*.json
+out-demo/
+out-local/

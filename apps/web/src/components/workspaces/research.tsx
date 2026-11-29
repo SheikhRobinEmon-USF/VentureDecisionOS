@@ -39,7 +39,7 @@ function ClaimsTable({ v }: { v: Venture }) {
           </button>
         ))}
       </div>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
         <table className="data-table">
           <caption>Every factual or numerical claim with its verification state. Only verified or estimated claims count as supporting evidence.</caption>
           <thead><tr><th scope="col">State</th><th scope="col">Claim</th><th scope="col">Scope</th><th scope="col">Citation</th><th scope="col">Weight</th><th scope="col"><span className="sr-only">Details</span></th></tr></thead>
@@ -188,7 +188,7 @@ function Overview({ v }: { v: Venture }) {
 function Sources({ v }: { v: Venture }) {
   const { open } = useDrawer();
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
       <table className="data-table">
         <caption>Source registry for this venture. A missing or blocked source is listed as a gap, not as evidence.</caption>
         <thead><tr><th scope="col">Publisher</th><th scope="col">Status</th><th scope="col">Retrieved</th><th scope="col">License</th><th scope="col">Digest</th><th scope="col"><span className="sr-only">Open</span></th></tr></thead>
@@ -213,7 +213,7 @@ function Competitors({ v }: { v: Venture }) {
   return (
     <div className="space-y-4">
       <Notice tone="info" title="Mock archetypes, not real companies">These are unnamed illustrative competitor types. No competitor names or pricing are shown until an official pricing page is snapshotted.</Notice>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
         <table className="data-table">
           <caption>Competitive landscape archetypes</caption>
           <thead><tr><th scope="col">Archetype</th><th scope="col">Positioning</th><th scope="col">Strength</th><th scope="col">Weakness</th><th scope="col">Pricing</th></tr></thead>
@@ -260,7 +260,7 @@ function MarketModel({ v }: { v: Venture }) {
     <div className="space-y-4">
       <Notice tone={m.status === "ESTABLISHED" ? "info" : "warn"} title={m.status === "ESTABLISHED" ? "Bottom-up market model" : "No market size is asserted"}>{m.note}</Notice>
       <p className="font-mono text-sm text-ink">{m.formula}</p>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
         <table className="data-table">
           <caption>Market-sizing inputs. Missing inputs block the calculation and are never zero-filled.</caption>
           <thead><tr><th scope="col">Input</th><th scope="col" className="num">Value</th><th scope="col">State</th><th scope="col">Claim</th></tr></thead>

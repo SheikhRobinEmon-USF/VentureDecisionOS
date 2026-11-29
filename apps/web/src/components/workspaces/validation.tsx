@@ -33,7 +33,7 @@ function Experiments({ v }: { v: Venture }) {
   return (
     <div className="space-y-5">
       {v.experiments.length ? (
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
           <table className="data-table">
             <caption>Manual experiment log. Recording only: no outreach, survey or ad automation exists in this product.</caption>
             <thead><tr><th scope="col">Experiment</th><th scope="col">Measure</th><th scope="col">Gates</th><th scope="col">Status</th><th scope="col">Outcome evidence</th></tr></thead>

@@ -63,7 +63,7 @@ function Results({ r, currency }: { r: ScenarioResult; currency: string }) {
         <Chart label={`Monthly revenue, operating result and cash balance over ${r.months} months. The same numbers are in the table below.`} categories={cats} series={series} yFormatter={fmt} />
         <details className="mt-4">
           <summary className="cursor-pointer text-sm font-semibold text-amber">Monthly table</summary>
-          <div className="mt-3 max-h-[28rem] overflow-auto">
+          <div className="mt-3 max-h-[28rem] overflow-auto" tabIndex={0} role="region" aria-label="Monthly table, scrollable">
             <table className="data-table">
               <caption>Deterministic monthly model, engine {r.engine_version}. Customers are expected counts (4 dp); money is rounded half-even to cents each month.</caption>
               <thead><tr>{["Month", "Customers", "New", "Churned", "Revenue", "Variable", "Fixed + steps", "Acquisition", "Operating", "Net cash", "Cash end"].map((h) => <th key={h} scope="col" className="num">{h}</th>)}</tr></thead>
@@ -75,7 +75,7 @@ function Results({ r, currency }: { r: ScenarioResult; currency: string }) {
       <Card title="Sensitivity" eyebrow="Each driver at 80% and 120%">
         <div className="grid gap-6 lg:grid-cols-2">
           <Chart horizontal height={260} label="Ending-cash swing by driver; detail in the adjacent table" categories={sens.map((x) => human(x.driver).replace(" monthly", ""))} series={sensSeries} yFormatter={fmt} />
-          <div className="overflow-x-auto"><table className="data-table">
+          <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table"><table className="data-table">
             <caption>Ending cash when one driver moves 20% down or up, others fixed.</caption>
             <thead><tr><th scope="col">Driver</th><th scope="col" className="num">at 80%</th><th scope="col" className="num">at 120%</th><th scope="col" className="num">Swing</th></tr></thead>
             <tbody>{sens.map((x) => <tr key={x.driver}><td>{human(x.driver)}</td><td className="num">{fmtNum(x.low.ending_cash, 0)}</td><td className="num">{fmtNum(x.high.ending_cash, 0)}</td><td className="num">{fmtNum(x.ending_cash_swing, 0)}</td></tr>)}</tbody>
@@ -102,7 +102,7 @@ function Compare({ v }: { v: Venture }) {
         <Field label="Version B" htmlFor="cmp-b"><select id="cmp-b" className="field" value={b} onChange={(e) => setB(e.target.value)}>{v.scenarios.map((s) => <option key={s.id} value={s.id}>{s.name} v{s.version}</option>)}</select></Field>
       </div>
       {ra && rb ? (
-        <div className="overflow-x-auto"><table className="data-table">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table"><table className="data-table">
           <caption>Side-by-side comparison of two saved scenario versions. Different currencies are compared only through the USD row, which uses each version&apos;s own dated FX input.</caption>
           <thead><tr><th scope="col">Metric</th><th scope="col" className="num">A: {ra.s.name} v{ra.s.version}</th><th scope="col" className="num">B: {rb.s.name} v{rb.s.version}</th></tr></thead>
           <tbody>{rows.map(([l, f]) => <tr key={l}><td>{l}</td><td className="num">{f(ra)}</td><td className="num">{f(rb)}</td></tr>)}</tbody>
@@ -117,13 +117,15 @@ function Inner({ v }: { v: Venture }) {
   const selected = v.scenarios.find((s) => s.id === selId);
   const [draft, setDraft] = useState<ScenarioInputs | null>(selected?.inputs ?? null);
   const [saveMsg, setSaveMsg] = useState<{ ok: boolean; text: string } | null>(null);
-  useEffect(() => { setDraft(selected?.inputs ?? null); setSaveMsg(null); }, [selId]); // eslint-disable-line react-hooks/exhaustive-deps
+  const selectedKey = selected?.id ?? null;
+  useEffect(() => { if (selected) setDraft(selected.inputs); }, [selectedKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const save = useVentureMutation(v.id, (args: { name: string; inputs: ScenarioInputs; parent: string | null }) => getGateway().saveScenario(v.id, args.name, args.inputs, args.parent));
   const computed = useMemo(() => {
     if (!draft) return null;
     try { return { r: runScenario(draft) }; } catch (e) { return { error: e instanceof ScenarioError ? e.message : String(e) }; }
   }, [draft]);
-  if (!selected || !draft) return <Notice tone="info" title="No scenarios yet">Save a scenario from the Economics Lab or add one to this venture.</Notice>;
+  if (!v.scenarios.length) return <Notice tone="info" title="No scenarios yet">Save a scenario through the API or Economics Lab to start simulating this venture.</Notice>;
+  if (!selected || !draft) return <p role="status" className="p-6 text-sm text-muted">Loading scenario version…</p>;
   const set = (key: NumKey, value: string) => setDraft((d) => (d ? { ...d, [key]: value.trim() } : d));
   const dirty = JSON.stringify(draft) !== JSON.stringify(selected.inputs);
   const onSave = async () => {
@@ -143,7 +145,7 @@ function Inner({ v }: { v: Venture }) {
         <aside className="space-y-4 xl:sticky xl:top-20 xl:self-start">
           <Card>
             <div className="space-y-4">
-              <Field label="Scenario version" htmlFor="sim-sel"><select id="sim-sel" className="field" value={selId} onChange={(e) => setSelId(e.target.value)}>{v.scenarios.map((s) => <option key={s.id} value={s.id}>{s.name} v{s.version} ({s.inputs.currency})</option>)}</select></Field>
+              <Field label="Scenario version" htmlFor="sim-sel"><select id="sim-sel" className="field" value={selId} onChange={(e) => { setSelId(e.target.value); setSaveMsg(null); }}>{v.scenarios.map((s) => <option key={s.id} value={s.id}>{s.name} v{s.version} ({s.inputs.currency})</option>)}</select></Field>
               <div className="flex flex-wrap items-center gap-2"><LabelTag label={selected.label} />{selected.note ? <span className="text-xs text-muted">{selected.note}</span> : null}</div>
               <Field label="Months" htmlFor="sim-months"><select id="sim-months" className="field" value={draft.months} onChange={(e) => setDraft({ ...draft, months: Number(e.target.value) })}>{[6, 12, 18, 24].map((m) => <option key={m} value={m}>{m}</option>)}</select></Field>
               {SLIDERS.map((k) => <ScenarioSlider key={k.key} k={k} inputs={draft} onChange={set} />)}

@@ -54,11 +54,21 @@ function VenturePicker() {
   );
 }
 
+function NavLinksWithQuery({ onNavigate }: { onNavigate?: () => void }) {
+  const v = useSearchParams().get("venture");
+  return <NavLinksBase onNavigate={onNavigate} q={v ? `?venture=${encodeURIComponent(v)}` : ""} />;
+}
+
 function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+  return (
+    <Suspense fallback={<NavLinksBase onNavigate={onNavigate} q="" />}>
+      <NavLinksWithQuery onNavigate={onNavigate} />
+    </Suspense>
+  );
+}
+
+function NavLinksBase({ onNavigate, q }: { onNavigate?: () => void; q: string }) {
   const path = usePathname();
-  const params = useSearchParams();
-  const v = params.get("venture");
-  const q = v ? `?venture=${encodeURIComponent(v)}` : "";
   const active = (href: string) => path === href || path === `${href}/`;
   return (
     <nav aria-label="Workspaces" className="flex flex-col gap-1">
@@ -142,7 +152,7 @@ function Chrome({ children }: { children: ReactNode }) {
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-bg/80 px-4 py-2.5 backdrop-blur md:px-8" data-print-hide>
             <button type="button" className="btn px-2! lg:hidden" onClick={() => setOpen(true)} aria-label="Open navigation" aria-expanded={open}><Menu size={16} /></button>
-            <VenturePicker />
+            <Suspense fallback={<div className="h-9 w-48 rounded-lg bg-surface-2" aria-hidden />}><VenturePicker /></Suspense>
             <div className="ml-auto flex items-center gap-2">
               <button type="button" className="btn px-2!" onClick={toggle} aria-label={theme === "ink" ? "Switch to light theme" : "Switch to dark theme"}>
                 {theme === "ink" ? <Sun size={16} aria-hidden /> : <Moon size={16} aria-hidden />}
@@ -157,15 +167,11 @@ function Chrome({ children }: { children: ReactNode }) {
           </footer>
         </div>
       </div>
-      <CitationDrawer />
+      <Suspense fallback={null}><CitationDrawer /></Suspense>
     </div>
   );
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
-  return (
-    <Suspense fallback={<div className="p-8 text-sm text-muted">Loading…</div>}>
-      <Chrome>{children}</Chrome>
-    </Suspense>
-  );
+  return <Chrome>{children}</Chrome>;
 }

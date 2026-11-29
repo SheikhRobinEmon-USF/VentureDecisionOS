@@ -53,7 +53,7 @@ function Rubric({ v, ev, draft, setDraft }: { v: Venture; ev: VentureEvaluation;
         <div className="h-full bg-mineral" style={{ width: `${Number(r.coverage) * 100}%` }} />
         <div aria-hidden className="absolute inset-y-0 w-0.5 bg-amber" style={{ left: `${Number(r.coverage_threshold) * 100}%` }} />
       </div>
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
         <table className="data-table">
           <caption>Readiness rubric {r.rubric_version}. A dimension counts only with verified or estimated supporting evidence; otherwise it is excluded, never imputed as zero.</caption>
           <thead><tr><th scope="col">Dimension</th><th scope="col" className="num">Weight</th><th scope="col">Level 0 to 4</th><th scope="col">Evidence</th><th scope="col">Counted</th><th scope="col" className="num">Points</th></tr></thead>

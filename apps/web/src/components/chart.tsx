@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
+import { useTheme } from "@/providers/app-providers";
 
 export interface Series { name: string; data: (number | null)[]; kind?: "line" | "bar"; color?: string; area?: boolean; yAxis?: 0 | 1; dashed?: boolean }
 
@@ -11,6 +12,7 @@ const cssVar = (name: string) => getComputedStyle(document.documentElement).getP
  */
 export function Chart({ categories, series, label, height = 300, yFormatter, horizontal }: { categories: string[]; series: Series[]; label: string; height?: number; yFormatter?: (v: number) => string; horizontal?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
+  const { theme } = useTheme();
   useEffect(() => {
     let disposed = false;
     let chart: { dispose: () => void; resize: () => void; setOption: (o: unknown) => void } | null = null;
@@ -44,6 +46,6 @@ export function Chart({ categories, series, label, height = 300, yFormatter, hor
       ro.observe(ref.current);
     })();
     return () => { disposed = true; ro?.disconnect(); chart?.dispose(); };
-  }, [categories, series, yFormatter, horizontal]);
+  }, [categories, series, yFormatter, horizontal, theme]);
   return <div ref={ref} role="img" aria-label={label} style={{ height }} className="w-full" />;
 }

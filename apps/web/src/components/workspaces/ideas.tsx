@@ -143,7 +143,7 @@ export function IdeasWorkspace() {
         Compare ventures, start from an authored prompt, or describe your own. Nothing here is a validated opportunity.
       </SectionHeader>
       <Card title="Venture comparison" eyebrow="Your workspace">
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
           <table className="data-table">
             <caption>Claims by verification state and the current deterministic recommendation for each venture.</caption>
             <thead><tr><th scope="col">Venture</th><th scope="col">Industry</th><th scope="col">Markets</th><th scope="col">Stage</th><th scope="col" className="num">Claims</th><th scope="col" className="num">Verified or estimated</th><th scope="col">Recommendation</th></tr></thead>

@@ -1,0 +1,86 @@
+import { expect, test } from "@playwright/test";
+import { axe, watch } from "./helpers";
+
+const API = "http://127.0.0.1:8000";
+
+test.describe.configure({ mode: "serial" });
+
+test("local: health, capabilities and honest model availability", async ({ page }) => {
+  const w = watch(page, "http://127.0.0.1:3000", [API]);
+  await page.goto("/settings/");
+  await expect(page.getByText("LOCAL", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText(/Health:/)).toContainText("ok");
+  await page.goto("/review/?venture=clinicflow");
+  await expect(page.getByText("Insufficient model diversity")).toBeVisible();
+  await axe(page);
+  expect(w.foreign).toEqual([]);
+  expect(w.errors).toEqual([]);
+});
+
+test("local golden walkthrough: venture, evidence, research, review, economics, forecast, decision, export", async ({ page, request }) => {
+  await page.goto("/ideas/");
+  await page.getByLabel("Venture name").fill("E2E Venture");
+  await page.getByLabel("Plain-language idea").fill("A workflow tool tested end to end in local mode.");
+  await page.getByLabel("Bangladesh").check();
+  await page.getByRole("button", { name: "Create venture" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "E2E Venture" })).toBeVisible();
+  const vid = new URL(page.url()).searchParams.get("venture")!;
+
+  // Evidence: a verified claim against the pinned snapshot, and a rejected paraphrase.
+  await page.goto(`/research/?venture=${vid}`);
+  await page.getByRole("tab", { name: "Add evidence" }).click();
+  await page.getByLabel("Claim", { exact: true }).fill("Bangladesh internet use 2024");
+  await page.getByLabel("Exact quotation from the snapshot").fill("Bangladesh (BGD) 2024: Individuals using the Internet (% of population) = 53.42171316");
+  await page.getByLabel("Value").fill("53.4");
+  await page.getByLabel("Unit").fill("% of population");
+  await page.getByLabel("Period").fill("2024");
+  await page.getByLabel("Geography").selectOption("BD");
+  await page.getByRole("button", { name: "Propose and verify" }).click();
+  await expect(page.getByText("Saved as verified")).toBeVisible();
+
+  // Research run: a blocked URL is shown as blocked, nothing invented.
+  await page.getByLabel(/Permitted source URLs/).fill("https://169.254.169.254/latest/meta-data");
+  const runReq = page.waitForResponse((r) => r.url().includes("/research-runs") && r.request().method() === "POST");
+  await page.getByRole("button", { name: "Start research run" }).click();
+  await runReq;
+  await expect(page.getByText(/FORBIDDEN_HOST|IP_LITERAL/)).toBeVisible({ timeout: 30_000 });
+
+  // Review without configured models: saved honestly as unavailable.
+  await page.goto(`/review/?venture=${vid}`);
+  await page.getByRole("button", { name: "Start new review round" }).click();
+  await expect(page.getByText("Model unavailable")).toBeVisible();
+  await expect(page.getByText("Limited independence").first()).toBeVisible();
+
+  // Economics: save a scenario through the API engine, then simulate and save a version.
+  const created = await request.post(`${API}/api/v1/ventures/${vid}/scenarios`, { data: { name: "Base", inputs: { currency: "BDT", months: 12, starting_customers: "0", new_customers_per_month: "50", monthly_churn_rate: "0.05", price_per_customer_monthly: "199", variable_cost_per_customer_monthly: "40", fixed_costs_monthly: "90000", cac_per_new_customer: "300", starting_cash: "1500000", fx: { usd_to_local: "121.920836605034", rate_date: "2025 annual average", source_id: "ev-wdi-PA.NUS.FCRF-BD" } } } });
+  expect(created.status()).toBe(201);
+  await page.goto(`/simulator/?venture=${vid}`);
+  await page.getByLabel("Fixed operating costs / month exact value").fill("100000");
+  await page.getByRole("button", { name: /Save as v2/ }).click();
+  await expect(page.getByText("Saved Base v2. The previous version is unchanged.")).toBeVisible();
+
+  // Forecast: define, lock, attempt to mutate (409), successor, outcome.
+  await page.goto(`/validation/?venture=${vid}`);
+  await page.getByLabel("Observation start").fill("2027-01-01");
+  await page.getByLabel("Deadline").fill("2027-03-31");
+  await page.getByRole("button", { name: "Define event" }).click();
+  await page.getByText("Lock a successor version", { exact: true }).click();
+  await page.getByLabel("Rationale").fill("first lock");
+  await page.getByRole("button", { name: "Lock version 1" }).click();
+  await expect(page.getByText(/Hash chain verified in your browser \(1 version\)/)).toBeVisible();
+  await page.getByRole("button", { name: "Try to edit version 1" }).click();
+  await expect(page.getByText("Rejected: locked versions are append-only")).toBeVisible();
+  await page.getByRole("button", { name: "Lock version 2" }).click();
+  await expect(page.getByText(/Hash chain verified in your browser \(2 versions\)/)).toBeVisible();
+  await page.getByText("Record an outcome", { exact: true }).click();
+  await page.getByRole("button", { name: "Record outcome" }).click();
+  await expect(page.getByText("Outcome recorded")).toBeVisible();
+
+  // Decision and export.
+  await page.goto(`/decision/?venture=${vid}`);
+  await expect(page.getByText("Decision gates")).toBeVisible();
+  const [md] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Markdown" }).click()]);
+  const text = await (await md.createReadStream()).toArray().then((c) => Buffer.concat(c).toString());
+  expect(text).toContain("# E2E Venture: research dossier");
+  expect(text).toContain("Bangladesh internet use 2024");
+});
