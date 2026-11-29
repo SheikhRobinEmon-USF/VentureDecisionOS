@@ -1,6 +1,5 @@
 "use client";
 import { ArrowRight, Database, ShieldCheck } from "lucide-react";
-import { motion } from "motion/react";
 import Link from "next/link";
 import { useEvaluation, useVenture, useVentureList } from "@/hooks/data";
 import { APP_MODE } from "@/lib/config";
@@ -31,9 +30,9 @@ export function Landing() {
       <section className="grid gap-10 pt-4 lg:grid-cols-[1.25fr_1fr] lg:items-end">
         <div>
           <p className="eyebrow mb-4">Venture research workbench {APP_MODE === "demo" ? "(public demo)" : "(local)"}</p>
-          <motion.h1 initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5 }} className="font-display text-[2.6rem] leading-[1.02] font-semibold tracking-tight text-ink md:text-[4.2rem]">
+          <h1 className="font-display text-[2.6rem] leading-[1.02] font-semibold tracking-tight text-ink md:text-[4.2rem]">
             Know what the evidence says, <em className="text-amber not-italic">and what it doesn&apos;t.</em>
-          </motion.h1>
+          </h1>
           <p className="mt-6 max-w-2xl text-lg leading-relaxed text-ink-2">
             Move from persuasive AI reports to auditable decisions. Venture Decision OS separates sourced facts from assumptions, lets independent reviewers disagree in the open, runs deterministic US and Bangladesh economics, and locks forecasts you can score later.
           </p>

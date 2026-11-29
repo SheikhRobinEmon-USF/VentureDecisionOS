@@ -9,7 +9,7 @@ export function WithVenture({ children }: { children: (v: Venture) => ReactNode 
   const id = useVentureId();
   const q = useVenture(id);
   if (!id) return <EmptyState title="No venture selected">Create one in Idea Discovery or pick a sample from the selector above.</EmptyState>;
-  if (q.isLoading) return <Loading label="Loading venture" />;
+  if (q.isLoading) return <div className="min-h-[60vh]"><Loading label="Loading venture" /></div>;
   if (q.isError) return <ErrorState error={q.error} retry={() => q.refetch()} />;
   if (!q.data) return null;
   return <>{children(q.data)}</>;
@@ -22,7 +22,7 @@ export function useMounted() {
 }
 
 function MountGate({ children }: { children: ReactNode }) {
-  return useMounted() ? <>{children}</> : <Loading />;
+  return useMounted() ? <>{children}</> : <div className="min-h-[60vh]"><Loading /></div>;
 }
 
 /** Data-driven workspace: static shell is prerendered, the workspace renders on the client after mount. */

@@ -158,9 +158,9 @@ function Inner({ v }: { v: Venture }) {
         ))}
       </div>
       <Card title="Country comparison" eyebrow="Official indicators">
-        {ind.isLoading ? <Loading /> : ind.isError ? <ErrorState error={ind.error} retry={() => ind.refetch()} /> : <><CountryPairComparison obs={ind.data!.observations} countries={countries} v={v} /><p className="mt-2 text-xs text-muted">{ind.data!.note} The ICP benchmark cycle is 2021; later PPP years are World Bank extrapolations.</p></>}
+        {ind.isLoading ? <div className="min-h-[34rem]"><Loading /></div> : ind.isError ? <ErrorState error={ind.error} retry={() => ind.refetch()} /> : <><CountryPairComparison obs={ind.data!.observations} countries={countries} v={v} /><p className="mt-2 text-xs text-muted">{ind.data!.note} The ICP benchmark cycle is 2021; later PPP years are World Bank extrapolations.</p></>}
       </Card>
-      <Card title="FX versus PPP" eyebrow="Interactive explainer">{ind.data ? <FxVsPpp obs={ind.data.observations} /> : <Loading />}</Card>
+      <Card title="FX versus PPP" eyebrow="Interactive explainer">{ind.data ? <FxVsPpp obs={ind.data.observations} /> : <div className="min-h-[16rem]"><Loading /></div>}</Card>
       <Card title="Unit economics by scenario" eyebrow="Deterministic engine"><UnitEconomics v={v} /></Card>
       <Card title="Provenance of economic inputs" eyebrow="Base scenario"><Provenance v={v} /></Card>
     </div>

@@ -203,24 +203,28 @@ function withFactor(raw: ScenarioInputs, field: (typeof SENSITIVITY_DRIVERS)[num
   return { ...raw, [field]: plain(v) };
 }
 
+/** One sensitivity entry: the driver at 80% and 120% with everything else fixed. */
+export function sensitivityFor(raw: ScenarioInputs, driver: (typeof SENSITIVITY_DRIVERS)[number], baseEndingCash: string): SensitivityEntry {
+  const low = runScenario(withFactor(raw, driver, "0.8"), { sensitivity: false }).summary;
+  const high = runScenario(withFactor(raw, driver, "1.2"), { sensitivity: false }).summary;
+  const swing = new D(high.ending_cash).minus(low.ending_cash).abs();
+  return {
+    driver,
+    low: { ending_cash: low.ending_cash, break_even_customers: low.break_even_customers },
+    high: { ending_cash: high.ending_cash, break_even_customers: high.break_even_customers },
+    ending_cash_swing: s(swing)!, base_ending_cash: s(new D(baseEndingCash))!,
+  };
+}
+
+export const sortSensitivity = (sens: SensitivityEntry[]) =>
+  [...sens].sort((a, b) => { const c = new D(b.ending_cash_swing).cmp(a.ending_cash_swing); return c !== 0 ? c : a.driver < b.driver ? -1 : a.driver > b.driver ? 1 : 0; });
+
 export function runScenario(raw: ScenarioInputs, opts: { sensitivity?: boolean } = {}): ScenarioResult {
   const n = normalizeInputs(raw);
   const rows = simulate(n);
   const result: ScenarioResult = { engine_version: ENGINE_VERSION, currency: n.currency, months: n.months, rows: rows.map(rowOut), summary: summary(n, rows) };
   if (opts.sensitivity ?? true) {
-    const sens: SensitivityEntry[] = SENSITIVITY_DRIVERS.map((driver) => {
-      const low = runScenario(withFactor(raw, driver, "0.8"), { sensitivity: false }).summary;
-      const high = runScenario(withFactor(raw, driver, "1.2"), { sensitivity: false }).summary;
-      const swing = new D(high.ending_cash).minus(low.ending_cash).abs();
-      return {
-        driver,
-        low: { ending_cash: low.ending_cash, break_even_customers: low.break_even_customers },
-        high: { ending_cash: high.ending_cash, break_even_customers: high.break_even_customers },
-        ending_cash_swing: s(swing)!, base_ending_cash: s(new D(result.summary.ending_cash))!,
-      };
-    });
-    sens.sort((a, b) => { const c = new D(b.ending_cash_swing).cmp(a.ending_cash_swing); return c !== 0 ? c : a.driver < b.driver ? -1 : a.driver > b.driver ? 1 : 0; });
-    result.sensitivity = sens;
+    result.sensitivity = sortSensitivity(SENSITIVITY_DRIVERS.map((driver) => sensitivityFor(raw, driver, result.summary.ending_cash)));
   }
   return result;
 }

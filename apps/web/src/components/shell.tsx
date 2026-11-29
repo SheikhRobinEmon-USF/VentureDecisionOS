@@ -1,13 +1,22 @@
 "use client";
 import { BookOpenText, ChartLine, Compass, FlaskConical, Landmark, Lightbulb, Menu, Moon, Scale, Settings, Sun, X, Layers } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, LazyMotion } from "motion/react";
+import * as m from "motion/react-m";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useState, type ReactNode } from "react";
 import { APP_MODE } from "@/lib/config";
 import { useCapabilities, useSelectVenture, useVentureId, useVentureList } from "@/hooks/data";
 import { useTheme } from "@/providers/app-providers";
-import { CitationDrawer } from "./citation-drawer";
+import dynamic from "next/dynamic";
+import { useDrawer } from "@/providers/app-providers";
+
+// The provenance drawer (and its dialog library) loads only when someone opens a citation.
+const CitationDrawer = dynamic(() => import("./citation-drawer").then((m) => m.CitationDrawer), { ssr: false });
+function LazyDrawer() {
+  const { item } = useDrawer();
+  return item ? <CitationDrawer /> : null;
+}
 import { cx } from "./ui";
 
 export const WORKSPACES = [
@@ -45,7 +54,7 @@ function VenturePicker() {
   const select = useSelectVenture();
   return (
     <div className="flex min-w-0 items-center gap-2">
-      <label htmlFor="venture-picker" className="eyebrow hidden shrink-0 sm:block">Venture</label>
+      <label htmlFor="venture-picker" className="eyebrow sr-only shrink-0 sm:not-sr-only">Venture</label>
       <select id="venture-picker" className="field max-w-[15rem] min-w-0 py-1.5! font-semibold" value={id ?? ""} onChange={(e) => select(e.target.value)} disabled={!list.data?.length}>
         {list.isLoading ? <option>Loading…</option> : null}
         {list.data?.map((v) => <option key={v.id} value={v.id}>{v.name}{v.label === "SEEDED_FICTIONAL" ? " (fictional)" : ""}</option>)}
@@ -78,7 +87,7 @@ function NavLinksBase({ onNavigate, q }: { onNavigate?: () => void; q: string })
         return (
           <Link key={w.href} href={`${w.href}/${q}`} onClick={onNavigate} aria-current={on ? "page" : undefined}
             className={cx("group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors", on ? "bg-surface-2 text-ink" : "text-ink-2 hover:bg-surface hover:text-ink")}>
-            {on ? <motion.span layoutId="nav-active" className="absolute inset-y-2 left-0 w-[3px] rounded-full bg-amber" aria-hidden /> : null}
+            <span aria-hidden className={cx("absolute inset-y-2 left-0 w-[3px] rounded-full bg-amber transition-transform duration-200", on ? "scale-y-100" : "scale-y-0")} />
             <span className="font-mono text-[0.65rem] text-faint">{String(i + 1).padStart(2, "0")}</span>
             <Icon size={17} aria-hidden className={on ? "text-amber" : "text-muted group-hover:text-ink-2"} />
             <span className="font-medium">{w.label}</span>
@@ -142,17 +151,19 @@ function Chrome({ children }: { children: ReactNode }) {
           <Brand />
           <NavLinks />
         </aside>
+        <LazyMotion features={() => import("./motion-features").then((r) => r.default)} strict>
         <AnimatePresence>
           {open ? (
-            <motion.div className="fixed inset-0 z-40 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+            <m.div className="fixed inset-0 z-40 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <button type="button" aria-label="Close navigation" className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />
-              <motion.aside role="dialog" aria-modal="true" aria-label="Navigation" className="absolute inset-y-0 left-0 flex w-[280px] flex-col gap-6 overflow-y-auto border-r border-line bg-bg px-3 py-5" initial={{ x: -280 }} animate={{ x: 0 }} exit={{ x: -280 }} transition={{ type: "spring", stiffness: 380, damping: 36 }}>
+              <m.aside role="dialog" aria-modal="true" aria-label="Navigation" className="absolute inset-y-0 left-0 flex w-[280px] flex-col gap-6 overflow-y-auto border-r border-line bg-bg px-3 py-5" initial={{ x: -280 }} animate={{ x: 0 }} exit={{ x: -280 }} transition={{ type: "spring", stiffness: 380, damping: 36 }}>
                 <div className="flex items-center justify-between"><Brand /><button type="button" className="btn px-2!" onClick={() => setOpen(false)} aria-label="Close navigation"><X size={16} /></button></div>
                 <NavLinks onNavigate={() => setOpen(false)} />
-              </motion.aside>
-            </motion.div>
+              </m.aside>
+            </m.div>
           ) : null}
         </AnimatePresence>
+        </LazyMotion>
         <div className="flex min-w-0 flex-1 flex-col">
           <header className="sticky top-0 z-30 flex items-center gap-3 border-b border-line bg-bg/80 px-4 py-2.5 backdrop-blur md:px-8" data-print-hide>
             <button type="button" className="btn px-2! lg:hidden" onClick={() => setOpen(true)} aria-label="Open navigation" aria-expanded={open}><Menu size={16} /></button>
@@ -163,15 +174,16 @@ function Chrome({ children }: { children: ReactNode }) {
               </button>
             </div>
           </header>
-          <motion.main id="main" key={path} tabIndex={-1} className="mx-auto w-full max-w-[1400px] flex-1 px-4 py-8 outline-none md:px-8" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.22, ease: "easeOut" }}>
+          {/* CSS-only entrance (transform, not opacity) so the largest paint never waits for JavaScript. */}
+          <main id="main" key={path} tabIndex={-1} className="page-enter mx-auto w-full max-w-[1400px] flex-1 px-4 py-8 outline-none md:px-8">
             {children}
-          </motion.main>
+          </main>
           <footer className="border-t border-line px-4 py-4 text-xs text-muted md:px-8" data-print-hide>
             Fictional demo ventures. Official indicators are cited with their period and source. Not financial, legal or investment advice.
           </footer>
         </div>
       </div>
-      <Suspense fallback={null}><CitationDrawer /></Suspense>
+      <Suspense fallback={null}><LazyDrawer /></Suspense>
     </div>
   );
 }

@@ -142,7 +142,7 @@ export function IdeasWorkspace() {
       <SectionHeader eyebrow="01 Idea Discovery" title="Ideas are hypotheses until evidence says otherwise">
         Compare ventures, start from an authored prompt, or describe your own. Nothing here is a validated opportunity.
       </SectionHeader>
-      <Card title="Venture comparison" eyebrow="Your workspace">
+      <Card title="Venture comparison" eyebrow="Your workspace" className="min-h-[22rem]">
         <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
           <table className="data-table">
             <caption>Claims by verification state and the current deterministic recommendation for each venture.</caption>
@@ -153,13 +153,13 @@ export function IdeasWorkspace() {
                 const ok = claims.filter((c) => c.state === "VERIFIED" || c.state === "ESTIMATED").length;
                 return (
                   <tr key={v.id}>
-                    <td><button type="button" className="text-left font-semibold text-ink hover:text-amber" onClick={() => router.push(`/research/?venture=${v.id}`)}>{v.name}</button><div className="mt-1"><LabelTag label={v.label} /></div></td>
+                    <td className="min-w-[11rem]"><button type="button" className="text-left font-semibold text-ink hover:text-amber" onClick={() => router.push(`/research/?venture=${v.id}`)}>{v.name}</button><div className="mt-1"><LabelTag label={v.label} /></div></td>
                     <td className="text-ink-2">{v.industry}</td>
                     <td className="font-mono text-xs">{v.countries.join(" + ")}</td>
                     <td>{v.stage}</td>
-                    <td className="num">{claims.length || "…"}</td>
+                    <td className="num">{claims.length || <span className="inline-block w-6" aria-label="loading">…</span>}</td>
                     <td className="num">{claims.length ? `${ok} of ${claims.length}` : "…"}</td>
-                    <td>{evals[i]?.data ? <DecisionBadge d={evals[i].data!.decision.recommendation} /> : "…"}</td>
+                    <td className="min-w-[11rem]">{evals[i]?.data ? <DecisionBadge d={evals[i].data!.decision.recommendation} /> : <span className="inline-block h-6" aria-label="loading">…</span>}</td>
                   </tr>
                 );
               })}

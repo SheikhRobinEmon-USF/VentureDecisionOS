@@ -1,7 +1,7 @@
 "use client";
 import { GitBranch, RotateCcw, Save } from "lucide-react";
-import { useMemo, useState } from "react";
-import { runScenario, ScenarioError, type ScenarioInputs, type ScenarioResult, type Venture } from "@vdos/domain";
+import { useEffect, useMemo, useState } from "react";
+import { runScenario, ScenarioError, SENSITIVITY_DRIVERS, sensitivityFor, sortSensitivity, type ScenarioInputs, type ScenarioResult, type SensitivityEntry, type Venture } from "@vdos/domain";
 import { useVentureMutation } from "@/hooks/data";
 import { getGateway } from "@/lib/gateway-factory";
 import { fmtMoney, fmtNum, fmtPct, human } from "@/lib/format";
@@ -37,7 +37,27 @@ function ScenarioSlider({ k, inputs, onChange }: { k: (typeof SLIDERS)[number]; 
   );
 }
 
-function Results({ r, currency }: { r: ScenarioResult; currency: string }) {
+/** Sensitivity runs 12 extra scenarios; schedule them one per task so typing and sliding stay responsive. */
+function useSensitivity(inputs: ScenarioInputs, baseEndingCash: string): SensitivityEntry[] | null {
+  const [state, setState] = useState<{ key: string; rows: SensitivityEntry[] | null }>({ key: "", rows: null });
+  const key = JSON.stringify(inputs);
+  useEffect(() => {
+    let cancelled = false;
+    const acc: SensitivityEntry[] = [];
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    SENSITIVITY_DRIVERS.forEach((d, i) => {
+      timers.push(setTimeout(() => {
+        if (cancelled) return;
+        acc.push(sensitivityFor(inputs, d, baseEndingCash));
+        if (acc.length === SENSITIVITY_DRIVERS.length) setState({ key, rows: sortSensitivity(acc) });
+      }, 120 + i * 16));
+    });
+    return () => { cancelled = true; timers.forEach(clearTimeout); };
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  return state.key === key ? state.rows : null;
+}
+
+function Results({ r, currency, inputs }: { r: ScenarioResult; currency: string; inputs: ScenarioInputs }) {
   const s = r.summary;
   const cats = useMemo(() => r.rows.map((x) => `M${x.month}`), [r]);
   const series = useMemo(() => [
@@ -45,7 +65,8 @@ function Results({ r, currency }: { r: ScenarioResult; currency: string }) {
     { name: "Operating result", kind: "bar" as const, data: r.rows.map((x) => Number(x.operating_result)), color: "var(--hypothesis)" },
     { name: "Cash balance", data: r.rows.map((x) => Number(x.cash_end)), color: "var(--amber)", area: true },
   ], [r]);
-  const sens = useMemo(() => r.sensitivity ?? [], [r]);
+  const computedSens = useSensitivity(inputs, r.summary.ending_cash);
+  const sens = useMemo(() => computedSens ?? [], [computedSens]);
   const sensSeries = useMemo(() => [{ name: "Ending-cash swing for +/-20%", kind: "bar" as const, data: sens.map((x) => Number(x.ending_cash_swing)), color: "var(--amber)" }], [sens]);
   const fmt = (v: number) => fmtNum(String(Math.round(v)), 0);
   return (
@@ -73,6 +94,7 @@ function Results({ r, currency }: { r: ScenarioResult; currency: string }) {
         </details>
       </Card>
       <Card title="Sensitivity" eyebrow="Each driver at 80% and 120%">
+        {!computedSens ? <p role="status" className="mb-3 text-xs text-muted">Computing sensitivity…</p> : null}
         <div className="grid gap-6 lg:grid-cols-2">
           <Chart horizontal height={260} label="Ending-cash swing by driver; detail in the adjacent table" categories={sens.map((x) => human(x.driver).replace(" monthly", ""))} series={sensSeries} yFormatter={fmt} />
           <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table"><table className="data-table">
@@ -126,7 +148,7 @@ function Inner({ v }: { v: Venture }) {
   const save = useVentureMutation(v.id, (args: { name: string; inputs: ScenarioInputs; parent: string | null }) => getGateway().saveScenario(v.id, args.name, args.inputs, args.parent));
   const computed = useMemo(() => {
     if (!draft) return null;
-    try { return { r: runScenario(draft) }; } catch (e) { return { error: e instanceof ScenarioError ? e.message : String(e) }; }
+    try { return { r: runScenario(draft, { sensitivity: false }) }; } catch (e) { return { error: e instanceof ScenarioError ? e.message : String(e) }; }
   }, [draft]);
   if (!v.scenarios.length) return <Notice tone="info" title="No scenarios yet">Save a scenario through the API or Economics Lab to start simulating this venture.</Notice>;
   if (!selected || !draft) return <p role="status" className="p-6 text-sm text-muted">Loading scenario version…</p>;
@@ -162,7 +184,7 @@ function Inner({ v }: { v: Venture }) {
           </Card>
         </aside>
         <div aria-live="polite">
-          {computed && "error" in computed ? <Notice tone="bad" title="Invalid inputs">{computed.error}. Nothing is computed until the inputs are valid.</Notice> : computed?.r ? <Results r={computed.r} currency={draft.currency} /> : null}
+          {computed && "error" in computed ? <Notice tone="bad" title="Invalid inputs">{computed.error}. Nothing is computed until the inputs are valid.</Notice> : computed?.r ? <Results r={computed.r} currency={draft.currency} inputs={draft} /> : null}
         </div>
       </div>
       <Card title="Compare versions" eyebrow={<span className="inline-flex items-center gap-1"><GitBranch size={12} aria-hidden />Immutable history</span>}>
