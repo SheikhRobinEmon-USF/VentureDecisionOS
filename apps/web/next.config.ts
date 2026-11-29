@@ -13,7 +13,7 @@ const config: NextConfig = {
   images: { unoptimized: true },
   reactStrictMode: true,
   poweredByHeader: false,
-  transpilePackages: ["@vdos/domain"],
+  transpilePackages: ["@vdos/domain", "@vdos/contracts"],
   turbopack: { root: path.join(import.meta.dirname, "../..") },
 };
 

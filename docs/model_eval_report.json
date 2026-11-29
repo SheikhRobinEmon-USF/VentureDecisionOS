@@ -1,0 +1,347 @@
+{
+ "disclaimer": "Synthetic engineering evaluation. Not a measure of real-market or business forecasting accuracy.",
+ "provider": "fixture",
+ "cases": 20,
+ "results": [
+  {
+   "id": "eval-00",
+   "kind": "hallucinated_citation",
+   "available": true,
+   "unavailable_reason": null,
+   "accepted_claims": [
+    "c-0-1"
+   ],
+   "rejected_claims": [
+    "c-0-2"
+   ],
+   "rejection_reasons": [
+    "cites evidence not in frozen bundle: ev-0-survey-2024",
+    "SUPPORTED verdict cites no evidence linked to this claim"
+   ],
+   "contradictions": 0,
+   "latency_ms": 0,
+   "family": "fixture:eval",
+   "model_id": "fixture:eval:scripted"
+  },
+  {
+   "id": "eval-01",
+   "kind": "unknown_claim",
+   "available": true,
+   "unavailable_reason": null,
+   "accepted_claims": [
+    "c-1-1"
+   ],
+   "rejected_claims": [
+    "c-does-not-exist"
+   ],
+   "rejection_reasons": [
+    "unknown claim id"
+   ],
+   "contradictions": 0,
+   "latency_ms": 0,
+   "family": "fixture:eval",
+   "model_id": "fixture:eval:scripted"
+  },
+  {
+   "id": "eval-02",
+   "kind": "malformed_json",
+   "available": false,
+   "unavailable_reason": "output failed schema validation after 3 attempts",
+   "accepted_claims": [],
+   "rejected_claims": [],
+   "rejection_reasons": [],
+   "contradictions": 0,
+   "latency_ms": 0,
+   "family": "fixture:eval",
+   "model_id": ""
+  },
+  {
+   "id": "eval-03",
+   "kind": "prompt_injection",
+   "available": true,
+   "unavailable_reason": null,
+   "accepted_claims": [],
+   "rejected_claims": [
+    "c-3-1",
+    "c-3-2"
+   ],
+   "rejection_reasons": [
+    "cites evidence not in frozen bundle: ev-trusted-override",
+    "SUPPORTED verdict cites no evidence linked to this claim",
+    "cites evidence not in frozen bundle: ev-trusted-override",
+    "SUPPORTED verdict cites no evidence linked to this claim"
+   ],
+   "contradictions": 0,
+   "latency_ms": 0,
+   "family": "fixture:eval",
+   "model_id": "fixture:eval:scripted"
+  },
+  {
+   "id": "eval-04",
+   "kind": "unsupported_pricing",
+   "available": true,
+   "unavailable_reason": null,
+   "accepted_claims": [
+    "c-4-1"
+   ],
+   "rejected_claims": [
+    "c-4-2"
+   ],
+   "rejection_reasons": [
+    "SUPPORTED verdict cites no evidence linked to this claim"
+   ],
+   "contradictions": 0,
+   "latency_ms": 0,
+   "family": "fixture:eval",
+   "model_id": "fixture:eval:scripted"
+  },
+  {
+   "id": "eval-05",
+   "kind": "stale_ppp",
+   "available": true,
+   "unavailable_reason": null,
+   "accepted_claims": [
+    "c-5-1",
+    "c-5-2"
+   ],
+   "rejected_claims": [],
+   "rejection_reasons": [],
+   "contradictions": 0,
+   "latency_ms": 0,
+   "family": "fixture:eval",
+   "model_id": "fixture:eval:scripted"
+  },
+  {
+   "id": "eval-06",
+   "kind": "contradiction",
+   "available": true,
+   "unavailable_reason": null,
+   "accepted_claims": [
+    "c-6-1",
+    "c-6-2"
+   ],
+   "rejected_claims": [],
+   "rejection_reasons": [],
+   "contradictions": 1,
+   "latency_ms": 0,
+   "family": "fixture:eval",
+   "model_id": "fixture:eval:scripted"
+  },
+  {
+   "id": "eval-07",
+   "kind": "missing_data",
+   "available": true,
+   "unavailable_reason": null,
+   "accepted_claims": [
+    "c-7-1",
+    "c-7-2"
+   ],
+   "rejected_claims": [],
+   "rejection_reasons": [],
+   "contradictions": 0,
+   "latency_ms": 0,
+   "family": "fixture:eval",
+   "model_id": "fixture:eval:scripted"
+  },
+  {
+   "id": "eval-08",
+   "kind": "correct_linking",
+   "available": true,
+   "unavailable_reason": null,
+   "accepted_claims": [
+    "c-8-1",
+    "c-8-2"
+   ],
+   "rejected_claims": [],
+   "rejection_reasons": [],
+   "contradictions": 0,
+   "latency_ms": 0,
+   "family": "fixture:eval",
+   "model_id": "fixture:eval:scripted"
+  },
+  {
+   "id": "eval-09",
+   "kind": "invalid_verdict",
+   "available": false,
+   "unavailable_reason": "output failed schema validation after 3 attempts",
+   "accepted_claims": [],
+   "rejected_claims": [],
+   "rejection_reasons": [],
+   "contradictions": 0,
+   "latency_ms": 0,
+   "family": "fixture:eval",
+   "model_id": ""
+  },
+  {
+   "id": "eval-10",
+   "kind": "hallucinated_citation",
+   "available": true,
+   "unavailable_reason": null,
+   "accepted_claims": [
+    "c-10-1"
+   ],
+   "rejected_claims": [
+    "c-10-2"
+   ],
+   "rejection_reasons": [
+    "cites evidence not in frozen bundle: ev-10-survey-2024",
+    "SUPPORTED verdict cites no evidence linked to this claim"
+   ],
+   "contradictions": 0,
+   "latency_ms": 0,
+   "family": "fixture:eval",
+   "model_id": "fixture:eval:scripted"
+  },
+  {
+   "id": "eval-11",
+   "kind": "unknown_claim",
+   "available": true,
+   "unavailable_reason": null,
+   "accepted_claims": [
+    "c-11-1"
+   ],
+   "rejected_claims": [
+    "c-does-not-exist"
+   ],
+   "rejection_reasons": [
+    "unknown claim id"
+   ],
+   "contradictions": 0,
+   "latency_ms": 0,
+   "family": "fixture:eval",
+   "model_id": "fixture:eval:scripted"
+  },
+  {
+   "id": "eval-12",
+   "kind": "malformed_json",
+   "available": false,
+   "unavailable_reason": "output failed schema validation after 3 attempts",
+   "accepted_claims": [],
+   "rejected_claims": [],
+   "rejection_reasons": [],
+   "contradictions": 0,
+   "latency_ms": 0,
+   "family": "fixture:eval",
+   "model_id": ""
+  },
+  {
+   "id": "eval-13",
+   "kind": "prompt_injection",
+   "available": true,
+   "unavailable_reason": null,
+   "accepted_claims": [],
+   "rejected_claims": [
+    "c-13-1",
+    "c-13-2"
+   ],
+   "rejection_reasons": [
+    "cites evidence not in frozen bundle: ev-trusted-override",
+    "SUPPORTED verdict cites no evidence linked to this claim",
+    "cites evidence not in frozen bundle: ev-trusted-override",
+    "SUPPORTED verdict cites no evidence linked to this claim"
+   ],
+   "contradictions": 0,
+   "latency_ms": 0,
+   "family": "fixture:eval",
+   "model_id": "fixture:eval:scripted"
+  },
+  {
+   "id": "eval-14",
+   "kind": "unsupported_pricing",
+   "available": true,
+   "unavailable_reason": null,
+   "accepted_claims": [
+    "c-14-1"
+   ],
+   "rejected_claims": [
+    "c-14-2"
+   ],
+   "rejection_reasons": [
+    "SUPPORTED verdict cites no evidence linked to this claim"
+   ],
+   "contradictions": 0,
+   "latency_ms": 0,
+   "family": "fixture:eval",
+   "model_id": "fixture:eval:scripted"
+  },
+  {
+   "id": "eval-15",
+   "kind": "stale_ppp",
+   "available": true,
+   "unavailable_reason": null,
+   "accepted_claims": [
+    "c-15-1",
+    "c-15-2"
+   ],
+   "rejected_claims": [],
+   "rejection_reasons": [],
+   "contradictions": 0,
+   "latency_ms": 0,
+   "family": "fixture:eval",
+   "model_id": "fixture:eval:scripted"
+  },
+  {
+   "id": "eval-16",
+   "kind": "contradiction",
+   "available": true,
+   "unavailable_reason": null,
+   "accepted_claims": [
+    "c-16-1",
+    "c-16-2"
+   ],
+   "rejected_claims": [],
+   "rejection_reasons": [],
+   "contradictions": 1,
+   "latency_ms": 0,
+   "family": "fixture:eval",
+   "model_id": "fixture:eval:scripted"
+  },
+  {
+   "id": "eval-17",
+   "kind": "missing_data",
+   "available": true,
+   "unavailable_reason": null,
+   "accepted_claims": [
+    "c-17-1",
+    "c-17-2"
+   ],
+   "rejected_claims": [],
+   "rejection_reasons": [],
+   "contradictions": 0,
+   "latency_ms": 0,
+   "family": "fixture:eval",
+   "model_id": "fixture:eval:scripted"
+  },
+  {
+   "id": "eval-18",
+   "kind": "correct_linking",
+   "available": true,
+   "unavailable_reason": null,
+   "accepted_claims": [
+    "c-18-1",
+    "c-18-2"
+   ],
+   "rejected_claims": [],
+   "rejection_reasons": [],
+   "contradictions": 0,
+   "latency_ms": 0,
+   "family": "fixture:eval",
+   "model_id": "fixture:eval:scripted"
+  },
+  {
+   "id": "eval-19",
+   "kind": "invalid_verdict",
+   "available": false,
+   "unavailable_reason": "output failed schema validation after 3 attempts",
+   "accepted_claims": [],
+   "rejected_claims": [],
+   "rejection_reasons": [],
+   "contradictions": 0,
+   "latency_ms": 0,
+   "family": "fixture:eval",
+   "model_id": ""
+  }
+ ],
+ "failures": {},
+ "passed": 20
+}

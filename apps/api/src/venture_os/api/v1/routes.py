@@ -273,9 +273,23 @@ def lock_forecast(event_id: str, body: s.ForecastLock) -> dict[str, Any]:
             raise HTTPException(422, detail={"code": "LEDGER_RULE", "message": str(exc)}) from exc
 
 
-@router.api_route("/forecast-events/{event_id}/versions/{version_hash}", methods=["PUT", "PATCH", "DELETE"])
-def mutate_forecast(event_id: str, version_hash: str) -> None:
-    raise HTTPException(409, detail={"code": "IMMUTABLE_FORECAST", "message": "Locked forecast versions are append-only. Lock a successor version instead."})
+def _immutable() -> HTTPException:
+    return HTTPException(409, detail={"code": "IMMUTABLE_FORECAST", "message": "Locked forecast versions are append-only. Lock a successor version instead."})
+
+
+@router.put("/forecast-events/{event_id}/versions/{version_hash}", status_code=409)
+def replace_forecast_version(event_id: str, version_hash: str) -> None:
+    raise _immutable()
+
+
+@router.patch("/forecast-events/{event_id}/versions/{version_hash}", status_code=409)
+def patch_forecast_version(event_id: str, version_hash: str) -> None:
+    raise _immutable()
+
+
+@router.delete("/forecast-events/{event_id}/versions/{version_hash}", status_code=409)
+def delete_forecast_version(event_id: str, version_hash: str) -> None:
+    raise _immutable()
 
 
 @router.post("/forecast-events/{event_id}/outcomes", status_code=201)
@@ -338,6 +352,28 @@ def suggest_ideas(body: s.IdeaRequest) -> dict[str, Any]:
     except ProviderOutputInvalid as exc:
         raise HTTPException(502, detail={"code": "MODEL_OUTPUT_INVALID", "message": str(exc)}) from exc
     return {"label": "HYPOTHESIS", "note": "AI-generated hypothetical ideas. Not validated opportunities.", "model": {"id": meta.model_id, "family": meta.family, "runtime": meta.runtime}, "ideas": out.model_dump()["ideas"]}
+
+
+# ---------------------------------------------------------------- analytics (DuckDB read models)
+@router.post("/analytics/refresh")
+def analytics_refresh() -> dict[str, Any]:
+    from ...services import analytics
+
+    return {"refreshed": analytics.refresh(_engine(), get_settings().analytics_duckdb_path), "queries": sorted(analytics.QUERIES)}
+
+
+@router.get("/analytics/{name}")
+def analytics_query(name: str) -> dict[str, Any]:
+    from pathlib import Path
+
+    from ...services import analytics
+
+    if name not in analytics.QUERIES:
+        raise HTTPException(404, detail={"code": "UNKNOWN_QUERY", "message": f"allowlisted queries: {sorted(analytics.QUERIES)}"})
+    path = get_settings().analytics_duckdb_path
+    if not Path(path).exists():
+        analytics.refresh(_engine(), path)
+    return {"query": name, "rows": analytics.run(path, name), "source": "DuckDB read model refreshed from PostgreSQL"}
 
 
 # ---------------------------------------------------------------- workspace

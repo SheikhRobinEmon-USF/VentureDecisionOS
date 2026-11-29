@@ -167,3 +167,17 @@ def test_reset_workspace(client):
     client.post("/api/v1/ventures", json={"name": "Temp", "idea": "temporary venture idea", "countries": ["BD"]})
     client.post("/api/v1/workspace/reset")
     assert {v["id"] for v in client.get("/api/v1/ventures").json()} == {"clinicflow", "shonar-budget", "auditbridge"}
+
+
+def test_duckdb_analytics_allowlist(client, tmp_path, monkeypatch):
+    from venture_os.config import get_settings
+
+    monkeypatch.setattr(get_settings(), "analytics_duckdb_path", str(tmp_path / "a.duckdb"))
+    r = client.post("/api/v1/analytics/refresh").json()
+    assert r["refreshed"]["claims"] >= 30 and r["refreshed"]["observations"] >= 16
+    rows = client.get("/api/v1/analytics/indicator_comparison").json()["rows"]
+    fx = next(x for x in rows if x["indicator"] == "PA.NUS.FCRF" and x["country"] == "BD")
+    assert fx["value"].startswith("121.92")
+    support = {x["venture_id"]: x for x in client.get("/api/v1/analytics/material_support").json()["rows"]}
+    assert support["clinicflow"]["supported"] < support["clinicflow"]["material"]
+    assert client.get("/api/v1/analytics/DROP TABLE claims").status_code == 404
