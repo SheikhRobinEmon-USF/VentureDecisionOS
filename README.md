@@ -1,0 +1,111 @@
+# Venture Decision OS
+
+An evidence-first venture research workbench. Give it a business idea, a market (United States and/or Bangladesh) and constraints; it keeps sourced facts apart from assumptions, lets independent reviewers disagree in the open, runs deterministic economics in the right currency units, locks forecasts you cannot quietly rewrite, and produces a decision you can audit.
+
+> Know what the evidence says, what it doesn't say, what assumptions matter most, and what to test next.
+
+![Landing](docs/screenshots/01-landing.png)
+
+## What is real and what is not
+
+| Item | Status |
+| --- | --- |
+| ClinicFlow, Shonar Budget, AuditBridge | Fictional ventures. Internal assumptions are simulated and labeled. |
+| US and Bangladesh indicators (FX, PPP, GDP and GNI per capita, population, Internet use, account ownership) | Real. Pinned World Bank Indicators API snapshot with retrieval time, reporting period and SHA-256 digests. |
+| Competitors | Unnamed mock archetypes. No names, no pricing. |
+| Review rounds in the seed and public demo | Authored synthetic fixtures. No model produced them; they are labeled that way everywhere. |
+| Live model reviews | Local mode with Ollama (and an optional opt-in hosted family). Not run in the public demo. |
+| Forecast outcomes in the demo | Illustrative, never presented as observed evidence. |
+| Success probability | Deliberately not computed. Forecast probabilities are labeled UNCALIBRATED. |
+
+## Two runtime modes, one UI
+
+- **Local full mode**: Next.js (static export) in the browser talks to FastAPI on `127.0.0.1:8000`, backed by PostgreSQL, a durable research job worker, SSRF-hardened source ingestion, DuckDB analytical read models and optional Ollama or hosted reviewers.
+- **Public demo**: the same UI built with `NEXT_PUBLIC_APP_MODE=demo`. It loads the pinned seed JSON, runs the same deterministic engines in TypeScript (parity-tested against Python), keeps changes in `localStorage`, and never contacts a backend or model.
+
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+## Quick start (local full mode)
+
+Prerequisites: Node.js 22+, pnpm 10, Python 3.12+, [uv](https://docs.astral.sh/uv/), PostgreSQL 16 (Docker Desktop or a local install). Ollama is optional.
+
+```bash
+cp .env.example .env
+pnpm install --frozen-lockfile
+uv sync --project apps/api
+docker compose up -d db
+uv run --project apps/api alembic -c apps/api/alembic.ini upgrade head
+uv run --project apps/api python scripts/seed_data.py
+```
+
+Then, in two terminals:
+
+```bash
+uv run --project apps/api uvicorn venture_os.main:app --app-dir apps/api/src --host 127.0.0.1 --port 8000 --reload
+```
+
+```bash
+pnpm --filter web dev
+```
+
+Open http://localhost:3000. `make bootstrap`, `make dev`, `make api`, `make web`, `make test`, `make demo` and `make doctor` wrap the same commands.
+
+Without Docker, point `DATABASE_URL` in `.env` at any PostgreSQL 16 you run yourself (role `venture`, database `venture_os`).
+
+### Running a real local review with Ollama
+
+```bash
+ollama pull qwen3:4b
+```
+
+Set `OLLAMA_MARKET_MODEL=qwen3:4b` (and optionally `OLLAMA_SKEPTIC_MODEL`) in `.env`, restart the API, and press **Start new review round** in the AI Review Board. Reviewers run sequentially to suit a 16 GB Mac. A second, genuinely different model family (for example an opt-in hosted reviewer) is required before the board can show `ALIGNED`; one family is shown as `LIMITED_INDEPENDENCE`. Any installed 3B to 4B model works; check its license before use.
+
+## Public demo
+
+```bash
+uv run --project apps/api python scripts/build_public_demo.py --base-path /VentureDecisionOS
+```
+
+```bash
+NEXT_PUBLIC_BASE_PATH=/VentureDecisionOS node scripts/serve_static.mjs apps/web/out 4173
+```
+
+`.github/workflows/pages.yml` builds and deploys `apps/web/out` to GitHub Pages (base path taken from the Pages configuration) after a secret scan.
+
+## Tests
+
+| Command | What it checks |
+| --- | --- |
+| `cd apps/api && uv run pytest -q` | 74 tests: economics formulas and properties (Hypothesis), evidence verification, review audit and agreement, decision gate, forecast hash chain, SSRF guards, provider adapters, DuckDB analytics, API and PostgreSQL append-only triggers |
+| `pnpm test` | Python/TypeScript parity on golden fixtures, OpenAPI contract coverage, formatting |
+| `pnpm --filter web build:e2e` then `pnpm test:e2e` | 14 Playwright tests: every demo route, axe accessibility, mobile, keyboard, and the full local golden walkthrough against FastAPI and PostgreSQL |
+| `uv run --project apps/api python scripts/model_eval.py` | 20 synthetic review bundles; every scripted failure mode must be caught |
+| `uv run --project apps/api python scripts/verify_fixture_sources.py` | Pinned snapshot digests and claim states reproduce |
+| `python3 scripts/check_no_secrets.py . apps/web/out` | No credentials in the repo or the public bundle |
+
+If Playwright's bundled browser is not installed, set `PLAYWRIGHT_CHROMIUM_PATH` to an existing Chromium.
+
+## Repository layout
+
+```
+apps/api        FastAPI, SQLAlchemy, Alembic, research worker, providers, tests
+apps/web        Next.js 16 App Router UI (static export), Playwright E2E
+packages/domain Deterministic TypeScript engines (economics, evidence, review, decision, forecasts, export)
+packages/contracts  OpenAPI exported from FastAPI and the client endpoint table checked against it
+packages/fixtures   Pinned World Bank snapshot and the seed ventures
+scripts         seed, golden fixtures, demo build, secret scan, source verification, evaluation
+docs            PRD, guide, architecture, threat model, sources, decisions, status, evaluation, limitations
+```
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md) and [decisions](docs/DECISIONS.md)
+- [Project status and measured results](docs/PROJECT_STATUS.md)
+- [Threat model](docs/THREAT_MODEL.md), [source registry](docs/SOURCE_REGISTRY.md)
+- [Model evaluation](docs/MODEL_EVAL.md), [demo limitations](docs/DEMO_LIMITATIONS.md)
+
+Not financial, legal or investment advice. "Venture Decision OS" is a working name and is not trademark-cleared.
+
+## License
+
+MIT. See [LICENSE](LICENSE).

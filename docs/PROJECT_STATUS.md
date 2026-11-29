@@ -1,0 +1,62 @@
+# Project status
+
+**Date:** 2026-11-29. **State:** MVP implemented through M9 in a local build environment. Public deployment pending repository creation.
+
+## Milestones
+
+| Milestone | Status | Evidence |
+| --- | --- | --- |
+| M0 Foundation | Done | pnpm + uv monorepo, FastAPI `/healthz`, Alembic, static export, CI workflow |
+| M1 Venture & Ideas | Done | Venture CRUD with revision conflicts, three seeds, authored idea catalog, optional model ideas (503 when unavailable), local persistence and reset |
+| M2 Sources & Evidence | Done | World Bank adapter with real pinned snapshot, SSRF-safe URL ingestion, immutable snapshots, code verification, Postgres research worker |
+| M3 Research Dossier | Done | Claims, sources, mock competitor archetypes, segments, claim-linked SWOT, bottom-up market model that refuses to compute with missing inputs |
+| M4 Forecast & Validation | Done | Hash-chained append-only versions, DB triggers, outcomes as separate records, missing follow-up state |
+| M5 Economics & Simulator | Done | 6 to 24 month engine, FX vs PPP separation, sensitivity, capacity breakpoints, immutable scenario versions, Python/TS parity |
+| M6 AI Review Board | Done, real-model run pending | Ollama and opt-in OpenRouter adapters, schema validation with retries, citation audit, family independence, contested states |
+| M7 Decision Room | Done | Readiness rubric with Not scorable, confidence factors, gate precedence, labeled user override, Markdown/JSON export, print styles |
+| M8 Premium UI & Demo | Done, deployment pending | Seven workspaces, responsive 320 to 1920 px, keyboard, axe clean, static demo |
+| M9 Release QA | Done in sandbox | Tests below; clean migration from repo root verified |
+
+## Commands run (2026-11-29)
+
+| Command | Result |
+| --- | --- |
+| `cd apps/api && uv run pytest -q` | 74 passed |
+| `pnpm test` (domain parity 33, contracts 29, web 3) | 65 passed |
+| `pnpm typecheck`, `pnpm lint` | pass |
+| `uv run --project apps/api ruff check apps/api scripts`, `ruff format --check` | pass |
+| `pnpm --filter web build:e2e` then Playwright (demo, mobile, local with FastAPI + PostgreSQL) | 14 passed |
+| `scripts/model_eval.py` | 20/20 synthetic cases passed |
+| `scripts/verify_fixture_sources.py` | 0 problems |
+| `scripts/export_openapi.py --check` | up to date |
+| `scripts/check_no_secrets.py . apps/web/out-demo` | 0 findings |
+| Live research run against api.worldbank.org through the API | succeeded: 8 observations, 8 verified claims; loopback URL blocked |
+
+## Lighthouse (static demo, Lighthouse 13 mobile preset with simulated throttling, gzip server)
+
+| Page | Performance | Accessibility | Best practices |
+| --- | --- | --- | --- |
+| `/` | 91 | 100 | 100 |
+| `/ideas/` | 81 | 100 | 100 |
+| `/research/` | 83 | 100 | 100 |
+| `/review/` | 83 | 100 | 100 |
+| `/economics/` | 75 | 100 | 100 |
+| `/simulator/` | 62 | 100 | 100 |
+| `/validation/` | 79 | 100 | 100 |
+| `/decision/` | 79 | 100 | 100 |
+
+Accessibility and best-practice targets are met. The performance target (90) is met on the landing page only. Workspaces render on the client after loading the seed JSON and running the engines; under 4x CPU throttling LCP is about 3.7 s (Simulator 5 s, TBT 720 ms from decimal-heavy sensitivity runs and the chart). Next steps: prerender seeded workspace content at build time, move sensitivity into a Web Worker, and split the seed JSON per venture.
+
+## Screenshots
+`docs/screenshots/01-landing.png` to `09-mobile-decision.png` (desktop 1440 px at 2x, mobile 390 px).
+
+## Not done or not verifiable here
+- **Real Ollama review:** Ollama's install and model hosts were unreachable from the build sandbox. Adapters are tested against protocol-faithful mocks. To verify: `ollama pull qwen3:4b`, set `OLLAMA_MARKET_MODEL`, run a review round and `scripts/model_eval.py --ollama qwen3:4b`.
+- **Hosted reviewer:** implemented and mock-tested; not called (no key, by design).
+- **`docker compose up`:** compose file and API Dockerfile written but not executed (no Docker daemon in the sandbox). PostgreSQL 16 was run natively for all tests.
+- **GitHub Pages:** workflow written; not deployed because the `VentureDecisionOS` repository has not been created (PRD: create only with the owner's approval). Do not treat the demo as deployed until the Pages URL is verified.
+- **macOS 16 GB constrained mode:** reviewers run sequentially with bounded tokens and `keep_alive` of 30 s, not measured on hardware.
+- Census, BLS, IMF, FRED and Bangladesh government adapters are not implemented; affected claims show as missing or unverified.
+
+## Next milestone
+Create the repository, push, enable Pages, verify direct-route refresh on the live URL, then run the real Ollama acceptance step and record it here.
