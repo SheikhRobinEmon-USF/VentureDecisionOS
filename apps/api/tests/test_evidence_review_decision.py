@@ -12,19 +12,47 @@ def snap(seed):
 
 def test_quote_must_exist_and_number_must_match(seed):
     line = seed["evidence"][0]["excerpt"]
-    ok = verify_claim({"text": "x", "kind": "OFFICIAL_STATISTIC", "quote": line, "metric_value": "121.92", "metric_unit": "BDT/USD", "period": "2025", "geography": "BD"}, snap(seed))
+    ok = verify_claim(
+        {
+            "text": "x",
+            "kind": "OFFICIAL_STATISTIC",
+            "quote": line,
+            "metric_value": "121.92",
+            "metric_unit": "BDT/USD",
+            "period": "2025",
+            "geography": "BD",
+        },
+        snap(seed),
+    )
     assert ok["state"] == "VERIFIED"
-    assert verify_claim({"text": "x", "kind": "DOCUMENTED_FACT", "quote": "invented sentence"}, snap(seed))["state"] == "UNVERIFIED"
-    assert verify_claim({"text": "x", "kind": "OFFICIAL_STATISTIC", "quote": line, "metric_value": "99", "metric_unit": "u"}, snap(seed))["state"] == "UNVERIFIED"
+    assert (
+        verify_claim({"text": "x", "kind": "DOCUMENTED_FACT", "quote": "invented sentence"}, snap(seed))["state"]
+        == "UNVERIFIED"
+    )
+    assert (
+        verify_claim(
+            {"text": "x", "kind": "OFFICIAL_STATISTIC", "quote": line, "metric_value": "99", "metric_unit": "u"},
+            snap(seed),
+        )["state"]
+        == "UNVERIFIED"
+    )
 
 
 def test_causal_claim_from_descriptive_quote_is_not_verified(seed):
-    r = verify_claim({"text": "Rates rose because of policy", "kind": "DOCUMENTED_FACT", "quote": seed["evidence"][0]["excerpt"]}, snap(seed))
+    r = verify_claim(
+        {"text": "Rates rose because of policy", "kind": "DOCUMENTED_FACT", "quote": seed["evidence"][0]["excerpt"]},
+        snap(seed),
+    )
     assert r["state"] == "UNVERIFIED" and "causation" in r["reasons"][-1]
 
 
 def test_blocked_source_never_verifies(seed):
-    assert verify_claim({"text": "x", "kind": "DOCUMENTED_FACT", "quote": "anything"}, {"status": "BLOCKED", "text": "anything"})["state"] == "UNVERIFIED"
+    assert (
+        verify_claim(
+            {"text": "x", "kind": "DOCUMENTED_FACT", "quote": "anything"}, {"status": "BLOCKED", "text": "anything"}
+        )["state"]
+        == "UNVERIFIED"
+    )
     assert verify_claim({"text": "x", "kind": "DOCUMENTED_FACT", "quote": "x"}, None)["state"] == "MISSING"
 
 
@@ -65,7 +93,17 @@ def test_critical_dissent_blocks_build(seed):
             c["state"] = "VERIFIED"
     review = {"status": "ALIGNED", "critical_unresolved": [{"claim_id": "ab-c06"}]}
     readiness = {"scorable": True, "score": "95", "coverage": "1"}
-    d = decide({"claims": v["claims"], "readiness": readiness, "confidence": {"level": "HIGH"}, "review": review, "economics": None, "experiments": [{"id": "e", "title": "t", "status": "SUCCEEDED", "outcome_status": "CONFIRMED"}], "flags": []})
+    d = decide(
+        {
+            "claims": v["claims"],
+            "readiness": readiness,
+            "confidence": {"level": "HIGH"},
+            "review": review,
+            "economics": None,
+            "experiments": [{"id": "e", "title": "t", "status": "SUCCEEDED", "outcome_status": "CONFIRMED"}],
+            "flags": [],
+        }
+    )
     assert d["recommendation"] != "BUILD"
     assert any(r["code"] == "CRITICAL_DISSENT" for r in d["reasons"])
 
@@ -86,7 +124,9 @@ def test_confidence_unknown_without_support():
 
 def test_forecast_chain_and_tamper_detection(seed):
     f = seed["ventures"][0]["forecasts"][0]
-    v2 = lock_version(f["event"], f["versions"], {"locked_at": "2027-01-10T00:00:00+00:00", "created_by": "t", "probability": "0.4"})
+    v2 = lock_version(
+        f["event"], f["versions"], {"locked_at": "2027-01-10T00:00:00+00:00", "created_by": "t", "probability": "0.4"}
+    )
     assert v2["previous_version_hash"] == f["versions"][0]["version_hash"]
     assert verify_chain(f["event"], [*f["versions"], v2])["valid"]
     tampered = {**f["versions"][0], "probability": "0.99"}

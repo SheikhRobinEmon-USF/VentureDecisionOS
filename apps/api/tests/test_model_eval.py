@@ -10,7 +10,9 @@ def test_eval_set_is_frozen_and_large_enough():
     cases = build_cases()
     assert len(cases) >= 20
     assert {c["geography"] for c in cases} == {"US", "BD"}
-    assert json.loads(FROZEN.read_text()) == cases, "eval set changed; re-freeze deliberately with scripts/model_eval.py --freeze"
+    assert json.loads(FROZEN.read_text()) == cases, (
+        "eval set changed; re-freeze deliberately with scripts/model_eval.py --freeze"
+    )
 
 
 def test_fixture_suite_catches_every_scripted_failure_mode():

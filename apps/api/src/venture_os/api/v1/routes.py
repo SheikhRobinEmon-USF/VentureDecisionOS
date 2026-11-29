@@ -51,12 +51,27 @@ def capabilities() -> dict[str, Any]:
     families = {x["family"] for x in (market, skeptic, hosted) if x.get("available")}
     return {
         "mode": st.app_mode,
-        "ollama": {"base_url": st.ollama_base_url, "market": {"model": st.ollama_market_model or None, **market}, "skeptic": {"model": st.ollama_skeptic_model or None, **skeptic}},
-        "hosted": {"provider": st.hosted_model_provider, "enabled": st.hosted_model_enabled, "model": st.hosted_model_name or None, "key_configured": bool(st.openrouter_api_key), **{k: v for k, v in hosted.items() if k != "key"}},
+        "ollama": {
+            "base_url": st.ollama_base_url,
+            "market": {"model": st.ollama_market_model or None, **market},
+            "skeptic": {"model": st.ollama_skeptic_model or None, **skeptic},
+        },
+        "hosted": {
+            "provider": st.hosted_model_provider,
+            "enabled": st.hosted_model_enabled,
+            "model": st.hosted_model_name or None,
+            "key_configured": bool(st.openrouter_api_key),
+            **{k: v for k, v in hosted.items() if k != "key"},
+        },
         "independent_families_available": len(families),
         "source_adapters": [
             {"id": "worldbank-indicators-v2", "available": True, "key_required": False},
-            {"id": "fred", "available": bool(st.fred_api_key), "key_required": True, "note": "optional; not used by seed flows"},
+            {
+                "id": "fred",
+                "available": bool(st.fred_api_key),
+                "key_required": True,
+                "note": "optional; not used by seed flows",
+            },
             {"id": "url-ingestion", "available": True, "allowlist": st.allowed_domains},
             {"id": "open-web-search", "available": False, "note": "no authorized search connector configured"},
         ],
@@ -77,7 +92,20 @@ def create_venture(body: s.VentureCreate) -> dict[str, Any]:
     payload["budget"] = payload.get("budget") or {"amount": "0", "currency": "USD"}
     with _engine().begin() as conn:
         vid = store.create_venture(conn, payload)
-        store.propose_claim(conn, vid, {"text": f"Initial hypothesis: {body.problem or body.idea}", "kind": "HYPOTHESIS", "material": True, "critical": True, "weight": 3, "geography": payload["primary_country"], "label": "HYPOTHESIS"}, actor="user")
+        store.propose_claim(
+            conn,
+            vid,
+            {
+                "text": f"Initial hypothesis: {body.problem or body.idea}",
+                "kind": "HYPOTHESIS",
+                "material": True,
+                "critical": True,
+                "weight": 3,
+                "geography": payload["primary_country"],
+                "label": "HYPOTHESIS",
+            },
+            actor="user",
+        )
         return store.load_venture(conn, vid)
 
 
@@ -174,12 +202,32 @@ def cancel_research_run(run_id: str) -> dict[str, Any]:
 def indicators(countries: str = Query("US,BD")) -> dict[str, Any]:
     wanted = [c for c in countries.split(",") if c in worldbank.ISO3]
     with _engine().begin() as conn:
-        rows = conn.execute(select(t.economic_observations, t.source_snapshots.c.retrieved_at).join(t.source_snapshots, t.source_snapshots.c.id == t.economic_observations.c.snapshot_id).where(t.economic_observations.c.country.in_(wanted)).order_by(t.economic_observations.c.indicator, t.economic_observations.c.country, t.source_snapshots.c.retrieved_at)).mappings().all()
+        rows = (
+            conn.execute(
+                select(t.economic_observations, t.source_snapshots.c.retrieved_at)
+                .join(t.source_snapshots, t.source_snapshots.c.id == t.economic_observations.c.snapshot_id)
+                .where(t.economic_observations.c.country.in_(wanted))
+                .order_by(
+                    t.economic_observations.c.indicator,
+                    t.economic_observations.c.country,
+                    t.source_snapshots.c.retrieved_at,
+                )
+            )
+            .mappings()
+            .all()
+        )
         ev = {e["id"]: e for e in store.all_evidence(conn)}
     latest: dict[tuple[str, str], dict[str, Any]] = {}
     for r in rows:
-        latest[(r["indicator"], r["country"])] = {**ev.get(r["evidence_id"], {}), "retrieved_at": r["retrieved_at"].isoformat()}
-    return {"countries": wanted, "observations": list(latest.values()), "note": "Missing indicators are omitted, never zero-filled."}
+        latest[(r["indicator"], r["country"])] = {
+            **ev.get(r["evidence_id"], {}),
+            "retrieved_at": r["retrieved_at"].isoformat(),
+        }
+    return {
+        "countries": wanted,
+        "observations": list(latest.values()),
+        "note": "Missing indicators are omitted, never zero-filled.",
+    }
 
 
 @router.post("/economics/compute")
@@ -223,7 +271,9 @@ def start_review(vid: str) -> dict[str, Any]:
     }
     with _engine().begin() as conn:
         evidence = store.all_evidence(conn)
-    round_ = run_round(venture, evidence, providers, reasons, real_prior, prior_metrics, store.new_id("rr"), store.now_iso())
+    round_ = run_round(
+        venture, evidence, providers, reasons, real_prior, prior_metrics, store.new_id("rr"), store.now_iso()
+    )
     round_["round"] = len(real_prior) + 1
     with _engine().begin() as conn:
         store.insert_review_round(conn, round_)
@@ -234,7 +284,9 @@ def start_review(vid: str) -> dict[str, Any]:
 @router.post("/ventures/{vid}/experiments", status_code=201)
 def create_experiment(vid: str, body: s.ExperimentCreate) -> dict[str, Any]:
     if body.status == "PLANNED" and not body.success_gate:
-        raise HTTPException(422, detail={"code": "GATE_REQUIRED", "message": "a PLANNED experiment needs a success gate"})
+        raise HTTPException(
+            422, detail={"code": "GATE_REQUIRED", "message": "a PLANNED experiment needs a success gate"}
+        )
     with _engine().begin() as conn:
         try:
             return store.add_experiment(conn, vid, {**body.model_dump(), "label": "USER_ENTERED"})
@@ -274,7 +326,13 @@ def lock_forecast(event_id: str, body: s.ForecastLock) -> dict[str, Any]:
 
 
 def _immutable() -> HTTPException:
-    return HTTPException(409, detail={"code": "IMMUTABLE_FORECAST", "message": "Locked forecast versions are append-only. Lock a successor version instead."})
+    return HTTPException(
+        409,
+        detail={
+            "code": "IMMUTABLE_FORECAST",
+            "message": "Locked forecast versions are append-only. Lock a successor version instead.",
+        },
+    )
 
 
 @router.put("/forecast-events/{event_id}/versions/{version_hash}", status_code=409)
@@ -308,10 +366,17 @@ def record_outcome(event_id: str, body: s.OutcomeCreate) -> dict[str, Any]:
 def snapshot_decision(vid: str, body: s.ManualDecision | None = None) -> dict[str, Any]:
     venture = _venture(vid)
     ev = evaluate_venture(venture, as_of_year=datetime.now(UTC).year)
-    inputs_hash = content_hash({k: venture[k] for k in ("claims", "scenarios", "experiments", "rubric_answers", "flags", "review_rounds")})
+    inputs_hash = content_hash(
+        {k: venture[k] for k in ("claims", "scenarios", "experiments", "rubric_answers", "flags", "review_rounds")}
+    )
     manual = None
     if body:
-        manual = {**body.model_dump(), "at": store.now_iso(), "by": "user", "note": "User judgment. Not an AI-validated conclusion; the system recommendation is preserved alongside it."}
+        manual = {
+            **body.model_dump(),
+            "at": store.now_iso(),
+            "by": "user",
+            "note": "User judgment. Not an AI-validated conclusion; the system recommendation is preserved alongside it.",
+        }
     with _engine().begin() as conn:
         saved = store.save_decision(conn, vid, ev, inputs_hash, manual)
     return {**saved, "evaluation": ev}
@@ -330,9 +395,17 @@ def export(vid: str, format: str = Query("json", pattern="^(json|md)$")) -> Resp
         evidence = store.all_evidence(conn)
     ev = evaluate_venture(venture, as_of_year=datetime.now(UTC).year)
     if format == "md":
-        return Response(export_svc.to_markdown(venture, ev, evidence, mode="local"), media_type="text/markdown", headers={"Content-Disposition": f'attachment; filename="{vid}-dossier.md"'})
+        return Response(
+            export_svc.to_markdown(venture, ev, evidence, mode="local"),
+            media_type="text/markdown",
+            headers={"Content-Disposition": f'attachment; filename="{vid}-dossier.md"'},
+        )
     body = export_svc.to_json(venture, ev, evidence, mode="local")
-    return Response(json.dumps(body, indent=1, ensure_ascii=False), media_type="application/json", headers={"Content-Disposition": f'attachment; filename="{vid}-dossier.json"'})
+    return Response(
+        json.dumps(body, indent=1, ensure_ascii=False),
+        media_type="application/json",
+        headers={"Content-Disposition": f'attachment; filename="{vid}-dossier.json"'},
+    )
 
 
 # ---------------------------------------------------------------- ideas
@@ -345,13 +418,22 @@ def suggest_ideas(body: s.IdeaRequest) -> dict[str, Any]:
     try:
         out, meta = provider.generate_structured(
             task=f"Suggest up to 3 hypothetical venture ideas. Industry: {body.industry}. Countries: {body.countries}. Budget: {body.budget}. Problem space: {body.problem_space}. Do not cite statistics.",
-            schema=IdeaSuggestions, evidence_bundle=[], system_role="You brainstorm hypothetical ideas. They are not validated opportunities.", max_tokens=800, temperature=0.7,
+            schema=IdeaSuggestions,
+            evidence_bundle=[],
+            system_role="You brainstorm hypothetical ideas. They are not validated opportunities.",
+            max_tokens=800,
+            temperature=0.7,
         )
     except ProviderUnavailable as exc:
         raise HTTPException(503, detail={"code": "MODEL_UNAVAILABLE", "message": str(exc)}) from exc
     except ProviderOutputInvalid as exc:
         raise HTTPException(502, detail={"code": "MODEL_OUTPUT_INVALID", "message": str(exc)}) from exc
-    return {"label": "HYPOTHESIS", "note": "AI-generated hypothetical ideas. Not validated opportunities.", "model": {"id": meta.model_id, "family": meta.family, "runtime": meta.runtime}, "ideas": out.model_dump()["ideas"]}
+    return {
+        "label": "HYPOTHESIS",
+        "note": "AI-generated hypothetical ideas. Not validated opportunities.",
+        "model": {"id": meta.model_id, "family": meta.family, "runtime": meta.runtime},
+        "ideas": out.model_dump()["ideas"],
+    }
 
 
 # ---------------------------------------------------------------- analytics (DuckDB read models)
@@ -359,7 +441,10 @@ def suggest_ideas(body: s.IdeaRequest) -> dict[str, Any]:
 def analytics_refresh() -> dict[str, Any]:
     from ...services import analytics
 
-    return {"refreshed": analytics.refresh(_engine(), get_settings().analytics_duckdb_path), "queries": sorted(analytics.QUERIES)}
+    return {
+        "refreshed": analytics.refresh(_engine(), get_settings().analytics_duckdb_path),
+        "queries": sorted(analytics.QUERIES),
+    }
 
 
 @router.get("/analytics/{name}")
@@ -369,7 +454,9 @@ def analytics_query(name: str) -> dict[str, Any]:
     from ...services import analytics
 
     if name not in analytics.QUERIES:
-        raise HTTPException(404, detail={"code": "UNKNOWN_QUERY", "message": f"allowlisted queries: {sorted(analytics.QUERIES)}"})
+        raise HTTPException(
+            404, detail={"code": "UNKNOWN_QUERY", "message": f"allowlisted queries: {sorted(analytics.QUERIES)}"}
+        )
     path = get_settings().analytics_duckdb_path
     if not Path(path).exists():
         analytics.refresh(_engine(), path)
@@ -385,5 +472,3 @@ def reset_workspace(request: Request) -> dict[str, Any]:
         store.reset_workspace(conn)
         created = store.seed_from_fixture(conn, load_seed())
     return {"reset": True, "seeded": created}
-
-

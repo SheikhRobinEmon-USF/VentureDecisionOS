@@ -1,0 +1,69 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: python (ruff, pytest, parity fixtures, eval, openapi)
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16.10-alpine
+        env: { POSTGRES_USER: venture, POSTGRES_PASSWORD: venture, POSTGRES_DB: venture_os_test }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U venture" --health-interval 3s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql+psycopg://venture:venture@localhost:5432/venture_os_test
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --project apps/api --frozen
+      - run: uv run --project apps/api ruff check apps/api scripts
+      - run: uv run --project apps/api ruff format --check apps/api scripts
+      - run: cd apps/api && uv run pytest -q
+      - run: uv run --project apps/api python scripts/verify_fixture_sources.py
+      - run: uv run --project apps/api python scripts/model_eval.py
+      - run: uv run --project apps/api python scripts/export_openapi.py --check
+      - name: golden fixtures are reproducible
+        run: |
+          uv run --project apps/api python scripts/build_golden.py
+          git diff --exit-code tests/parity/golden.json
+
+  web:
+    name: web (typecheck, vitest parity, static export, e2e, secret scan)
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:16.10-alpine
+        env: { POSTGRES_USER: venture, POSTGRES_PASSWORD: venture, POSTGRES_DB: venture_os_e2e }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U venture" --health-interval 3s --health-retries 20
+    env:
+      E2E_DATABASE_URL: postgresql+psycopg://venture:venture@localhost:5432/venture_os_e2e
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v5
+        with: { persist-credentials: false }
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v5
+        with: { node-version: "22", cache: pnpm }
+      - uses: astral-sh/setup-uv@v6
+      - run: pnpm install --frozen-lockfile
+      - run: uv sync --project apps/api --frozen
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm --filter web build:e2e
+      - name: no secrets or backend URLs in the public bundle
+        run: |
+          python3 scripts/check_no_secrets.py . apps/web/out-demo
+          ! grep -rE "127\.0\.0\.1:8000|localhost:8000" apps/web/out-demo
+      - run: pnpm --filter web exec playwright install --with-deps chromium
+      - run: pnpm --filter web test:e2e

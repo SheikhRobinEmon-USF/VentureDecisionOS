@@ -31,8 +31,18 @@ CONFIDENCE_FACTORS = (
     ("contradiction_handling", Decimal("0.10")),
     ("coverage", Decimal("0.15")),
 )
-RELIABILITY = {"OFFICIAL_STATISTIC": 1, "OBSERVED": 1, "DOCUMENTED_FACT": Decimal("0.75"), "DERIVED_ESTIMATE": Decimal("0.5")}
-DIRECTNESS = {"OBSERVED": 1, "OFFICIAL_STATISTIC": Decimal("0.5"), "DOCUMENTED_FACT": Decimal("0.6"), "DERIVED_ESTIMATE": Decimal("0.4")}
+RELIABILITY = {
+    "OFFICIAL_STATISTIC": 1,
+    "OBSERVED": 1,
+    "DOCUMENTED_FACT": Decimal("0.75"),
+    "DERIVED_ESTIMATE": Decimal("0.5"),
+}
+DIRECTNESS = {
+    "OBSERVED": 1,
+    "OFFICIAL_STATISTIC": Decimal("0.5"),
+    "DOCUMENTED_FACT": Decimal("0.6"),
+    "DERIVED_ESTIMATE": Decimal("0.4"),
+}
 
 
 def _q(x: Decimal, p: str = "0.01") -> Decimal:
@@ -68,7 +78,8 @@ def score_readiness(
                 "supporting_evidence_ids": supporting,
                 "adequate": adequate,
                 "points": str(contribution) if contribution is not None else None,
-                "limitations": a.get("limitations") or ("no verified or estimated supporting evidence" if not adequate else ""),
+                "limitations": a.get("limitations")
+                or ("no verified or estimated supporting evidence" if not adequate else ""),
             }
         )
     coverage = _q(Decimal(covered_weight) / Decimal(100), "0.0001")
@@ -88,7 +99,13 @@ def score_readiness(
 def evidence_confidence(claims: list[dict[str, Any]], geographies: list[str], as_of_year: int) -> dict[str, Any]:
     material = [c for c in claims if c.get("material")]
     if not material:
-        return {"version": CONFIDENCE_VERSION, "level": "UNKNOWN", "value": None, "factors": [], "note": "no material claims"}
+        return {
+            "version": CONFIDENCE_VERSION,
+            "level": "UNKNOWN",
+            "value": None,
+            "factors": [],
+            "note": "no material claims",
+        }
     supported = [c for c in material if c.get("state") in SUPPORTING_STATES]
     if not supported:
         return {
@@ -127,9 +144,7 @@ def evidence_confidence(claims: list[dict[str, Any]], geographies: list[str], as
         "version": CONFIDENCE_VERSION,
         "level": level,
         "value": str(total),
-        "factors": [
-            {"key": k, "weight": str(w), "value": str(_q(values[k], "0.0001"))} for k, w in CONFIDENCE_FACTORS
-        ],
+        "factors": [{"key": k, "weight": str(w), "value": str(_q(values[k], "0.0001"))} for k, w in CONFIDENCE_FACTORS],
         "note": "illustrative policy weights; not an empirically calibrated probability",
     }
 
@@ -160,19 +175,49 @@ def decide(inputs: dict[str, Any]) -> dict[str, Any]:
     if legal:
         hold = True
         decision = "INSUFFICIENT_EVIDENCE"
-        reasons.append({"code": "HOLD_LEGAL_SAFETY", "text": "Critical legal or safety issue unresolved. This is not legal advice; seek qualified review.", "refs": [f.get("id") for f in legal]})
+        reasons.append(
+            {
+                "code": "HOLD_LEGAL_SAFETY",
+                "text": "Critical legal or safety issue unresolved. This is not legal advice; seek qualified review.",
+                "refs": [f.get("id") for f in legal],
+            }
+        )
     elif not readiness["scorable"] or (gaps and any(c.get("critical") for c in gaps)):
         decision = "EXPERIMENT" if viable_test else "INSUFFICIENT_EVIDENCE"
-        reasons.append({"code": "MATERIAL_GAPS", "text": f"{len(gaps)} material claims are missing or unverified; readiness coverage {readiness['coverage']}.", "refs": [c["id"] for c in gaps]})
+        reasons.append(
+            {
+                "code": "MATERIAL_GAPS",
+                "text": f"{len(gaps)} material claims are missing or unverified; readiness coverage {readiness['coverage']}.",
+                "refs": [c["id"] for c in gaps],
+            }
+        )
     elif fatal:
         decision = "STOP"
-        reasons.append({"code": "FATAL_CONTRADICTION", "text": "A critical material claim is contradicted by verified evidence.", "refs": [c["id"] for c in fatal]})
+        reasons.append(
+            {
+                "code": "FATAL_CONTRADICTION",
+                "text": "A critical material claim is contradicted by verified evidence.",
+                "refs": [c["id"] for c in fatal],
+            }
+        )
     elif unit is not None and unit <= 0:
         decision = "PIVOT"
-        reasons.append({"code": "NEGATIVE_UNIT_ECONOMICS", "text": "Price does not exceed variable cost per customer under the stated model.", "refs": []})
+        reasons.append(
+            {
+                "code": "NEGATIVE_UNIT_ECONOMICS",
+                "text": "Price does not exceed variable cost per customer under the stated model.",
+                "refs": [],
+            }
+        )
     elif hypotheses:
         decision = "EXPERIMENT"
-        reasons.append({"code": "OPEN_ASSUMPTIONS", "text": f"{len(hypotheses)} material claims are still hypotheses.", "refs": [c["id"] for c in hypotheses]})
+        reasons.append(
+            {
+                "code": "OPEN_ASSUMPTIONS",
+                "text": f"{len(hypotheses)} material claims are still hypotheses.",
+                "refs": [c["id"] for c in hypotheses],
+            }
+        )
     else:
         blockers = []
         if readiness.get("score") is None or Decimal(readiness["score"]) < threshold:
@@ -192,11 +237,19 @@ def decide(inputs: dict[str, Any]) -> dict[str, Any]:
             reasons.append({"code": "BUILD_CRITERIA_UNMET", "text": "; ".join(blockers), "refs": []})
         else:
             decision = "BUILD"
-            reasons.append({"code": "BUILD_CRITERIA_MET", "text": "Stage criteria and evidence thresholds satisfied.", "refs": []})
+            reasons.append(
+                {"code": "BUILD_CRITERIA_MET", "text": "Stage criteria and evidence thresholds satisfied.", "refs": []}
+            )
     if decision == "BUILD" and review.get("critical_unresolved"):
         decision = "EXPERIMENT"
     if review.get("critical_unresolved"):
-        reasons.append({"code": "CRITICAL_DISSENT", "text": "Reviewers disagree on a critical claim; an unqualified BUILD is blocked.", "refs": [c["claim_id"] for c in review["critical_unresolved"]]})
+        reasons.append(
+            {
+                "code": "CRITICAL_DISSENT",
+                "text": "Reviewers disagree on a critical claim; an unqualified BUILD is blocked.",
+                "refs": [c["claim_id"] for c in review["critical_unresolved"]],
+            }
+        )
     next_exp = next((e for e in experiments if e.get("status") in ("PLANNED", "RUNNING")), None)
     return {
         "decision_version": DECISION_VERSION,

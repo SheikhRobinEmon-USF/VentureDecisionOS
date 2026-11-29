@@ -67,7 +67,7 @@ def compute_agreement(bundle: dict[str, Any], reviewers: list[dict[str, Any]], r
     skeptic = next((r for r in available if r["role"] == "skeptic"), None)
     if skeptic and skeptic["family"] in seen_families:
         shared_family_notes.append("skeptic shares a model family with a primary reviewer; not counted as a vote")
-    a, b = (independent + [None, None])[:2]
+    a, b = ([*independent, None, None])[:2]
     per_claim = []
     reviewed_w = Decimal(0)
     agreed_w = Decimal(0)
@@ -85,8 +85,7 @@ def compute_agreement(bundle: dict[str, Any], reviewers: list[dict[str, Any]], r
             if agreed:
                 agreed_w += w
         dissent = bool(
-            (comparable and not agreed)
-            or (vs and vs["verdict"] in ("NOT_SUPPORTED", "CONTESTED") and supported_claim)
+            (comparable and not agreed) or (vs and vs["verdict"] in ("NOT_SUPPORTED", "CONTESTED") and supported_claim)
         )
         is_critical = bool(claim.get("critical")) and dissent
         if is_critical:
@@ -94,9 +93,7 @@ def compute_agreement(bundle: dict[str, Any], reviewers: list[dict[str, Any]], r
                 {
                     "claim_id": cid,
                     "text": claim.get("text"),
-                    "verdicts": {
-                        k: (v or {}).get("verdict") for k, v in (("a", va), ("b", vb), ("skeptic", vs))
-                    },
+                    "verdicts": {k: (v or {}).get("verdict") for k, v in (("a", va), ("b", vb), ("skeptic", vs))},
                 }
             )
         if not supported_claim:

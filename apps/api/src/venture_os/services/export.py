@@ -11,13 +11,30 @@ DISCLAIMER = (
 )
 
 
-def to_json(venture: dict[str, Any], evaluation: dict[str, Any], evidence: list[dict[str, Any]], mode: str) -> dict[str, Any]:
+def to_json(
+    venture: dict[str, Any], evaluation: dict[str, Any], evidence: list[dict[str, Any]], mode: str
+) -> dict[str, Any]:
     used = {e for c in venture["claims"] for e in c.get("evidence_ids") or []}
     return {
         "export_version": "dossier-1.0.0",
         "mode": mode,
         "disclaimer": DISCLAIMER,
-        "venture": {k: venture.get(k) for k in ("id", "name", "label", "fictional_note", "idea", "industry", "problem", "buyer", "countries", "stage", "constraints")},
+        "venture": {
+            k: venture.get(k)
+            for k in (
+                "id",
+                "name",
+                "label",
+                "fictional_note",
+                "idea",
+                "industry",
+                "problem",
+                "buyer",
+                "countries",
+                "stage",
+                "constraints",
+            )
+        },
         "claims": venture["claims"],
         "sources": venture["sources"],
         "evidence": [e for e in evidence if e["id"] in used],
@@ -27,7 +44,10 @@ def to_json(venture: dict[str, Any], evaluation: dict[str, Any], evidence: list[
         "scenarios": venture.get("scenarios"),
         "experiments": venture.get("experiments"),
         "forecasts": venture.get("forecasts"),
-        "review_rounds": [{k: r.get(k) for k in ("id", "round", "fixture_kind", "fixture_note", "bundle_hash")} for r in venture.get("review_rounds") or []],
+        "review_rounds": [
+            {k: r.get(k) for k in ("id", "round", "fixture_kind", "fixture_note", "bundle_hash")}
+            for r in venture.get("review_rounds") or []
+        ],
         "evaluation": evaluation,
         "manual_decision": venture.get("manual_decision"),
         "methodology": {
@@ -65,18 +85,33 @@ def to_markdown(venture: dict[str, Any], evaluation: dict[str, Any], evidence: l
     if venture.get("manual_decision"):
         m = venture["manual_decision"]
         lines += [f"User judgment override: **{m['decision']}**. {m['rationale']} (not an AI-validated conclusion)", ""]
-    lines += ["## Venture", "", f"- Idea: {venture.get('idea')}", f"- Problem: {venture.get('problem')}", f"- Buyer: {venture.get('buyer')}", f"- Countries: {', '.join(venture.get('countries') or [])}", ""]
+    lines += [
+        "## Venture",
+        "",
+        f"- Idea: {venture.get('idea')}",
+        f"- Problem: {venture.get('problem')}",
+        f"- Buyer: {venture.get('buyer')}",
+        f"- Countries: {', '.join(venture.get('countries') or [])}",
+        "",
+    ]
     lines += ["## Claims", "", "| ID | State | Kind | Claim | Evidence |", "| --- | --- | --- | --- | --- |"]
     for cl in venture["claims"]:
         refs = "; ".join(f"{e} ({ev[e]['locator']})" if e in ev else e for e in cl.get("evidence_ids") or [])
         lines.append(f"| {cl['id']} | {cl['state']} | {cl['kind']} | {_cell(cl['text'])} | {_cell(refs) or 'none'} |")
     lines += ["", "## Sources", ""]
     for s in venture["sources"]:
-        lines.append(f"- **{s['publisher']}**: {s['title']}. Status {s['status']}. {s.get('url') or 'no URL'}. Retrieved {s.get('retrieved_at') or 'never'}. License: {s.get('license') or 'unknown'}.")
+        lines.append(
+            f"- **{s['publisher']}**: {s['title']}. Status {s['status']}. {s.get('url') or 'no URL'}. Retrieved {s.get('retrieved_at') or 'never'}. License: {s.get('license') or 'unknown'}."
+        )
     lines += ["", "## Economics (base scenario)", ""]
     es = evaluation.get("economics_summary")
     if es:
-        lines += [f"- Unit contribution: {es['unit_contribution']}", f"- Break-even customers: {es['break_even_customers'] if es['break_even_customers'] is not None else 'undefined'}", f"- Ending cash: {es['ending_cash']}", f"- Runway: {es['runway_months'] or es['runway_state']}"]
+        lines += [
+            f"- Unit contribution: {es['unit_contribution']}",
+            f"- Break-even customers: {es['break_even_customers'] if es['break_even_customers'] is not None else 'undefined'}",
+            f"- Ending cash: {es['ending_cash']}",
+            f"- Runway: {es['runway_months'] or es['runway_state']}",
+        ]
         if es.get("usd"):
             lines.append(f"- FX: {es['usd']['direction']} ({es['usd']['rate_date']})")
     else:
@@ -84,9 +119,20 @@ def to_markdown(venture: dict[str, Any], evaluation: dict[str, Any], evidence: l
     lines += ["", "## Review rounds", ""]
     for rr in evaluation["review_rounds"]:
         m = rr["metrics"]
-        lines.append(f"- {rr['round_id']}: {m['status']}, agreement {m['agreement_ratio'] or 'n/a'}, coverage {m['coverage_ratio'] or 'n/a'}, families {', '.join(m['independent_families']) or 'none'}, critical unresolved {len(m['critical_unresolved'])}")
+        lines.append(
+            f"- {rr['round_id']}: {m['status']}, agreement {m['agreement_ratio'] or 'n/a'}, coverage {m['coverage_ratio'] or 'n/a'}, families {', '.join(m['independent_families']) or 'none'}, critical unresolved {len(m['critical_unresolved'])}"
+        )
     lines += ["", "## Forecasts (UNCALIBRATED)", ""]
     for f in venture.get("forecasts") or []:
-        lines.append(f"- {f['event']['title']}: {f['event']['outcome_definition']} by {f['event']['deadline']}. Versions: {len(f['versions'])}. Outcomes: {', '.join(o['status'] for o in f['outcomes']) or 'none recorded'}.")
-    lines += ["", "## Methodology", "", f"- Rubric {r['rubric_version']}, confidence {c['version']}, gate {d['decision_version']}.", "- Weights are explainable policy choices, not calibrated probabilities. No success probability is computed.", ""]
+        lines.append(
+            f"- {f['event']['title']}: {f['event']['outcome_definition']} by {f['event']['deadline']}. Versions: {len(f['versions'])}. Outcomes: {', '.join(o['status'] for o in f['outcomes']) or 'none recorded'}."
+        )
+    lines += [
+        "",
+        "## Methodology",
+        "",
+        f"- Rubric {r['rubric_version']}, confidence {c['version']}, gate {d['decision_version']}.",
+        "- Weights are explainable policy choices, not calibrated probabilities. No success probability is computed.",
+        "",
+    ]
     return "\n".join(lines)

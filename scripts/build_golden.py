@@ -7,18 +7,108 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "apps/api/src"))
 
-from venture_os.services.dossier import evaluate_venture  # noqa: E402
-from venture_os.services.economics import ScenarioError, run_scenario  # noqa: E402
-from venture_os.services.evidence import verify_claim  # noqa: E402
+from venture_os.services.dossier import evaluate_venture
+from venture_os.services.economics import ScenarioError, run_scenario
+from venture_os.services.evidence import verify_claim
 
 seed = json.loads((ROOT / "packages/fixtures/seed/ventures.json").read_text())
 EDGE = [
-    {"name": "negative unit contribution", "inputs": {"currency": "USD", "months": 6, "starting_customers": "10", "new_customers_per_month": "2", "monthly_churn_rate": "0.1", "price_per_customer_monthly": "10", "variable_cost_per_customer_monthly": "12", "fixed_costs_monthly": "100", "cac_per_new_customer": "5", "starting_cash": "1000"}},
-    {"name": "zero churn non burning", "inputs": {"currency": "USD", "months": 12, "starting_customers": "500", "new_customers_per_month": "0", "monthly_churn_rate": "0", "price_per_customer_monthly": "20", "variable_cost_per_customer_monthly": "2", "fixed_costs_monthly": "1000", "cac_per_new_customer": "0", "starting_cash": "0"}},
-    {"name": "bdt without fx", "inputs": {"currency": "BDT", "months": 8, "starting_customers": "0", "new_customers_per_month": "33.3333", "new_customer_growth_rate_monthly": "-0.05", "monthly_churn_rate": "0.0725", "price_per_customer_monthly": "99.99", "variable_cost_per_customer_monthly": "0.015", "fixed_costs_monthly": "1234.565", "cac_per_new_customer": "77.125", "starting_cash": "5000.005", "step_costs": [{"label": "a", "every_customers": "7", "monthly_cost": "13.335"}, {"label": "b", "every_customers": "25", "monthly_cost": "100"}]}},
-    {"name": "invalid churn", "inputs": {"currency": "USD", "months": 12, "starting_customers": "1", "new_customers_per_month": "1", "monthly_churn_rate": "1.5", "price_per_customer_monthly": "1", "variable_cost_per_customer_monthly": "0", "fixed_costs_monthly": "0", "cac_per_new_customer": "0", "starting_cash": "0"}},
-    {"name": "annual frequency rejected", "inputs": {"currency": "USD", "frequency": "annual", "months": 12, "starting_customers": "1", "new_customers_per_month": "1", "monthly_churn_rate": "0.1", "price_per_customer_monthly": "1", "variable_cost_per_customer_monthly": "0", "fixed_costs_monthly": "0", "cac_per_new_customer": "0", "starting_cash": "0"}},
-    {"name": "missing value", "inputs": {"currency": "USD", "months": 12, "starting_customers": "1", "new_customers_per_month": "", "monthly_churn_rate": "0.1", "price_per_customer_monthly": "1", "variable_cost_per_customer_monthly": "0", "fixed_costs_monthly": "0", "cac_per_new_customer": "0", "starting_cash": "0"}},
+    {
+        "name": "negative unit contribution",
+        "inputs": {
+            "currency": "USD",
+            "months": 6,
+            "starting_customers": "10",
+            "new_customers_per_month": "2",
+            "monthly_churn_rate": "0.1",
+            "price_per_customer_monthly": "10",
+            "variable_cost_per_customer_monthly": "12",
+            "fixed_costs_monthly": "100",
+            "cac_per_new_customer": "5",
+            "starting_cash": "1000",
+        },
+    },
+    {
+        "name": "zero churn non burning",
+        "inputs": {
+            "currency": "USD",
+            "months": 12,
+            "starting_customers": "500",
+            "new_customers_per_month": "0",
+            "monthly_churn_rate": "0",
+            "price_per_customer_monthly": "20",
+            "variable_cost_per_customer_monthly": "2",
+            "fixed_costs_monthly": "1000",
+            "cac_per_new_customer": "0",
+            "starting_cash": "0",
+        },
+    },
+    {
+        "name": "bdt without fx",
+        "inputs": {
+            "currency": "BDT",
+            "months": 8,
+            "starting_customers": "0",
+            "new_customers_per_month": "33.3333",
+            "new_customer_growth_rate_monthly": "-0.05",
+            "monthly_churn_rate": "0.0725",
+            "price_per_customer_monthly": "99.99",
+            "variable_cost_per_customer_monthly": "0.015",
+            "fixed_costs_monthly": "1234.565",
+            "cac_per_new_customer": "77.125",
+            "starting_cash": "5000.005",
+            "step_costs": [
+                {"label": "a", "every_customers": "7", "monthly_cost": "13.335"},
+                {"label": "b", "every_customers": "25", "monthly_cost": "100"},
+            ],
+        },
+    },
+    {
+        "name": "invalid churn",
+        "inputs": {
+            "currency": "USD",
+            "months": 12,
+            "starting_customers": "1",
+            "new_customers_per_month": "1",
+            "monthly_churn_rate": "1.5",
+            "price_per_customer_monthly": "1",
+            "variable_cost_per_customer_monthly": "0",
+            "fixed_costs_monthly": "0",
+            "cac_per_new_customer": "0",
+            "starting_cash": "0",
+        },
+    },
+    {
+        "name": "annual frequency rejected",
+        "inputs": {
+            "currency": "USD",
+            "frequency": "annual",
+            "months": 12,
+            "starting_customers": "1",
+            "new_customers_per_month": "1",
+            "monthly_churn_rate": "0.1",
+            "price_per_customer_monthly": "1",
+            "variable_cost_per_customer_monthly": "0",
+            "fixed_costs_monthly": "0",
+            "cac_per_new_customer": "0",
+            "starting_cash": "0",
+        },
+    },
+    {
+        "name": "missing value",
+        "inputs": {
+            "currency": "USD",
+            "months": 12,
+            "starting_customers": "1",
+            "new_customers_per_month": "",
+            "monthly_churn_rate": "0.1",
+            "price_per_customer_monthly": "1",
+            "variable_cost_per_customer_monthly": "0",
+            "fixed_costs_monthly": "0",
+            "cac_per_new_customer": "0",
+            "starting_cash": "0",
+        },
+    },
 ]
 
 
@@ -31,12 +121,39 @@ def run(inputs):
 
 snap = seed["snapshots"][0]
 VERIFY = [
-    {"text": "x", "kind": "OFFICIAL_STATISTIC", "quote": seed["evidence"][0]["excerpt"], "metric_value": "121.92", "metric_unit": "BDT per USD", "period": "2025", "geography": "BD"},
-    {"text": "x", "kind": "OFFICIAL_STATISTIC", "quote": seed["evidence"][0]["excerpt"], "metric_value": "130", "metric_unit": "BDT per USD", "period": "2025", "geography": "BD"},
+    {
+        "text": "x",
+        "kind": "OFFICIAL_STATISTIC",
+        "quote": seed["evidence"][0]["excerpt"],
+        "metric_value": "121.92",
+        "metric_unit": "BDT per USD",
+        "period": "2025",
+        "geography": "BD",
+    },
+    {
+        "text": "x",
+        "kind": "OFFICIAL_STATISTIC",
+        "quote": seed["evidence"][0]["excerpt"],
+        "metric_value": "130",
+        "metric_unit": "BDT per USD",
+        "period": "2025",
+        "geography": "BD",
+    },
     {"text": "x", "kind": "DOCUMENTED_FACT", "quote": "a sentence that is not in the snapshot", "geography": "BD"},
-    {"text": "Exchange rates rose because of policy", "kind": "DOCUMENTED_FACT", "quote": seed["evidence"][0]["excerpt"], "geography": "BD"},
+    {
+        "text": "Exchange rates rose because of policy",
+        "kind": "DOCUMENTED_FACT",
+        "quote": seed["evidence"][0]["excerpt"],
+        "geography": "BD",
+    },
     {"text": "x", "kind": "OFFICIAL_STATISTIC", "quote": seed["evidence"][0]["excerpt"], "geography": "IN"},
-    {"text": "x", "kind": "OFFICIAL_STATISTIC", "quote": seed["evidence"][0]["excerpt"], "period": "2019", "geography": "BD"},
+    {
+        "text": "x",
+        "kind": "OFFICIAL_STATISTIC",
+        "quote": seed["evidence"][0]["excerpt"],
+        "period": "2019",
+        "geography": "BD",
+    },
     {"text": "x", "kind": "HYPOTHESIS"},
 ]
 golden = {

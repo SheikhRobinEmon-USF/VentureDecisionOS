@@ -79,7 +79,12 @@ def run(path: str | Path, name: str) -> list[dict[str, Any]]:
         cols = [d[0] for d in cur.description]
         out = []
         for row in cur.fetchall():
-            out.append({c: (str(v) if isinstance(v, Decimal) else v.isoformat() if hasattr(v, "isoformat") else v) for c, v in zip(cols, row, strict=True)})
+            out.append(
+                {
+                    c: (str(v) if isinstance(v, Decimal) else v.isoformat() if hasattr(v, "isoformat") else v)
+                    for c, v in zip(cols, row, strict=True)
+                }
+            )
         return out
     finally:
         con.close()

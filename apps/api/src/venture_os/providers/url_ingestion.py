@@ -120,47 +120,53 @@ def html_to_text(raw: str) -> str:
     return "\n".join(ln for ln in lines if ln)
 
 
-def fetch(url: str, allowed: list[str], max_bytes: int = 2_000_000, transport: httpx.BaseTransport | None = None) -> FetchResult:
+def fetch(
+    url: str, allowed: list[str], max_bytes: int = 2_000_000, transport: httpx.BaseTransport | None = None
+) -> FetchResult:
     redirects: list[str] = []
     current = url
     for _hop in range(MAX_REDIRECTS + 1):
         host, port = validate_url(current, allowed)
         if transport is None:
             resolve_public(host, port)  # rejects private/link-local/rebinding targets at this hop
-        with httpx.Client(timeout=TIMEOUT, follow_redirects=False, transport=transport, headers={"User-Agent": USER_AGENT}) as client:
-            with client.stream("GET", current) as resp:
-                if resp.is_redirect:
-                    loc = resp.headers.get("location")
-                    if not loc:
-                        raise IngestionBlocked("BAD_REDIRECT", "redirect without location")
-                    current = urljoin(current, loc)
-                    redirects.append(current)
-                    continue
-                if resp.status_code >= 400:
-                    raise IngestionBlocked("HTTP_ERROR", f"source returned HTTP {resp.status_code}")
-                ctype = resp.headers.get("content-type", "").split(";")[0].strip().lower()
-                if ctype not in ALLOWED_MIME:
-                    raise IngestionBlocked("MIME", f"content type {ctype or 'unknown'} is not allowed")
-                declared = resp.headers.get("content-length")
-                if declared and declared.isdigit() and int(declared) > max_bytes:
+        with (
+            httpx.Client(
+                timeout=TIMEOUT, follow_redirects=False, transport=transport, headers={"User-Agent": USER_AGENT}
+            ) as client,
+            client.stream("GET", current) as resp,
+        ):
+            if resp.is_redirect:
+                loc = resp.headers.get("location")
+                if not loc:
+                    raise IngestionBlocked("BAD_REDIRECT", "redirect without location")
+                current = urljoin(current, loc)
+                redirects.append(current)
+                continue
+            if resp.status_code >= 400:
+                raise IngestionBlocked("HTTP_ERROR", f"source returned HTTP {resp.status_code}")
+            ctype = resp.headers.get("content-type", "").split(";")[0].strip().lower()
+            if ctype not in ALLOWED_MIME:
+                raise IngestionBlocked("MIME", f"content type {ctype or 'unknown'} is not allowed")
+            declared = resp.headers.get("content-length")
+            if declared and declared.isdigit() and int(declared) > max_bytes:
+                raise IngestionBlocked("TOO_LARGE", "response exceeds size cap")
+            buf = bytearray()
+            for chunk in resp.iter_bytes():
+                buf.extend(chunk)
+                if len(buf) > max_bytes:
                     raise IngestionBlocked("TOO_LARGE", "response exceeds size cap")
-                buf = bytearray()
-                for chunk in resp.iter_bytes():
-                    buf.extend(chunk)
-                    if len(buf) > max_bytes:
-                        raise IngestionBlocked("TOO_LARGE", "response exceeds size cap")
-                raw = bytes(buf)
-                decoded = raw.decode(resp.encoding or "utf-8", errors="replace")
-                text = html_to_text(decoded) if ctype == "text/html" else decoded
-                return FetchResult(
-                    url=url,
-                    final_url=current,
-                    status_code=resp.status_code,
-                    content_type=ctype,
-                    raw=raw,
-                    text=text,
-                    sha256=sha256_hex(raw),
-                    retrieved_at=datetime.now(UTC).isoformat(timespec="seconds"),
-                    redirects=redirects,
-                )
+            raw = bytes(buf)
+            decoded = raw.decode(resp.encoding or "utf-8", errors="replace")
+            text = html_to_text(decoded) if ctype == "text/html" else decoded
+            return FetchResult(
+                url=url,
+                final_url=current,
+                status_code=resp.status_code,
+                content_type=ctype,
+                raw=raw,
+                text=text,
+                sha256=sha256_hex(raw),
+                retrieved_at=datetime.now(UTC).isoformat(timespec="seconds"),
+                redirects=redirects,
+            )
     raise IngestionBlocked("TOO_MANY_REDIRECTS", f"more than {MAX_REDIRECTS} redirects")

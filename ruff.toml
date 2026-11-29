@@ -1,0 +1,16 @@
+line-length = 120
+target-version = "py312"
+extend-exclude = ["node_modules", "apps/web", "packages"]
+
+[lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
+# E501: long data literals and fixtures are clearer unwrapped; the formatter handles code layout.
+ignore = ["S101", "RUF001", "RUF002", "RUF003", "B008", "E501"]
+
+[lint.per-file-ignores]
+"apps/api/tests/**" = ["S", "E501"]
+"apps/api/alembic/**" = ["E501"]
+"scripts/**" = ["E402", "S603", "S607"]
+
+[lint.isort]
+known-first-party = ["venture_os"]

@@ -41,7 +41,9 @@ def observation_line(obs: dict[str, Any]) -> str:
     return f"{obs['country_name']} ({obs['iso3']}) {obs['period']}: {obs['indicator_name']} = {obs['value']}"
 
 
-def fetch_indicators(countries: list[str], codes: list[str] | None = None, client: httpx.Client | None = None) -> dict[str, Any]:
+def fetch_indicators(
+    countries: list[str], codes: list[str] | None = None, client: httpx.Client | None = None
+) -> dict[str, Any]:
     codes = codes or list(INDICATORS)
     own = client is None
     client = client or httpx.Client(timeout=20.0, headers={"User-Agent": "VentureDecisionOS/0.1"})

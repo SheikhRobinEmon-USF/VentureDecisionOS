@@ -23,7 +23,8 @@ from sqlalchemy.dialects.postgresql import JSONB
 metadata = MetaData()
 
 ventures = Table(
-    "ventures", metadata,
+    "ventures",
+    metadata,
     Column("id", Text, primary_key=True),
     Column("name", Text, nullable=False),
     Column("label", Text, nullable=False, server_default="USER_ENTERED"),
@@ -34,7 +35,8 @@ ventures = Table(
 )
 
 sources = Table(
-    "sources", metadata,
+    "sources",
+    metadata,
     Column("id", Text, primary_key=True),
     Column("venture_id", Text, ForeignKey("ventures.id", ondelete="CASCADE"), nullable=True),
     Column("publisher", Text, nullable=False),
@@ -50,7 +52,8 @@ sources = Table(
 )
 
 source_snapshots = Table(
-    "source_snapshots", metadata,
+    "source_snapshots",
+    metadata,
     Column("id", Text, primary_key=True),
     Column("source_id", Text, ForeignKey("sources.id", ondelete="CASCADE"), nullable=False),
     Column("url", Text),
@@ -69,7 +72,8 @@ source_snapshots = Table(
 )
 
 evidence = Table(
-    "evidence", metadata,
+    "evidence",
+    metadata,
     Column("id", Text, primary_key=True),
     Column("snapshot_id", Text, ForeignKey("source_snapshots.id", ondelete="CASCADE"), nullable=False),
     Column("source_id", Text, nullable=False),
@@ -79,7 +83,8 @@ evidence = Table(
 )
 
 economic_observations = Table(
-    "economic_observations", metadata,
+    "economic_observations",
+    metadata,
     Column("id", BigInteger, primary_key=True, autoincrement=True),
     Column("snapshot_id", Text, ForeignKey("source_snapshots.id", ondelete="CASCADE"), nullable=False),
     Column("evidence_id", Text, nullable=False),
@@ -93,7 +98,8 @@ economic_observations = Table(
 )
 
 claims = Table(
-    "claims", metadata,
+    "claims",
+    metadata,
     Column("id", Text, primary_key=True),
     Column("venture_id", Text, ForeignKey("ventures.id", ondelete="CASCADE"), nullable=False),
     Column("version", Integer, nullable=False, server_default="1"),
@@ -107,7 +113,8 @@ claims = Table(
 )
 
 research_runs = Table(
-    "research_runs", metadata,
+    "research_runs",
+    metadata,
     Column("id", Text, primary_key=True),
     Column("venture_id", Text, ForeignKey("ventures.id", ondelete="CASCADE"), nullable=False),
     Column("status", Text, nullable=False),
@@ -124,11 +131,17 @@ research_runs = Table(
     Column("created_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
     Column("started_at", DateTime(timezone=True)),
     Column("finished_at", DateTime(timezone=True)),
-    Index("ux_research_active_fingerprint", "fingerprint", unique=True, postgresql_where=text("status IN ('QUEUED','RUNNING')")),
+    Index(
+        "ux_research_active_fingerprint",
+        "fingerprint",
+        unique=True,
+        postgresql_where=text("status IN ('QUEUED','RUNNING')"),
+    ),
 )
 
 review_rounds = Table(
-    "review_rounds", metadata,
+    "review_rounds",
+    metadata,
     Column("id", Text, primary_key=True),
     Column("venture_id", Text, ForeignKey("ventures.id", ondelete="CASCADE"), nullable=False),
     Column("round", Integer, nullable=False),
@@ -139,7 +152,8 @@ review_rounds = Table(
 )
 
 scenarios = Table(
-    "scenarios", metadata,
+    "scenarios",
+    metadata,
     Column("id", Text, primary_key=True),
     Column("venture_id", Text, ForeignKey("ventures.id", ondelete="CASCADE"), nullable=False),
     Column("name", Text, nullable=False),
@@ -153,7 +167,8 @@ scenarios = Table(
 )
 
 experiments = Table(
-    "experiments", metadata,
+    "experiments",
+    metadata,
     Column("id", Text, primary_key=True),
     Column("venture_id", Text, ForeignKey("ventures.id", ondelete="CASCADE"), nullable=False),
     Column("status", Text, nullable=False),
@@ -163,7 +178,8 @@ experiments = Table(
 )
 
 forecast_events = Table(
-    "forecast_events", metadata,
+    "forecast_events",
+    metadata,
     Column("id", Text, primary_key=True),
     Column("venture_id", Text, ForeignKey("ventures.id", ondelete="CASCADE"), nullable=False),
     Column("definition", JSONB, nullable=False),
@@ -172,7 +188,8 @@ forecast_events = Table(
 )
 
 forecast_versions = Table(
-    "forecast_versions", metadata,
+    "forecast_versions",
+    metadata,
     Column("version_hash", Text, primary_key=True),
     Column("event_id", Text, ForeignKey("forecast_events.id", ondelete="CASCADE"), nullable=False),
     Column("version_number", Integer, nullable=False),
@@ -182,7 +199,8 @@ forecast_versions = Table(
 )
 
 forecast_outcomes = Table(
-    "forecast_outcomes", metadata,
+    "forecast_outcomes",
+    metadata,
     Column("id", Text, primary_key=True),
     Column("event_id", Text, ForeignKey("forecast_events.id", ondelete="CASCADE"), nullable=False),
     Column("status", Text, nullable=False),
@@ -191,7 +209,8 @@ forecast_outcomes = Table(
 )
 
 decisions = Table(
-    "decisions", metadata,
+    "decisions",
+    metadata,
     Column("id", Text, primary_key=True),
     Column("venture_id", Text, ForeignKey("ventures.id", ondelete="CASCADE"), nullable=False),
     Column("inputs_hash", Text, nullable=False),
@@ -202,7 +221,8 @@ decisions = Table(
 )
 
 audit_log = Table(
-    "audit_log", metadata,
+    "audit_log",
+    metadata,
     Column("id", BigInteger, primary_key=True, autoincrement=True),
     Column("venture_id", Text),
     Column("at", DateTime(timezone=True), nullable=False, server_default=func.now()),

@@ -32,18 +32,6 @@ packages = ["src/venture_os"]
 [tool.uv]
 exclude-newer = "2026-11-15T00:00:00Z"
 
-[tool.ruff]
-line-length = 110
-target-version = "py312"
-
-[tool.ruff.lint]
-select = ["E", "F", "W", "I", "B", "UP", "S", "SIM", "RUF"]
-ignore = ["S101", "RUF001", "RUF002", "RUF003", "B008"]
-
-[tool.ruff.lint.per-file-ignores]
-"tests/**" = ["S", "E501"]
-"alembic/**" = ["E501"]
-
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra --strict-markers"

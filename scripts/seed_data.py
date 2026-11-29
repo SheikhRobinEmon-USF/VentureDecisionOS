@@ -8,9 +8,9 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "apps/api/src"))
 
-from venture_os.db import store  # noqa: E402
-from venture_os.db.session import get_engine  # noqa: E402
-from venture_os.seed import load_seed  # noqa: E402
+from venture_os.db import store
+from venture_os.db.session import get_engine
+from venture_os.seed import load_seed
 
 with get_engine().begin() as conn:
     if "--reset" in sys.argv:

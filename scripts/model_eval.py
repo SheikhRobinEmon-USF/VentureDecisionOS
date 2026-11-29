@@ -1,8 +1,8 @@
 """Run the synthetic review evaluation set.
 
-  uv run --project apps/api python scripts/model_eval.py                 # fixture audit checks
-  uv run --project apps/api python scripts/model_eval.py --ollama qwen3:4b  # live local model, engineering metrics only
-  uv run --project apps/api python scripts/model_eval.py --freeze         # rewrite tests/fixtures/eval_bundles.json
+uv run --project apps/api python scripts/model_eval.py                 # fixture audit checks
+uv run --project apps/api python scripts/model_eval.py --ollama qwen3:4b  # live local model, engineering metrics only
+uv run --project apps/api python scripts/model_eval.py --freeze         # rewrite tests/fixtures/eval_bundles.json
 """
 
 import argparse
@@ -13,9 +13,9 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "apps/api/src"))
 
-from venture_os.config import get_settings  # noqa: E402
-from venture_os.providers.llm import OllamaProvider  # noqa: E402
-from venture_os.services.model_eval import build_cases, run_suite  # noqa: E402
+from venture_os.config import get_settings
+from venture_os.providers.llm import OllamaProvider
+from venture_os.services.model_eval import build_cases, run_suite
 
 ap = argparse.ArgumentParser()
 ap.add_argument("--ollama", help="installed Ollama model to evaluate")

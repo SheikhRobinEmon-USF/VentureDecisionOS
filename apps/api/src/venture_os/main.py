@@ -57,5 +57,10 @@ def healthz() -> JSONResponse:
             conn.execute(text("SELECT 1"))
     except Exception:
         db_ok = False
-    body = {"status": "ok" if db_ok else "degraded", "database": "ok" if db_ok else "unavailable", "mode": settings.app_mode, "time": datetime.now(UTC).isoformat(timespec="seconds")}
+    body = {
+        "status": "ok" if db_ok else "degraded",
+        "database": "ok" if db_ok else "unavailable",
+        "mode": settings.app_mode,
+        "time": datetime.now(UTC).isoformat(timespec="seconds"),
+    }
     return JSONResponse(body, status_code=200 if db_ok else 503)

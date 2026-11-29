@@ -21,10 +21,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "apps/api/src"))
 
-from venture_os.providers.worldbank import observation_line  # noqa: E402
-from venture_os.services.canonical import content_hash  # noqa: E402
-from venture_os.services.evidence import detect_contradictions, verify_claim  # noqa: E402
-from venture_os.services.forecasts import lock_version  # noqa: E402
+from venture_os.providers.worldbank import observation_line
+from venture_os.services.canonical import content_hash
+from venture_os.services.evidence import detect_contradictions, verify_claim
+from venture_os.services.forecasts import lock_version
 
 SEED_TIME = "2026-11-29T12:00:00+00:00"
 WDI = json.loads((ROOT / "packages/fixtures/sources/worldbank_wdi_us_bd.json").read_text())
@@ -148,7 +148,18 @@ def unverified(cid: str, venture: str, text: str, geo: str, source_id: str, reas
     }
 
 
-def derived(cid: str, venture: str, text: str, geo: str, formula: str, inputs: list[dict], value: str, unit: str, period: str, **kw):
+def derived(
+    cid: str,
+    venture: str,
+    text: str,
+    geo: str,
+    formula: str,
+    inputs: list[dict],
+    value: str,
+    unit: str,
+    period: str,
+    **kw,
+):
     return {
         "id": cid,
         "venture_id": venture,
@@ -177,7 +188,7 @@ def finalize_claims(claims: list[dict]) -> list[dict]:
     REGISTRY.update({c["id"]: c for c in claims})
     by_id = REGISTRY
     for c in claims:
-        snap = WDI_SNAPSHOT if SNAP_ID == c.get("snapshot_id") else None
+        snap = WDI_SNAPSHOT if c.get("snapshot_id") == SNAP_ID else None
         if c["kind"] == "DOCUMENTED_FACT" and not c.get("quote"):
             snap = {"status": "NOT_COLLECTED", "text": ""}
         if c["kind"] == "DERIVED_ESTIMATE":
@@ -205,7 +216,11 @@ def contradict(claim: dict, against: dict, explanation: str) -> None:
 
 def fx_input(country: str) -> dict:
     o = obs("PA.NUS.FCRF", country)
-    return {"usd_to_local": o["value"], "rate_date": f"{o['period']} annual average", "source_id": ev_id("PA.NUS.FCRF", country)}
+    return {
+        "usd_to_local": o["value"],
+        "rate_date": f"{o['period']} annual average",
+        "source_id": ev_id("PA.NUS.FCRF", country),
+    }
 
 
 def scenario(sid: str, name: str, inputs: dict, note: str) -> dict:
@@ -256,7 +271,18 @@ def forecast(venture: str, event: dict, rationale: str, probability: str | None,
 
 def review_round(venture: str, claims: list[dict], number: int, reviewers: list[dict]) -> dict:
     bundle = {
-        "claims": [{"id": c["id"], "text": c["text"], "state": c["state"], "evidence_ids": c["evidence_ids"], "material": c["material"], "critical": c["critical"], "weight": c["weight"]} for c in claims],
+        "claims": [
+            {
+                "id": c["id"],
+                "text": c["text"],
+                "state": c["state"],
+                "evidence_ids": c["evidence_ids"],
+                "material": c["material"],
+                "critical": c["critical"],
+                "weight": c["weight"],
+            }
+            for c in claims
+        ],
         "evidence": [e for e in EVIDENCE if any(e["id"] in c["evidence_ids"] for c in claims)],
     }
     return {
@@ -280,23 +306,94 @@ def rv(role: str, family: str, verdicts: list[tuple[str, str, list[str], str]], 
         "runtime": "fixture",
         "available": available,
         "unavailable_reason": reason,
-        "raw_output": {"verdicts": [{"claim_id": c, "verdict": v, "evidence_ids": e, "rationale": r} for c, v, e, r in verdicts]},
+        "raw_output": {
+            "verdicts": [{"claim_id": c, "verdict": v, "evidence_ids": e, "rationale": r} for c, v, e, r in verdicts]
+        },
     }
 
 
 # ---------------------------------------------------------------- V1 ClinicFlow (US)
 V1 = "clinicflow"
 c1 = [
-    official("cf-c01", V1, "SP.POP.TOTL", "US", "The United States had a total population of about 341.8 million in 2025.", material=False),
-    official("cf-c02", V1, "IT.NET.USER.ZS", "US", "About 94.7% of the US population used the Internet in 2024.", weight=1),
-    official("cf-c03", V1, "NY.GDP.PCAP.CD", "US", "US GDP per capita was about USD 90,027 (current US$) in 2025.", material=False),
-    hyp("cf-c04", V1, "Independent dental clinics lose meaningful front-desk time to phone scheduling and rescheduling.", "US", critical=True, weight=3, needs="Direct observation or published time-use study for US dental front desks"),
-    hyp("cf-c05", V1, "A focused scheduling tool can coexist with incumbent practice-management suites instead of replacing them.", "US", critical=True, weight=3, needs="Integration feasibility check and buyer evidence"),
-    hyp("cf-c06", V1, "Clinics would pay USD 149 per location per month for no-show reduction (simulated price).", "US", critical=True, weight=3, needs="Accepted paid pilot offers"),
-    hyp("cf-c07", V1, "Customer acquisition cost of USD 900 per clinic through specialist channels (simulated).", "US", weight=2, needs="Observed channel cost"),
-    unverified("cf-c08", V1, "There are roughly 200,000 dental practices in the US.", "US", "src-cf-missing-census", "UNVERIFIED", weight=2),
-    hyp("cf-c09", V1, "Monthly logo churn of 2.5% is achievable for a focused workflow tool (simulated).", "US", weight=2, needs="Observed retention cohort"),
-    hyp("cf-c10", V1, "Outdated internal planning memo: assume the US population is about 300 million.", "US", material=True, weight=1),
+    official(
+        "cf-c01",
+        V1,
+        "SP.POP.TOTL",
+        "US",
+        "The United States had a total population of about 341.8 million in 2025.",
+        material=False,
+    ),
+    official(
+        "cf-c02", V1, "IT.NET.USER.ZS", "US", "About 94.7% of the US population used the Internet in 2024.", weight=1
+    ),
+    official(
+        "cf-c03",
+        V1,
+        "NY.GDP.PCAP.CD",
+        "US",
+        "US GDP per capita was about USD 90,027 (current US$) in 2025.",
+        material=False,
+    ),
+    hyp(
+        "cf-c04",
+        V1,
+        "Independent dental clinics lose meaningful front-desk time to phone scheduling and rescheduling.",
+        "US",
+        critical=True,
+        weight=3,
+        needs="Direct observation or published time-use study for US dental front desks",
+    ),
+    hyp(
+        "cf-c05",
+        V1,
+        "A focused scheduling tool can coexist with incumbent practice-management suites instead of replacing them.",
+        "US",
+        critical=True,
+        weight=3,
+        needs="Integration feasibility check and buyer evidence",
+    ),
+    hyp(
+        "cf-c06",
+        V1,
+        "Clinics would pay USD 149 per location per month for no-show reduction (simulated price).",
+        "US",
+        critical=True,
+        weight=3,
+        needs="Accepted paid pilot offers",
+    ),
+    hyp(
+        "cf-c07",
+        V1,
+        "Customer acquisition cost of USD 900 per clinic through specialist channels (simulated).",
+        "US",
+        weight=2,
+        needs="Observed channel cost",
+    ),
+    unverified(
+        "cf-c08",
+        V1,
+        "There are roughly 200,000 dental practices in the US.",
+        "US",
+        "src-cf-missing-census",
+        "UNVERIFIED",
+        weight=2,
+    ),
+    hyp(
+        "cf-c09",
+        V1,
+        "Monthly logo churn of 2.5% is achievable for a focused workflow tool (simulated).",
+        "US",
+        weight=2,
+        needs="Observed retention cohort",
+    ),
+    hyp(
+        "cf-c10",
+        V1,
+        "Outdated internal planning memo: assume the US population is about 300 million.",
+        "US",
+        material=True,
+        weight=1,
+    ),
 ]
 c1.append(
     derived(
@@ -317,31 +414,125 @@ c1.append(
     )
 )
 c1 = finalize_claims(c1[:10]) + finalize_claims(c1[10:])
-contradict(c1[9], c1[0], "Contradicted by World Bank 2025 total population (341,784,857). Same metric, same geography; the memo is outdated.")
+contradict(
+    c1[9],
+    c1[0],
+    "Contradicted by World Bank 2025 total population (341,784,857). Same metric, same geography; the memo is outdated.",
+)
 c1[9]["metric_key"] = "SP.POP.TOTL"
 c1[9]["metric_value"] = "300000000"
 c1[9]["period"] = "2025"
 SRC1 = [
-    {"id": "src-cf-missing-census", "publisher": "U.S. Census Bureau (County Business Patterns, NAICS 621210)", "title": "Offices of dentists establishment counts", "url": "https://www.census.gov/programs-surveys/cbp.html", "kind": "OFFICIAL_DATASET", "license": "Public domain (U.S. Government work)", "status": "NOT_COLLECTED", "status_reason": "Adapter not yet configured and census.gov is not reachable from the seed build environment. No figure is inferred.", "snapshot_id": None, "retrieved_at": None, "label": "MISSING"}
+    {
+        "id": "src-cf-missing-census",
+        "publisher": "U.S. Census Bureau (County Business Patterns, NAICS 621210)",
+        "title": "Offices of dentists establishment counts",
+        "url": "https://www.census.gov/programs-surveys/cbp.html",
+        "kind": "OFFICIAL_DATASET",
+        "license": "Public domain (U.S. Government work)",
+        "status": "NOT_COLLECTED",
+        "status_reason": "Adapter not yet configured and census.gov is not reachable from the seed build environment. No figure is inferred.",
+        "snapshot_id": None,
+        "retrieved_at": None,
+        "label": "MISSING",
+    }
 ]
 
 # ---------------------------------------------------------------- V2 Shonar Budget (BD)
 V2 = "shonar-budget"
 fx_bd = obs("PA.NUS.FCRF", "BD")
 c2 = [
-    official("sb-c01", V2, "FX.OWN.TOTL.ZS", "BD", "About 43.3% of people aged 15+ in Bangladesh had an account at a financial institution or mobile-money provider in 2024.", critical=True, weight=3),
-    official("sb-c02", V2, "IT.NET.USER.ZS", "BD", "About 53.4% of Bangladesh's population used the Internet in 2024.", critical=True, weight=2),
-    official("sb-c03", V2, "SP.POP.TOTL", "BD", "Bangladesh had a total population of about 175.7 million in 2025.", material=False),
-    official("sb-c04", V2, "PA.NUS.FCRF", "BD", "The 2025 average official exchange rate was about 121.92 BDT per USD.", weight=1),
-    official("sb-c05", V2, "PA.NUS.PRVT.PP", "BD", "The 2025 household-consumption PPP conversion factor for Bangladesh was about 34.94 BDT per international dollar.", material=False),
-    hyp("sb-c06", V2, "Mobile-money users want a budgeting assistant that reads manually entered transactions (no account integration).", "BD", critical=True, weight=3, needs="Usability sessions and observed retention"),
-    hyp("sb-c07", V2, "Users will pay BDT 99 per month for premium budgeting features (simulated).", "BD", critical=True, weight=3, needs="Observed paid conversions"),
-    hyp("sb-c08", V2, "Monthly churn for a consumer budgeting app will be about 8% (simulated).", "BD", weight=2, needs="Observed cohort retention"),
-    hyp("sb-c09", V2, "Founder note: more than 60% of adults in Bangladesh already hold a financial or mobile-money account.", "BD", weight=2),
-    hyp("sb-c10", V2, "Distribution through mobile-money agent networks is feasible without a formal partnership.", "BD", critical=True, weight=2, needs="Partner terms and legal review"),
+    official(
+        "sb-c01",
+        V2,
+        "FX.OWN.TOTL.ZS",
+        "BD",
+        "About 43.3% of people aged 15+ in Bangladesh had an account at a financial institution or mobile-money provider in 2024.",
+        critical=True,
+        weight=3,
+    ),
+    official(
+        "sb-c02",
+        V2,
+        "IT.NET.USER.ZS",
+        "BD",
+        "About 53.4% of Bangladesh's population used the Internet in 2024.",
+        critical=True,
+        weight=2,
+    ),
+    official(
+        "sb-c03",
+        V2,
+        "SP.POP.TOTL",
+        "BD",
+        "Bangladesh had a total population of about 175.7 million in 2025.",
+        material=False,
+    ),
+    official(
+        "sb-c04",
+        V2,
+        "PA.NUS.FCRF",
+        "BD",
+        "The 2025 average official exchange rate was about 121.92 BDT per USD.",
+        weight=1,
+    ),
+    official(
+        "sb-c05",
+        V2,
+        "PA.NUS.PRVT.PP",
+        "BD",
+        "The 2025 household-consumption PPP conversion factor for Bangladesh was about 34.94 BDT per international dollar.",
+        material=False,
+    ),
+    hyp(
+        "sb-c06",
+        V2,
+        "Mobile-money users want a budgeting assistant that reads manually entered transactions (no account integration).",
+        "BD",
+        critical=True,
+        weight=3,
+        needs="Usability sessions and observed retention",
+    ),
+    hyp(
+        "sb-c07",
+        V2,
+        "Users will pay BDT 99 per month for premium budgeting features (simulated).",
+        "BD",
+        critical=True,
+        weight=3,
+        needs="Observed paid conversions",
+    ),
+    hyp(
+        "sb-c08",
+        V2,
+        "Monthly churn for a consumer budgeting app will be about 8% (simulated).",
+        "BD",
+        weight=2,
+        needs="Observed cohort retention",
+    ),
+    hyp(
+        "sb-c09",
+        V2,
+        "Founder note: more than 60% of adults in Bangladesh already hold a financial or mobile-money account.",
+        "BD",
+        weight=2,
+    ),
+    hyp(
+        "sb-c10",
+        V2,
+        "Distribution through mobile-money agent networks is feasible without a formal partnership.",
+        "BD",
+        critical=True,
+        weight=2,
+        needs="Partner terms and legal review",
+    ),
 ]
 c2 = finalize_claims(c2)
-contradict(c2[8], c2[0], "Contradicted by World Bank Findex-based indicator: 43.28% for 2024 (ages 15+). Same population and geography.")
+contradict(
+    c2[8],
+    c2[0],
+    "Contradicted by World Bank Findex-based indicator: 43.28% for 2024 (ages 15+). Same population and geography.",
+)
 c2[8]["metric_key"] = "FX.OWN.TOTL.ZS"
 c2[8]["metric_value"] = "60"
 c2[8]["period"] = "2024"
@@ -355,8 +546,20 @@ c2 += finalize_claims(
             "BD",
             "price_bdt / usd_to_bdt",
             [
-                {"label": "price (simulated input, not a claim of willingness to pay)", "value": "99", "state": "VERIFIED", "note": "arithmetic input only"},
-                {"label": "official FX 2025", "claim_id": "sb-c04", "value": fx_bd["value"], "state": "VERIFIED", "evidence_ids": [ev_id("PA.NUS.FCRF", "BD")], "source_ids": [WDI["source_id"]]},
+                {
+                    "label": "price (simulated input, not a claim of willingness to pay)",
+                    "value": "99",
+                    "state": "VERIFIED",
+                    "note": "arithmetic input only",
+                },
+                {
+                    "label": "official FX 2025",
+                    "claim_id": "sb-c04",
+                    "value": fx_bd["value"],
+                    "state": "VERIFIED",
+                    "evidence_ids": [ev_id("PA.NUS.FCRF", "BD")],
+                    "source_ids": [WDI["source_id"]],
+                },
             ],
             str(usd_99),
             "USD per month",
@@ -366,27 +569,121 @@ c2 += finalize_claims(
     ]
 )
 SRC2 = [
-    {"id": "src-sb-bb-guidelines", "publisher": "Bangladesh Bank", "title": "Mobile financial services regulations (to be reviewed)", "url": "https://www.bb.org.bd/", "kind": "OFFICIAL_DOCUMENT", "license": "Reuse terms not yet reviewed", "status": "NOT_COLLECTED", "status_reason": "Reuse terms have not been reviewed and the host is not allowlisted. Listed as a gap, not evidence.", "snapshot_id": None, "retrieved_at": None, "label": "MISSING"}
+    {
+        "id": "src-sb-bb-guidelines",
+        "publisher": "Bangladesh Bank",
+        "title": "Mobile financial services regulations (to be reviewed)",
+        "url": "https://www.bb.org.bd/",
+        "kind": "OFFICIAL_DOCUMENT",
+        "license": "Reuse terms not yet reviewed",
+        "status": "NOT_COLLECTED",
+        "status_reason": "Reuse terms have not been reviewed and the host is not allowlisted. Listed as a gap, not evidence.",
+        "snapshot_id": None,
+        "retrieved_at": None,
+        "label": "MISSING",
+    }
 ]
 
 # ---------------------------------------------------------------- V3 AuditBridge (US + BD)
 V3 = "auditbridge"
 usd_49_bdt = (Decimal(49) * Decimal(fx_bd["value"])).quantize(Decimal("0.01"))
 c3 = [
-    official("ab-c01", V3, "PA.NUS.FCRF", "BD", "The 2025 average official exchange rate was about 121.92 BDT per USD.", weight=2),
-    official("ab-c02", V3, "PA.NUS.PPP", "BD", "The 2025 GDP PPP conversion factor for Bangladesh was about 30.92 BDT per international dollar.", material=False),
-    official("ab-c03", V3, "NY.GNP.PCAP.PP.CD", "BD", "Bangladesh GNI per capita (PPP, current international $) was 10,710 in 2025.", material=False),
-    official("ab-c04", V3, "NY.GNP.PCAP.PP.CD", "US", "US GNI per capita (PPP, current international $) was 89,490 in 2025.", material=False),
-    official("ab-c05", V3, "IT.NET.USER.ZS", "BD", "About 53.4% of Bangladesh's population used the Internet in 2024.", weight=1),
-    hyp("ab-c06", V3, "Buyers in export-oriented supply chains spend significant staff time chasing supplier compliance documents.", "BD", critical=True, weight=3, needs="Observed workflow timing with buyer teams"),
-    hyp("ab-c07", V3, "US mid-size importers will pay USD 49 per supplier per month for document tracking (simulated).", "US", critical=True, weight=3, needs="Accepted pilot offers"),
-    hyp("ab-c08", V3, "Bangladesh suppliers will not pay; buyers fund the seat (simulated procurement assumption).", "BD", critical=True, weight=2, needs="Procurement interviews are out of scope; needs documented buyer budget evidence"),
-    unverified("ab-c09", V3, "Supplier-document compliance obligations for US importers are increasing.", "US", "src-ab-missing-regulation", "UNVERIFIED", weight=2),
-    hyp("ab-c10", V3, "Cloud and support costs scale roughly with active suppliers, with a support hire every 120 accounts (simulated).", "US", weight=1),
-    hyp("ab-c11", V3, "Because Bangladesh has lower price levels, a BD price can be set from PPP alone.", "BD", material=True, weight=1),
+    official(
+        "ab-c01",
+        V3,
+        "PA.NUS.FCRF",
+        "BD",
+        "The 2025 average official exchange rate was about 121.92 BDT per USD.",
+        weight=2,
+    ),
+    official(
+        "ab-c02",
+        V3,
+        "PA.NUS.PPP",
+        "BD",
+        "The 2025 GDP PPP conversion factor for Bangladesh was about 30.92 BDT per international dollar.",
+        material=False,
+    ),
+    official(
+        "ab-c03",
+        V3,
+        "NY.GNP.PCAP.PP.CD",
+        "BD",
+        "Bangladesh GNI per capita (PPP, current international $) was 10,710 in 2025.",
+        material=False,
+    ),
+    official(
+        "ab-c04",
+        V3,
+        "NY.GNP.PCAP.PP.CD",
+        "US",
+        "US GNI per capita (PPP, current international $) was 89,490 in 2025.",
+        material=False,
+    ),
+    official(
+        "ab-c05",
+        V3,
+        "IT.NET.USER.ZS",
+        "BD",
+        "About 53.4% of Bangladesh's population used the Internet in 2024.",
+        weight=1,
+    ),
+    hyp(
+        "ab-c06",
+        V3,
+        "Buyers in export-oriented supply chains spend significant staff time chasing supplier compliance documents.",
+        "BD",
+        critical=True,
+        weight=3,
+        needs="Observed workflow timing with buyer teams",
+    ),
+    hyp(
+        "ab-c07",
+        V3,
+        "US mid-size importers will pay USD 49 per supplier per month for document tracking (simulated).",
+        "US",
+        critical=True,
+        weight=3,
+        needs="Accepted pilot offers",
+    ),
+    hyp(
+        "ab-c08",
+        V3,
+        "Bangladesh suppliers will not pay; buyers fund the seat (simulated procurement assumption).",
+        "BD",
+        critical=True,
+        weight=2,
+        needs="Procurement interviews are out of scope; needs documented buyer budget evidence",
+    ),
+    unverified(
+        "ab-c09",
+        V3,
+        "Supplier-document compliance obligations for US importers are increasing.",
+        "US",
+        "src-ab-missing-regulation",
+        "UNVERIFIED",
+        weight=2,
+    ),
+    hyp(
+        "ab-c10",
+        V3,
+        "Cloud and support costs scale roughly with active suppliers, with a support hire every 120 accounts (simulated).",
+        "US",
+        weight=1,
+    ),
+    hyp(
+        "ab-c11",
+        V3,
+        "Because Bangladesh has lower price levels, a BD price can be set from PPP alone.",
+        "BD",
+        material=True,
+        weight=1,
+    ),
 ]
 c3 = finalize_claims(c3)
-c3[10]["verification_reasons"] = ["Methodology error flagged: PPP compares price levels; it cannot substitute for buyer procurement budgets (PRD section 7)."]
+c3[10]["verification_reasons"] = [
+    "Methodology error flagged: PPP compares price levels; it cannot substitute for buyer procurement budgets (PRD section 7)."
+]
 c3 += finalize_claims(
     [
         derived(
@@ -396,8 +693,20 @@ c3 += finalize_claims(
             "BD",
             "price_usd * usd_to_bdt",
             [
-                {"label": "seat price (simulated input)", "value": "49", "state": "VERIFIED", "note": "arithmetic input only"},
-                {"label": "official FX 2025", "claim_id": "ab-c01", "value": fx_bd["value"], "state": "VERIFIED", "evidence_ids": [ev_id("PA.NUS.FCRF", "BD")], "source_ids": [WDI["source_id"]]},
+                {
+                    "label": "seat price (simulated input)",
+                    "value": "49",
+                    "state": "VERIFIED",
+                    "note": "arithmetic input only",
+                },
+                {
+                    "label": "official FX 2025",
+                    "claim_id": "ab-c01",
+                    "value": fx_bd["value"],
+                    "state": "VERIFIED",
+                    "evidence_ids": [ev_id("PA.NUS.FCRF", "BD")],
+                    "source_ids": [WDI["source_id"]],
+                },
             ],
             str(usd_49_bdt),
             "BDT per month",
@@ -407,14 +716,50 @@ c3 += finalize_claims(
     ]
 )
 SRC3 = [
-    {"id": "src-ab-missing-regulation", "publisher": "Not yet identified", "title": "Primary regulatory source for supplier-document obligations", "url": None, "kind": "MISSING", "license": None, "status": "NOT_COLLECTED", "status_reason": "No primary source identified. The claim stays UNVERIFIED; absence of a source is not evidence either way.", "snapshot_id": None, "retrieved_at": None, "label": "MISSING"}
+    {
+        "id": "src-ab-missing-regulation",
+        "publisher": "Not yet identified",
+        "title": "Primary regulatory source for supplier-document obligations",
+        "url": None,
+        "kind": "MISSING",
+        "license": None,
+        "status": "NOT_COLLECTED",
+        "status_reason": "No primary source identified. The claim stays UNVERIFIED; absence of a source is not evidence either way.",
+        "snapshot_id": None,
+        "retrieved_at": None,
+        "label": "MISSING",
+    }
 ]
 
 ALL_CLAIMS = c1 + c2 + c3
 CONTRADICTIONS = detect_contradictions(ALL_CLAIMS)
 
 
-def venture(vid, name, idea, industry, problem, buyer, countries, primary, stage, budget, constraints, claims, sources, competitors, segments, swot, market_model, scenarios, experiments, fc, answers, flags, reviews):
+def venture(
+    vid,
+    name,
+    idea,
+    industry,
+    problem,
+    buyer,
+    countries,
+    primary,
+    stage,
+    budget,
+    constraints,
+    claims,
+    sources,
+    competitors,
+    segments,
+    swot,
+    market_model,
+    scenarios,
+    experiments,
+    fc,
+    answers,
+    flags,
+    reviews,
+):
     return {
         "id": vid,
         "name": name,
@@ -451,14 +796,31 @@ def venture(vid, name, idea, industry, problem, buyer, countries, primary, stage
                 "note": "Seed run loaded the pinned World Bank snapshot. No live search was performed.",
                 "started_at": WDI["retrieved_at"],
                 "finished_at": WDI["retrieved_at"],
-                "steps": ["plan", "ingest pinned snapshot", "extract official observations", "verify claims", "compare comparable claims", "draft SWOT with claim links"],
+                "steps": [
+                    "plan",
+                    "ingest pinned snapshot",
+                    "extract official observations",
+                    "verify claims",
+                    "compare comparable claims",
+                    "draft SWOT with claim links",
+                ],
             }
         ],
         "audit": [
             {"at": SEED_TIME, "actor": "seed", "action": "venture.created", "ref": vid},
             {"at": WDI["retrieved_at"], "actor": "worldbank-adapter", "action": "snapshot.pinned", "ref": SNAP_ID},
-            {"at": SEED_TIME, "actor": "evidence-verifier", "action": "claims.verified", "ref": f"{len(claims)} claims"},
-            {"at": SEED_TIME, "actor": "seed", "action": "forecast.locked", "ref": fc["versions"][0]["version_hash"][:16]},
+            {
+                "at": SEED_TIME,
+                "actor": "evidence-verifier",
+                "action": "claims.verified",
+                "ref": f"{len(claims)} claims",
+            },
+            {
+                "at": SEED_TIME,
+                "actor": "seed",
+                "action": "forecast.locked",
+                "ref": fc["versions"][0]["version_hash"][:16],
+            },
         ],
     }
 
@@ -481,15 +843,48 @@ clinicflow = venture(
     ["No patient data in the MVP", "No PHI handling until a compliance review", "Single founder, part-time"],
     c1,
     SRC1,
-    archetypes(V1, [
-        ("All-in-one practice-management suite", "Broad clinical, billing and scheduling suite sold to practices", "Deep incumbent integration", "Scheduling is one module among many"),
-        ("Patient-engagement add-on", "Reminders and messaging layered on top of existing suites", "Fast setup", "Depends on suite integrations"),
-        ("Online booking marketplace", "Consumer-facing discovery plus booking", "Brings new patients", "Marketplace fees and less clinic control"),
-        ("Generic scheduling tool", "Horizontal appointment scheduling for any service business", "Low price", "No dental workflow specifics"),
-        ("Outsourced front-desk service", "Human call-center scheduling", "No software change", "Ongoing labor cost"),
-    ]),
+    archetypes(
+        V1,
+        [
+            (
+                "All-in-one practice-management suite",
+                "Broad clinical, billing and scheduling suite sold to practices",
+                "Deep incumbent integration",
+                "Scheduling is one module among many",
+            ),
+            (
+                "Patient-engagement add-on",
+                "Reminders and messaging layered on top of existing suites",
+                "Fast setup",
+                "Depends on suite integrations",
+            ),
+            (
+                "Online booking marketplace",
+                "Consumer-facing discovery plus booking",
+                "Brings new patients",
+                "Marketplace fees and less clinic control",
+            ),
+            (
+                "Generic scheduling tool",
+                "Horizontal appointment scheduling for any service business",
+                "Low price",
+                "No dental workflow specifics",
+            ),
+            (
+                "Outsourced front-desk service",
+                "Human call-center scheduling",
+                "No software change",
+                "Ongoing labor cost",
+            ),
+        ],
+    ),
     [
-        {"id": "cf-seg-1", "name": "Single-location independent clinics", "label": "HYPOTHESIS", "claim_ids": ["cf-c04"]},
+        {
+            "id": "cf-seg-1",
+            "name": "Single-location independent clinics",
+            "label": "HYPOTHESIS",
+            "claim_ids": ["cf-c04"],
+        },
         {"id": "cf-seg-2", "name": "Small groups (2 to 5 locations)", "label": "HYPOTHESIS", "claim_ids": ["cf-c05"]},
     ],
     {
@@ -504,23 +899,107 @@ clinicflow = venture(
         "inputs": [
             {"label": "Eligible clinics", "value": "200000", "claim_id": "cf-c08", "state": "UNVERIFIED"},
             {"label": "Monthly price (USD)", "value": "149", "claim_id": "cf-c06", "state": "HYPOTHESIS"},
-            {"label": "Exclusions", "value": "Clinics owned by large groups using enterprise suites (not quantified)", "state": "HYPOTHESIS"},
+            {
+                "label": "Exclusions",
+                "value": "Clinics owned by large groups using enterprise suites (not quantified)",
+                "state": "HYPOTHESIS",
+            },
         ],
         "adoption_scenarios": ["0.01", "0.05", "0.10"],
         "status": "NOT_ESTABLISHED",
         "note": "No TAM is asserted. The pool is illustrative until clinic counts are sourced from Census CBP.",
     },
     [
-        scenario("cf-s-con", "Conservative", {"currency": "USD", "months": 24, "starting_customers": "0", "new_customers_per_month": "3", "new_customer_growth_rate_monthly": "0.02", "monthly_churn_rate": "0.04", "price_per_customer_monthly": "119", "variable_cost_per_customer_monthly": "18", "fixed_costs_monthly": "6500", "cac_per_new_customer": "1400", "starting_cash": "60000", "step_costs": [{"label": "Support hire", "every_customers": "80", "monthly_cost": "4200"}], "fx": None}, "Simulated: lower price, higher churn and CAC"),
-        scenario("cf-s-base", "Base", {"currency": "USD", "months": 24, "starting_customers": "0", "new_customers_per_month": "5", "new_customer_growth_rate_monthly": "0.04", "monthly_churn_rate": "0.025", "price_per_customer_monthly": "149", "variable_cost_per_customer_monthly": "16", "fixed_costs_monthly": "6500", "cac_per_new_customer": "900", "starting_cash": "60000", "step_costs": [{"label": "Support hire", "every_customers": "80", "monthly_cost": "4200"}], "fx": None}, "Simulated founder assumptions"),
-        scenario("cf-s-amb", "Ambitious", {"currency": "USD", "months": 24, "starting_customers": "5", "new_customers_per_month": "8", "new_customer_growth_rate_monthly": "0.06", "monthly_churn_rate": "0.015", "price_per_customer_monthly": "179", "variable_cost_per_customer_monthly": "15", "fixed_costs_monthly": "7500", "cac_per_new_customer": "700", "starting_cash": "60000", "step_costs": [{"label": "Support hire", "every_customers": "80", "monthly_cost": "4200"}], "fx": None}, "Simulated optimistic case"),
+        scenario(
+            "cf-s-con",
+            "Conservative",
+            {
+                "currency": "USD",
+                "months": 24,
+                "starting_customers": "0",
+                "new_customers_per_month": "3",
+                "new_customer_growth_rate_monthly": "0.02",
+                "monthly_churn_rate": "0.04",
+                "price_per_customer_monthly": "119",
+                "variable_cost_per_customer_monthly": "18",
+                "fixed_costs_monthly": "6500",
+                "cac_per_new_customer": "1400",
+                "starting_cash": "60000",
+                "step_costs": [{"label": "Support hire", "every_customers": "80", "monthly_cost": "4200"}],
+                "fx": None,
+            },
+            "Simulated: lower price, higher churn and CAC",
+        ),
+        scenario(
+            "cf-s-base",
+            "Base",
+            {
+                "currency": "USD",
+                "months": 24,
+                "starting_customers": "0",
+                "new_customers_per_month": "5",
+                "new_customer_growth_rate_monthly": "0.04",
+                "monthly_churn_rate": "0.025",
+                "price_per_customer_monthly": "149",
+                "variable_cost_per_customer_monthly": "16",
+                "fixed_costs_monthly": "6500",
+                "cac_per_new_customer": "900",
+                "starting_cash": "60000",
+                "step_costs": [{"label": "Support hire", "every_customers": "80", "monthly_cost": "4200"}],
+                "fx": None,
+            },
+            "Simulated founder assumptions",
+        ),
+        scenario(
+            "cf-s-amb",
+            "Ambitious",
+            {
+                "currency": "USD",
+                "months": 24,
+                "starting_customers": "5",
+                "new_customers_per_month": "8",
+                "new_customer_growth_rate_monthly": "0.06",
+                "monthly_churn_rate": "0.015",
+                "price_per_customer_monthly": "179",
+                "variable_cost_per_customer_monthly": "15",
+                "fixed_costs_monthly": "7500",
+                "cac_per_new_customer": "700",
+                "starting_cash": "60000",
+                "step_costs": [{"label": "Support hire", "every_customers": "80", "monthly_cost": "4200"}],
+                "fx": None,
+            },
+            "Simulated optimistic case",
+        ),
     ],
     [
-        {"id": "cf-exp-1", "title": "Concierge pilot offer test", "hypothesis": "cf-c06", "method": "Manually record whether clinics accept a written paid-pilot offer. No outreach automation; recording only.", "metric": "accepted paid pilot offers", "denominator": "clinics that received a written offer", "success_gate": ">= 10 accepted offers within 90 days", "failure_gate": "< 3 accepted offers within 90 days", "status": "PLANNED", "outcome_status": None, "created_at": SEED_TIME, "label": "PROPOSED"}
+        {
+            "id": "cf-exp-1",
+            "title": "Concierge pilot offer test",
+            "hypothesis": "cf-c06",
+            "method": "Manually record whether clinics accept a written paid-pilot offer. No outreach automation; recording only.",
+            "metric": "accepted paid pilot offers",
+            "denominator": "clinics that received a written offer",
+            "success_gate": ">= 10 accepted offers within 90 days",
+            "failure_gate": "< 3 accepted offers within 90 days",
+            "status": "PLANNED",
+            "outcome_status": None,
+            "created_at": SEED_TIME,
+            "label": "PROPOSED",
+        }
     ],
     forecast(
         V1,
-        {"id": "cf-ev-1", "title": "Paid pilot acceptance", "outcome_definition": ">= 10 accepted paid pilot offers", "denominator": "clinics that received a written offer", "geography": "US", "start_date": "2027-01-04", "deadline": "2027-04-04", "evaluator": "founder (manual record)", "evidence_standard": "signed offer acceptance or payment receipt stored locally"},
+        {
+            "id": "cf-ev-1",
+            "title": "Paid pilot acceptance",
+            "outcome_definition": ">= 10 accepted paid pilot offers",
+            "denominator": "clinics that received a written offer",
+            "geography": "US",
+            "start_date": "2027-01-04",
+            "deadline": "2027-04-04",
+            "evaluator": "founder (manual record)",
+            "evidence_standard": "signed offer acceptance or payment receipt stored locally",
+        },
         "Illustrative forecast on fictional data. No pilot has been run.",
         "0.25",
         ["cf-c06 price is acceptable", "cf-c04 problem is felt by owners"],
@@ -534,13 +1013,59 @@ clinicflow = venture(
         "execution": {"level": 2, "evidence_ids": [], "limitations": "Self-assessed"},
         "regulatory": {"level": 2, "evidence_ids": [], "limitations": "PHI scope not reviewed"},
     },
-    [{"id": "cf-flag-1", "category": "regulatory", "text": "Any patient data handling needs a HIPAA scope review before build.", "critical": False, "resolved": False, "refs": []}],
     [
-        review_round(V1, c1, 1, [
-            rv("market", "synthetic-family-a", [("cf-c02", "SUPPORTED", ["ev-wdi-IT.NET.USER.ZS-US"], "Official statistic, recent"), ("cf-c04", "UNCLEAR", [], "No evidence yet"), ("cf-c05", "SUPPORTED", [], "Plausible coexistence"), ("cf-c06", "UNCLEAR", [], "Simulated price"), ("cf-c11", "UNCLEAR", [], "Depends on unverified count")]),
-            rv("finance", "synthetic-family-b", [("cf-c02", "SUPPORTED", ["ev-wdi-IT.NET.USER.ZS-US"], "Agrees"), ("cf-c04", "UNCLEAR", [], "Untested"), ("cf-c05", "NOT_SUPPORTED", [], "Integration cost unknown"), ("cf-c06", "NOT_SUPPORTED", ["ev-invented-pricing-survey"], "Cites a survey that is not in the bundle"), ("cf-c11", "NOT_SUPPORTED", [], "Inputs unverified")]),
-            rv("skeptic", "synthetic-family-a", [("cf-c10", "CONTESTED", ["ev-wdi-SP.POP.TOTL-US"], "Memo contradicts official population"), ("cf-c02", "SUPPORTED", ["ev-wdi-IT.NET.USER.ZS-US"], "Internet use is not demand")]),
-        ])
+        {
+            "id": "cf-flag-1",
+            "category": "regulatory",
+            "text": "Any patient data handling needs a HIPAA scope review before build.",
+            "critical": False,
+            "resolved": False,
+            "refs": [],
+        }
+    ],
+    [
+        review_round(
+            V1,
+            c1,
+            1,
+            [
+                rv(
+                    "market",
+                    "synthetic-family-a",
+                    [
+                        ("cf-c02", "SUPPORTED", ["ev-wdi-IT.NET.USER.ZS-US"], "Official statistic, recent"),
+                        ("cf-c04", "UNCLEAR", [], "No evidence yet"),
+                        ("cf-c05", "SUPPORTED", [], "Plausible coexistence"),
+                        ("cf-c06", "UNCLEAR", [], "Simulated price"),
+                        ("cf-c11", "UNCLEAR", [], "Depends on unverified count"),
+                    ],
+                ),
+                rv(
+                    "finance",
+                    "synthetic-family-b",
+                    [
+                        ("cf-c02", "SUPPORTED", ["ev-wdi-IT.NET.USER.ZS-US"], "Agrees"),
+                        ("cf-c04", "UNCLEAR", [], "Untested"),
+                        ("cf-c05", "NOT_SUPPORTED", [], "Integration cost unknown"),
+                        (
+                            "cf-c06",
+                            "NOT_SUPPORTED",
+                            ["ev-invented-pricing-survey"],
+                            "Cites a survey that is not in the bundle",
+                        ),
+                        ("cf-c11", "NOT_SUPPORTED", [], "Inputs unverified"),
+                    ],
+                ),
+                rv(
+                    "skeptic",
+                    "synthetic-family-a",
+                    [
+                        ("cf-c10", "CONTESTED", ["ev-wdi-SP.POP.TOTL-US"], "Memo contradicts official population"),
+                        ("cf-c02", "SUPPORTED", ["ev-wdi-IT.NET.USER.ZS-US"], "Internet use is not demand"),
+                    ],
+                ),
+            ],
+        )
     ],
 )
 
@@ -558,15 +1083,33 @@ shonar = venture(
     ["No bank or mobile-money account integration", "No implied regulatory approval", "Offline-friendly Android first"],
     c2,
     SRC2,
-    archetypes(V2, [
-        ("Wallet app built-in insights", "Spending summaries inside a mobile-money wallet", "Already installed", "Limited planning features"),
-        ("Global budgeting app", "International budgeting app localized partially", "Mature features", "Weak Bangla and local context"),
-        ("Spreadsheet or notebook", "Manual tracking", "Free and familiar", "Effortful"),
-        ("Bank-provided PFM", "Personal finance tools inside bank apps", "Trusted brand", "Only for banked users"),
-        ("Savings group (informal)", "Community savings practices", "Social accountability", "No digital planning"),
-    ]),
+    archetypes(
+        V2,
+        [
+            (
+                "Wallet app built-in insights",
+                "Spending summaries inside a mobile-money wallet",
+                "Already installed",
+                "Limited planning features",
+            ),
+            (
+                "Global budgeting app",
+                "International budgeting app localized partially",
+                "Mature features",
+                "Weak Bangla and local context",
+            ),
+            ("Spreadsheet or notebook", "Manual tracking", "Free and familiar", "Effortful"),
+            ("Bank-provided PFM", "Personal finance tools inside bank apps", "Trusted brand", "Only for banked users"),
+            ("Savings group (informal)", "Community savings practices", "Social accountability", "No digital planning"),
+        ],
+    ),
     [
-        {"id": "sb-seg-1", "name": "Urban mobile-money users", "label": "HYPOTHESIS", "claim_ids": ["sb-c01", "sb-c06"]},
+        {
+            "id": "sb-seg-1",
+            "name": "Urban mobile-money users",
+            "label": "HYPOTHESIS",
+            "claim_ids": ["sb-c01", "sb-c06"],
+        },
         {"id": "sb-seg-2", "name": "Remittance-receiving households", "label": "HYPOTHESIS", "claim_ids": []},
     ],
     {
@@ -579,8 +1122,18 @@ shonar = venture(
         "method": "bottom-up",
         "formula": "adults with accounts x smartphone share x paid conversion x price x 12",
         "inputs": [
-            {"label": "Account ownership (% of 15+)", "value": obs("FX.OWN.TOTL.ZS", "BD")["value"], "claim_id": "sb-c01", "state": "VERIFIED"},
-            {"label": "Adult population (15+)", "value": None, "state": "MISSING", "note": "Not in snapshot. Total population cannot substitute for ages 15+."},
+            {
+                "label": "Account ownership (% of 15+)",
+                "value": obs("FX.OWN.TOTL.ZS", "BD")["value"],
+                "claim_id": "sb-c01",
+                "state": "VERIFIED",
+            },
+            {
+                "label": "Adult population (15+)",
+                "value": None,
+                "state": "MISSING",
+                "note": "Not in snapshot. Total population cannot substitute for ages 15+.",
+            },
             {"label": "Paid conversion", "value": None, "state": "MISSING"},
         ],
         "adoption_scenarios": ["0.005", "0.01", "0.02"],
@@ -588,36 +1141,157 @@ shonar = venture(
         "note": "Missing inputs are shown as missing, not zero. No market size is computed.",
     },
     [
-        scenario("sb-s-con", "Conservative", {"currency": "BDT", "months": 24, "starting_customers": "0", "new_customers_per_month": "150", "new_customer_growth_rate_monthly": "0.03", "monthly_churn_rate": "0.12", "price_per_customer_monthly": "79", "variable_cost_per_customer_monthly": "22", "fixed_costs_monthly": "180000", "cac_per_new_customer": "250", "starting_cash": "3000000", "step_costs": [{"label": "Support agent", "every_customers": "1500", "monthly_cost": "30000"}], "fx": fx_input("BD")}, "Simulated"),
-        scenario("sb-s-base", "Base", {"currency": "BDT", "months": 24, "starting_customers": "0", "new_customers_per_month": "300", "new_customer_growth_rate_monthly": "0.05", "monthly_churn_rate": "0.08", "price_per_customer_monthly": "99", "variable_cost_per_customer_monthly": "20", "fixed_costs_monthly": "180000", "cac_per_new_customer": "180", "starting_cash": "3000000", "step_costs": [{"label": "Support agent", "every_customers": "1500", "monthly_cost": "30000"}], "fx": fx_input("BD")}, "Simulated founder assumptions"),
-        scenario("sb-s-amb", "Ambitious", {"currency": "BDT", "months": 24, "starting_customers": "100", "new_customers_per_month": "600", "new_customer_growth_rate_monthly": "0.06", "monthly_churn_rate": "0.06", "price_per_customer_monthly": "129", "variable_cost_per_customer_monthly": "20", "fixed_costs_monthly": "220000", "cac_per_new_customer": "150", "starting_cash": "3000000", "step_costs": [{"label": "Support agent", "every_customers": "1500", "monthly_cost": "30000"}], "fx": fx_input("BD")}, "Simulated optimistic case"),
+        scenario(
+            "sb-s-con",
+            "Conservative",
+            {
+                "currency": "BDT",
+                "months": 24,
+                "starting_customers": "0",
+                "new_customers_per_month": "150",
+                "new_customer_growth_rate_monthly": "0.03",
+                "monthly_churn_rate": "0.12",
+                "price_per_customer_monthly": "79",
+                "variable_cost_per_customer_monthly": "22",
+                "fixed_costs_monthly": "180000",
+                "cac_per_new_customer": "250",
+                "starting_cash": "3000000",
+                "step_costs": [{"label": "Support agent", "every_customers": "1500", "monthly_cost": "30000"}],
+                "fx": fx_input("BD"),
+            },
+            "Simulated",
+        ),
+        scenario(
+            "sb-s-base",
+            "Base",
+            {
+                "currency": "BDT",
+                "months": 24,
+                "starting_customers": "0",
+                "new_customers_per_month": "300",
+                "new_customer_growth_rate_monthly": "0.05",
+                "monthly_churn_rate": "0.08",
+                "price_per_customer_monthly": "99",
+                "variable_cost_per_customer_monthly": "20",
+                "fixed_costs_monthly": "180000",
+                "cac_per_new_customer": "180",
+                "starting_cash": "3000000",
+                "step_costs": [{"label": "Support agent", "every_customers": "1500", "monthly_cost": "30000"}],
+                "fx": fx_input("BD"),
+            },
+            "Simulated founder assumptions",
+        ),
+        scenario(
+            "sb-s-amb",
+            "Ambitious",
+            {
+                "currency": "BDT",
+                "months": 24,
+                "starting_customers": "100",
+                "new_customers_per_month": "600",
+                "new_customer_growth_rate_monthly": "0.06",
+                "monthly_churn_rate": "0.06",
+                "price_per_customer_monthly": "129",
+                "variable_cost_per_customer_monthly": "20",
+                "fixed_costs_monthly": "220000",
+                "cac_per_new_customer": "150",
+                "starting_cash": "3000000",
+                "step_costs": [{"label": "Support agent", "every_customers": "1500", "monthly_cost": "30000"}],
+                "fx": fx_input("BD"),
+            },
+            "Simulated optimistic case",
+        ),
     ],
     [
-        {"id": "sb-exp-1", "title": "Prototype comprehension check", "hypothesis": "sb-c06", "method": "Record whether invited testers complete a monthly plan in the prototype. Recruitment is out of scope in this phase.", "metric": "testers completing a plan", "denominator": "testers who opened the prototype", "success_gate": None, "failure_gate": None, "status": "PROPOSED", "outcome_status": None, "created_at": SEED_TIME, "label": "PROPOSED", "note": "Gates not yet defined, so this is not a viable test yet."}
+        {
+            "id": "sb-exp-1",
+            "title": "Prototype comprehension check",
+            "hypothesis": "sb-c06",
+            "method": "Record whether invited testers complete a monthly plan in the prototype. Recruitment is out of scope in this phase.",
+            "metric": "testers completing a plan",
+            "denominator": "testers who opened the prototype",
+            "success_gate": None,
+            "failure_gate": None,
+            "status": "PROPOSED",
+            "outcome_status": None,
+            "created_at": SEED_TIME,
+            "label": "PROPOSED",
+            "note": "Gates not yet defined, so this is not a viable test yet.",
+        }
     ],
     forecast(
         V2,
-        {"id": "sb-ev-1", "title": "Paid conversion", "outcome_definition": ">= 3% of 30-day active users start a paid plan", "denominator": "30-day active users", "geography": "BD", "start_date": "2027-02-01", "deadline": "2027-05-01", "evaluator": "founder (manual record)", "evidence_standard": "app-store payment export stored locally"},
+        {
+            "id": "sb-ev-1",
+            "title": "Paid conversion",
+            "outcome_definition": ">= 3% of 30-day active users start a paid plan",
+            "denominator": "30-day active users",
+            "geography": "BD",
+            "start_date": "2027-02-01",
+            "deadline": "2027-05-01",
+            "evaluator": "founder (manual record)",
+            "evidence_standard": "app-store payment export stored locally",
+        },
         "Illustrative forecast on fictional data. No app exists yet.",
         None,
         ["sb-c07 price is acceptable"],
     ),
     {
         "problem_evidence": {"level": 1, "evidence_ids": ["sb-c06"], "limitations": "Hypothesis"},
-        "demand_affordability": {"level": 1, "evidence_ids": ["sb-c07", "sb-c01"], "limitations": "Account ownership is context, not demand"},
+        "demand_affordability": {
+            "level": 1,
+            "evidence_ids": ["sb-c07", "sb-c01"],
+            "limitations": "Account ownership is context, not demand",
+        },
         "market_quality": {"level": 2, "evidence_ids": ["sb-c01", "sb-c02"], "limitations": "Adult population missing"},
         "differentiation": {"level": 1, "evidence_ids": [], "limitations": "Mock archetypes only"},
         "unit_economics": {"level": 1, "evidence_ids": ["sb-c07", "sb-c08"], "limitations": "Simulated"},
         "execution": {"level": 2, "evidence_ids": [], "limitations": "Self-assessed"},
         "regulatory": {"level": 1, "evidence_ids": [], "limitations": "Regulatory source not collected"},
     },
-    [{"id": "sb-flag-1", "category": "regulatory", "text": "Partnering with mobile-money agents may require regulatory review. Not legal advice.", "critical": True, "resolved": False, "refs": ["sb-c10"]}],
     [
-        review_round(V2, c2, 1, [
-            rv("market", "synthetic-family-a", [("sb-c01", "SUPPORTED", ["ev-wdi-FX.OWN.TOTL.ZS-BD"], "Official"), ("sb-c02", "SUPPORTED", ["ev-wdi-IT.NET.USER.ZS-BD"], "Official"), ("sb-c04", "SUPPORTED", ["ev-wdi-PA.NUS.FCRF-BD"], "Official")]),
-            rv("finance", "synthetic-family-a", [("sb-c01", "SUPPORTED", ["ev-wdi-FX.OWN.TOTL.ZS-BD"], "Agrees"), ("sb-c02", "SUPPORTED", ["ev-wdi-IT.NET.USER.ZS-BD"], "Agrees"), ("sb-c04", "SUPPORTED", ["ev-wdi-PA.NUS.FCRF-BD"], "Agrees")]),
-            rv("skeptic", "synthetic-family-b", [], available=False, reason="Hosted reviewer disabled (opt-in not given). Shown to demonstrate limited independence."),
-        ])
+        {
+            "id": "sb-flag-1",
+            "category": "regulatory",
+            "text": "Partnering with mobile-money agents may require regulatory review. Not legal advice.",
+            "critical": True,
+            "resolved": False,
+            "refs": ["sb-c10"],
+        }
+    ],
+    [
+        review_round(
+            V2,
+            c2,
+            1,
+            [
+                rv(
+                    "market",
+                    "synthetic-family-a",
+                    [
+                        ("sb-c01", "SUPPORTED", ["ev-wdi-FX.OWN.TOTL.ZS-BD"], "Official"),
+                        ("sb-c02", "SUPPORTED", ["ev-wdi-IT.NET.USER.ZS-BD"], "Official"),
+                        ("sb-c04", "SUPPORTED", ["ev-wdi-PA.NUS.FCRF-BD"], "Official"),
+                    ],
+                ),
+                rv(
+                    "finance",
+                    "synthetic-family-a",
+                    [
+                        ("sb-c01", "SUPPORTED", ["ev-wdi-FX.OWN.TOTL.ZS-BD"], "Agrees"),
+                        ("sb-c02", "SUPPORTED", ["ev-wdi-IT.NET.USER.ZS-BD"], "Agrees"),
+                        ("sb-c04", "SUPPORTED", ["ev-wdi-PA.NUS.FCRF-BD"], "Agrees"),
+                    ],
+                ),
+                rv(
+                    "skeptic",
+                    "synthetic-family-b",
+                    [],
+                    available=False,
+                    reason="Hosted reviewer disabled (opt-in not given). Shown to demonstrate limited independence.",
+                ),
+            ],
+        )
     ],
 )
 
@@ -632,19 +1306,46 @@ auditbridge = venture(
     "US",
     "Problem exploration",
     {"amount": "80000", "currency": "USD"},
-    ["No legal advice; documents are tracked, not certified", "No supplier outreach automation", "Two-country comparison only"],
+    [
+        "No legal advice; documents are tracked, not certified",
+        "No supplier outreach automation",
+        "Two-country comparison only",
+    ],
     c3,
     SRC3,
-    archetypes(V3, [
-        ("Enterprise supplier-risk platform", "Broad supplier risk and audit suite", "Enterprise depth", "Heavy implementation"),
-        ("Procurement suite module", "Compliance module inside procurement software", "Bundled", "Generic document handling"),
-        ("Shared drive and spreadsheet", "Manual tracking", "Free", "No reminders or audit trail"),
-        ("Third-party audit firm portal", "Audit firms collecting certificates", "Expert review", "Per-audit cost"),
-        ("Local consultants (BD)", "Consultants assembling documents for suppliers", "Local knowledge", "Not software"),
-    ]),
+    archetypes(
+        V3,
+        [
+            (
+                "Enterprise supplier-risk platform",
+                "Broad supplier risk and audit suite",
+                "Enterprise depth",
+                "Heavy implementation",
+            ),
+            (
+                "Procurement suite module",
+                "Compliance module inside procurement software",
+                "Bundled",
+                "Generic document handling",
+            ),
+            ("Shared drive and spreadsheet", "Manual tracking", "Free", "No reminders or audit trail"),
+            ("Third-party audit firm portal", "Audit firms collecting certificates", "Expert review", "Per-audit cost"),
+            (
+                "Local consultants (BD)",
+                "Consultants assembling documents for suppliers",
+                "Local knowledge",
+                "Not software",
+            ),
+        ],
+    ),
     [
         {"id": "ab-seg-1", "name": "US mid-size apparel importers", "label": "HYPOTHESIS", "claim_ids": ["ab-c07"]},
-        {"id": "ab-seg-2", "name": "Bangladesh export suppliers (users, not payers)", "label": "HYPOTHESIS", "claim_ids": ["ab-c08"]},
+        {
+            "id": "ab-seg-2",
+            "name": "Bangladesh export suppliers (users, not payers)",
+            "label": "HYPOTHESIS",
+            "claim_ids": ["ab-c08"],
+        },
     ],
     {
         "strengths": [s("Pricing converts transparently between USD and BDT with dated FX", ["ab-c12", "ab-c01"])],
@@ -665,17 +1366,118 @@ auditbridge = venture(
         "note": "Missing inputs block any market size. No TAM is asserted.",
     },
     [
-        scenario("ab-s-con", "Conservative", {"currency": "USD", "months": 24, "starting_customers": "0", "new_customers_per_month": "4", "new_customer_growth_rate_monthly": "0.02", "monthly_churn_rate": "0.03", "price_per_customer_monthly": "390", "variable_cost_per_customer_monthly": "60", "fixed_costs_monthly": "9000", "cac_per_new_customer": "2500", "starting_cash": "80000", "step_costs": [{"label": "Support hire", "every_customers": "40", "monthly_cost": "5000"}], "fx": None}, "Simulated: buyer account = 8 supplier seats x USD 49 less discount"),
-        scenario("ab-s-base", "Base", {"currency": "USD", "months": 24, "starting_customers": "0", "new_customers_per_month": "6", "new_customer_growth_rate_monthly": "0.04", "monthly_churn_rate": "0.02", "price_per_customer_monthly": "490", "variable_cost_per_customer_monthly": "55", "fixed_costs_monthly": "9000", "cac_per_new_customer": "1800", "starting_cash": "80000", "step_costs": [{"label": "Support hire", "every_customers": "40", "monthly_cost": "5000"}], "fx": None}, "Simulated: buyer account = 10 supplier seats x USD 49"),
-        scenario("ab-s-amb", "Ambitious", {"currency": "USD", "months": 24, "starting_customers": "3", "new_customers_per_month": "9", "new_customer_growth_rate_monthly": "0.05", "monthly_churn_rate": "0.015", "price_per_customer_monthly": "590", "variable_cost_per_customer_monthly": "55", "fixed_costs_monthly": "10000", "cac_per_new_customer": "1500", "starting_cash": "80000", "step_costs": [{"label": "Support hire", "every_customers": "40", "monthly_cost": "5000"}], "fx": None}, "Simulated optimistic case"),
-        scenario("ab-s-bd", "Base (Bangladesh ops, BDT)", {"currency": "BDT", "months": 24, "starting_customers": "0", "new_customers_per_month": "6", "new_customer_growth_rate_monthly": "0.04", "monthly_churn_rate": "0.02", "price_per_customer_monthly": str((Decimal(490) * Decimal(fx_bd["value"])).quantize(Decimal("0.01"))), "variable_cost_per_customer_monthly": str((Decimal(55) * Decimal(fx_bd["value"])).quantize(Decimal("0.01"))), "fixed_costs_monthly": "450000", "cac_per_new_customer": str((Decimal(1800) * Decimal(fx_bd["value"])).quantize(Decimal("0.01"))), "starting_cash": str((Decimal(80000) * Decimal(fx_bd["value"])).quantize(Decimal("0.01"))), "step_costs": [{"label": "Dhaka support hire", "every_customers": "40", "monthly_cost": "90000"}], "fx": fx_input("BD")}, "Simulated: USD-billed revenue converted at nominal 2025 average FX; Dhaka team costs in BDT"),
+        scenario(
+            "ab-s-con",
+            "Conservative",
+            {
+                "currency": "USD",
+                "months": 24,
+                "starting_customers": "0",
+                "new_customers_per_month": "4",
+                "new_customer_growth_rate_monthly": "0.02",
+                "monthly_churn_rate": "0.03",
+                "price_per_customer_monthly": "390",
+                "variable_cost_per_customer_monthly": "60",
+                "fixed_costs_monthly": "9000",
+                "cac_per_new_customer": "2500",
+                "starting_cash": "80000",
+                "step_costs": [{"label": "Support hire", "every_customers": "40", "monthly_cost": "5000"}],
+                "fx": None,
+            },
+            "Simulated: buyer account = 8 supplier seats x USD 49 less discount",
+        ),
+        scenario(
+            "ab-s-base",
+            "Base",
+            {
+                "currency": "USD",
+                "months": 24,
+                "starting_customers": "0",
+                "new_customers_per_month": "6",
+                "new_customer_growth_rate_monthly": "0.04",
+                "monthly_churn_rate": "0.02",
+                "price_per_customer_monthly": "490",
+                "variable_cost_per_customer_monthly": "55",
+                "fixed_costs_monthly": "9000",
+                "cac_per_new_customer": "1800",
+                "starting_cash": "80000",
+                "step_costs": [{"label": "Support hire", "every_customers": "40", "monthly_cost": "5000"}],
+                "fx": None,
+            },
+            "Simulated: buyer account = 10 supplier seats x USD 49",
+        ),
+        scenario(
+            "ab-s-amb",
+            "Ambitious",
+            {
+                "currency": "USD",
+                "months": 24,
+                "starting_customers": "3",
+                "new_customers_per_month": "9",
+                "new_customer_growth_rate_monthly": "0.05",
+                "monthly_churn_rate": "0.015",
+                "price_per_customer_monthly": "590",
+                "variable_cost_per_customer_monthly": "55",
+                "fixed_costs_monthly": "10000",
+                "cac_per_new_customer": "1500",
+                "starting_cash": "80000",
+                "step_costs": [{"label": "Support hire", "every_customers": "40", "monthly_cost": "5000"}],
+                "fx": None,
+            },
+            "Simulated optimistic case",
+        ),
+        scenario(
+            "ab-s-bd",
+            "Base (Bangladesh ops, BDT)",
+            {
+                "currency": "BDT",
+                "months": 24,
+                "starting_customers": "0",
+                "new_customers_per_month": "6",
+                "new_customer_growth_rate_monthly": "0.04",
+                "monthly_churn_rate": "0.02",
+                "price_per_customer_monthly": str((Decimal(490) * Decimal(fx_bd["value"])).quantize(Decimal("0.01"))),
+                "variable_cost_per_customer_monthly": str(
+                    (Decimal(55) * Decimal(fx_bd["value"])).quantize(Decimal("0.01"))
+                ),
+                "fixed_costs_monthly": "450000",
+                "cac_per_new_customer": str((Decimal(1800) * Decimal(fx_bd["value"])).quantize(Decimal("0.01"))),
+                "starting_cash": str((Decimal(80000) * Decimal(fx_bd["value"])).quantize(Decimal("0.01"))),
+                "step_costs": [{"label": "Dhaka support hire", "every_customers": "40", "monthly_cost": "90000"}],
+                "fx": fx_input("BD"),
+            },
+            "Simulated: USD-billed revenue converted at nominal 2025 average FX; Dhaka team costs in BDT",
+        ),
     ],
     [
-        {"id": "ab-exp-1", "title": "Document-chase time log", "hypothesis": "ab-c06", "method": "Founder records time spent chasing documents in a design-partner workflow they already have access to. No new outreach.", "metric": "median minutes per document request", "denominator": "document requests logged", "success_gate": ">= 30 minutes median across >= 40 requests", "failure_gate": "< 10 minutes median", "status": "PLANNED", "outcome_status": None, "created_at": SEED_TIME, "label": "PROPOSED"}
+        {
+            "id": "ab-exp-1",
+            "title": "Document-chase time log",
+            "hypothesis": "ab-c06",
+            "method": "Founder records time spent chasing documents in a design-partner workflow they already have access to. No new outreach.",
+            "metric": "median minutes per document request",
+            "denominator": "document requests logged",
+            "success_gate": ">= 30 minutes median across >= 40 requests",
+            "failure_gate": "< 10 minutes median",
+            "status": "PLANNED",
+            "outcome_status": None,
+            "created_at": SEED_TIME,
+            "label": "PROPOSED",
+        }
     ],
     forecast(
         V3,
-        {"id": "ab-ev-1", "title": "Design partner commitment", "outcome_definition": ">= 2 buyers sign a paid design-partner letter", "denominator": "buyers shown the prototype", "geography": "US", "start_date": "2027-01-11", "deadline": "2027-06-30", "evaluator": "founder (manual record)", "evidence_standard": "signed letter stored locally"},
+        {
+            "id": "ab-ev-1",
+            "title": "Design partner commitment",
+            "outcome_definition": ">= 2 buyers sign a paid design-partner letter",
+            "denominator": "buyers shown the prototype",
+            "geography": "US",
+            "start_date": "2027-01-11",
+            "deadline": "2027-06-30",
+            "evaluator": "founder (manual record)",
+            "evidence_standard": "signed letter stored locally",
+        },
         "Illustrative forecast on fictional data.",
         "0.30",
         ["ab-c07 buyers fund seats"],
@@ -685,17 +1487,60 @@ auditbridge = venture(
         "demand_affordability": {"level": 1, "evidence_ids": ["ab-c07", "ab-c08"], "limitations": "Simulated"},
         "market_quality": {"level": 1, "evidence_ids": ["ab-c05"], "limitations": "Buyer counts missing"},
         "differentiation": {"level": 1, "evidence_ids": [], "limitations": "Mock archetypes"},
-        "unit_economics": {"level": 3, "evidence_ids": ["ab-c12", "ab-c01"], "limitations": "FX verified; price simulated"},
+        "unit_economics": {
+            "level": 3,
+            "evidence_ids": ["ab-c12", "ab-c01"],
+            "limitations": "FX verified; price simulated",
+        },
         "execution": {"level": 2, "evidence_ids": [], "limitations": "Self-assessed"},
         "regulatory": {"level": 1, "evidence_ids": ["ab-c09"], "limitations": "Unsourced"},
     },
-    [{"id": "ab-flag-1", "category": "methodology", "text": "Do not set Bangladesh prices from PPP alone (claim ab-c11).", "critical": False, "resolved": False, "refs": ["ab-c11"]}],
     [
-        review_round(V3, c3, 1, [
-            rv("market", "synthetic-family-a", [("ab-c01", "SUPPORTED", ["ev-wdi-PA.NUS.FCRF-BD"], "Official"), ("ab-c05", "SUPPORTED", ["ev-wdi-IT.NET.USER.ZS-BD"], "Official"), ("ab-c12", "SUPPORTED", ["ev-wdi-PA.NUS.FCRF-BD"], "Arithmetic checks"), ("ab-c06", "UNCLEAR", [], "No evidence")]),
-            rv("finance", "synthetic-family-b", [("ab-c01", "SUPPORTED", ["ev-wdi-PA.NUS.FCRF-BD"], "Official"), ("ab-c05", "SUPPORTED", ["ev-wdi-IT.NET.USER.ZS-BD"], "Official"), ("ab-c12", "SUPPORTED", ["ev-wdi-PA.NUS.FCRF-BD"], "Arithmetic checks"), ("ab-c11", "NOT_SUPPORTED", [], "PPP cannot set B2B prices")]),
-            rv("skeptic", "synthetic-family-c", [("ab-c11", "CONTESTED", ["ev-wdi-PA.NUS.PPP-BD"], "PPP is a price-level comparison"), ("ab-c12", "SUPPORTED", ["ev-wdi-PA.NUS.FCRF-BD"], "Uses nominal FX correctly")]),
-        ])
+        {
+            "id": "ab-flag-1",
+            "category": "methodology",
+            "text": "Do not set Bangladesh prices from PPP alone (claim ab-c11).",
+            "critical": False,
+            "resolved": False,
+            "refs": ["ab-c11"],
+        }
+    ],
+    [
+        review_round(
+            V3,
+            c3,
+            1,
+            [
+                rv(
+                    "market",
+                    "synthetic-family-a",
+                    [
+                        ("ab-c01", "SUPPORTED", ["ev-wdi-PA.NUS.FCRF-BD"], "Official"),
+                        ("ab-c05", "SUPPORTED", ["ev-wdi-IT.NET.USER.ZS-BD"], "Official"),
+                        ("ab-c12", "SUPPORTED", ["ev-wdi-PA.NUS.FCRF-BD"], "Arithmetic checks"),
+                        ("ab-c06", "UNCLEAR", [], "No evidence"),
+                    ],
+                ),
+                rv(
+                    "finance",
+                    "synthetic-family-b",
+                    [
+                        ("ab-c01", "SUPPORTED", ["ev-wdi-PA.NUS.FCRF-BD"], "Official"),
+                        ("ab-c05", "SUPPORTED", ["ev-wdi-IT.NET.USER.ZS-BD"], "Official"),
+                        ("ab-c12", "SUPPORTED", ["ev-wdi-PA.NUS.FCRF-BD"], "Arithmetic checks"),
+                        ("ab-c11", "NOT_SUPPORTED", [], "PPP cannot set B2B prices"),
+                    ],
+                ),
+                rv(
+                    "skeptic",
+                    "synthetic-family-c",
+                    [
+                        ("ab-c11", "CONTESTED", ["ev-wdi-PA.NUS.PPP-BD"], "PPP is a price-level comparison"),
+                        ("ab-c12", "SUPPORTED", ["ev-wdi-PA.NUS.FCRF-BD"], "Uses nominal FX correctly"),
+                    ],
+                ),
+            ],
+        )
     ],
 )
 
@@ -712,7 +1557,17 @@ seed = {
         "AUTHORED_SYNTHETIC": "Hand-authored reviewer trace; no model ran",
         "RECORDED": "Captured output of a real model run (none in the public seed)",
     },
-    "snapshots": [{**WDI_SNAPSHOT, "retrieved_at": WDI["retrieved_at"], "raw_sha256": WDI["raw_sha256"], "text_sha256": WDI["text_sha256"], "publisher": WDI["publisher"], "license": WDI["license"], "transformation": WDI["transformation"]}],
+    "snapshots": [
+        {
+            **WDI_SNAPSHOT,
+            "retrieved_at": WDI["retrieved_at"],
+            "raw_sha256": WDI["raw_sha256"],
+            "text_sha256": WDI["text_sha256"],
+            "publisher": WDI["publisher"],
+            "license": WDI["license"],
+            "transformation": WDI["transformation"],
+        }
+    ],
     "evidence": EVIDENCE,
     "contradictions_detected": CONTRADICTIONS,
     "ventures": [clinicflow, shonar, auditbridge],

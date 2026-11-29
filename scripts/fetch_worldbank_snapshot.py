@@ -11,7 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "apps/api/src"))
 
-from venture_os.providers.worldbank import fetch_indicators  # noqa: E402
+from venture_os.providers.worldbank import fetch_indicators
 
 snap = fetch_indicators(["US", "BD"])
 snap["snapshot_id"] = "snap-wdi-" + snap["raw_sha256"][:12]

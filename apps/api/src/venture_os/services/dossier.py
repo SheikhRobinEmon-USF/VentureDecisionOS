@@ -14,7 +14,11 @@ def evaluate_round(round_: dict[str, Any]) -> dict[str, Any]:
     reviewers = []
     audits = {}
     for r in round_["reviewers"]:
-        audit = audit_reviewer_output(r.get("raw_output") or {}, bundle) if r.get("available") else {"accepted": [], "rejected": []}
+        audit = (
+            audit_reviewer_output(r.get("raw_output") or {}, bundle)
+            if r.get("available")
+            else {"accepted": [], "rejected": []}
+        )
         audits[r["role"]] = audit
         reviewers.append({**r, "verdicts": audit["accepted"]})
     metrics = compute_agreement(bundle, reviewers, round_["round"])

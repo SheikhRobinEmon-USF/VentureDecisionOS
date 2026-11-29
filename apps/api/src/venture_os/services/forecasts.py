@@ -42,7 +42,17 @@ def version_payload(event: dict[str, Any], version: dict[str, Any]) -> dict[str,
 
 
 def event_definition(event: dict[str, Any]) -> dict[str, Any]:
-    keys = ("id", "title", "outcome_definition", "denominator", "geography", "start_date", "deadline", "evaluator", "evidence_standard")
+    keys = (
+        "id",
+        "title",
+        "outcome_definition",
+        "denominator",
+        "geography",
+        "start_date",
+        "deadline",
+        "evaluator",
+        "evidence_standard",
+    )
     return {k: event.get(k) for k in keys}
 
 

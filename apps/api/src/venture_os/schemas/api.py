@@ -44,7 +44,9 @@ class VenturePatch(Strict):
 
 class ClaimProposal(Strict):
     text: str = Field(min_length=5, max_length=600)
-    kind: Literal["OBSERVED", "OFFICIAL_STATISTIC", "DOCUMENTED_FACT", "DERIVED_ESTIMATE", "HYPOTHESIS"] = "DOCUMENTED_FACT"
+    kind: Literal["OBSERVED", "OFFICIAL_STATISTIC", "DOCUMENTED_FACT", "DERIVED_ESTIMATE", "HYPOTHESIS"] = (
+        "DOCUMENTED_FACT"
+    )
     quote: str | None = Field(default=None, max_length=1200)
     snapshot_id: str | None = None
     metric_key: str | None = None

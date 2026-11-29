@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "apps/api/src"))
 os.environ.setdefault("RUN_WORKER_IN_PROCESS", "false")
 
-from venture_os.main import app  # noqa: E402
+from venture_os.main import app
 
 out = ROOT / "packages/contracts/openapi.json"
 spec = json.dumps(app.openapi(), indent=1, sort_keys=True) + "\n"
