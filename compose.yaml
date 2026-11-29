@@ -1,0 +1,25 @@
+name: venture-decision-os
+services:
+  db:
+    image: postgres:16.10-alpine
+    environment:
+      POSTGRES_USER: venture
+      POSTGRES_PASSWORD: venture
+      POSTGRES_DB: venture_os
+    ports: ["127.0.0.1:5432:5432"]
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U venture -d venture_os"]
+      interval: 3s
+      retries: 20
+  api:
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    env_file: [.env]
+    environment:
+      DATABASE_URL: postgresql+psycopg://venture:venture@db:5432/venture_os
+      # Ollama runs on the host, not in Docker. Verify connectivity on macOS.
+      OLLAMA_BASE_URL: http://host.docker.internal:11434
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on: { db: { condition: service_healthy } }
+volumes:
+  pgdata: {}

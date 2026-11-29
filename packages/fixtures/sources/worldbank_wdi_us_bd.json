@@ -1,0 +1,605 @@
+{
+ "adapter": "worldbank-indicators-v2",
+ "failures": [],
+ "license": "CC BY 4.0 (World Bank Open Data terms of use)",
+ "observations": [
+  {
+   "category": "fx",
+   "country": "BD",
+   "country_name": "Bangladesh",
+   "human_url": "https://data.worldbank.org/indicator/PA.NUS.FCRF?locations=US-BD",
+   "indicator": "PA.NUS.FCRF",
+   "indicator_name": "Official exchange rate (LCU per US$, period average)",
+   "iso3": "BGD",
+   "period": "2025",
+   "source_last_updated": "2026-11-11",
+   "unit": "LCU per USD, period average",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/PA.NUS.FCRF?format=json&mrnev=1&per_page=50",
+   "value": "121.920836605034"
+  },
+  {
+   "category": "fx",
+   "country": "US",
+   "country_name": "United States",
+   "human_url": "https://data.worldbank.org/indicator/PA.NUS.FCRF?locations=US-BD",
+   "indicator": "PA.NUS.FCRF",
+   "indicator_name": "Official exchange rate (LCU per US$, period average)",
+   "iso3": "USA",
+   "period": "2025",
+   "source_last_updated": "2026-11-11",
+   "unit": "LCU per USD, period average",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/PA.NUS.FCRF?format=json&mrnev=1&per_page=50",
+   "value": "1"
+  },
+  {
+   "category": "ppp",
+   "country": "BD",
+   "country_name": "Bangladesh",
+   "human_url": "https://data.worldbank.org/indicator/PA.NUS.PPP?locations=US-BD",
+   "indicator": "PA.NUS.PPP",
+   "indicator_name": "PPP conversion factor, GDP (LCU per international $)",
+   "iso3": "BGD",
+   "period": "2025",
+   "source_last_updated": "2026-11-11",
+   "unit": "LCU per international $, GDP",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/PA.NUS.PPP?format=json&mrnev=1&per_page=50",
+   "value": "30.9160155190794"
+  },
+  {
+   "category": "ppp",
+   "country": "US",
+   "country_name": "United States",
+   "human_url": "https://data.worldbank.org/indicator/PA.NUS.PPP?locations=US-BD",
+   "indicator": "PA.NUS.PPP",
+   "indicator_name": "PPP conversion factor, GDP (LCU per international $)",
+   "iso3": "USA",
+   "period": "2025",
+   "source_last_updated": "2026-11-11",
+   "unit": "LCU per international $, GDP",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/PA.NUS.PPP?format=json&mrnev=1&per_page=50",
+   "value": "1"
+  },
+  {
+   "category": "ppp",
+   "country": "BD",
+   "country_name": "Bangladesh",
+   "human_url": "https://data.worldbank.org/indicator/PA.NUS.PRVT.PP?locations=US-BD",
+   "indicator": "PA.NUS.PRVT.PP",
+   "indicator_name": "PPP conversion factor, households and NPISHs Final consumption expenditure (LCU per international $)",
+   "iso3": "BGD",
+   "period": "2025",
+   "source_last_updated": "2026-11-11",
+   "unit": "LCU per international $, household consumption",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/PA.NUS.PRVT.PP?format=json&mrnev=1&per_page=50",
+   "value": "34.9406280714449"
+  },
+  {
+   "category": "ppp",
+   "country": "US",
+   "country_name": "United States",
+   "human_url": "https://data.worldbank.org/indicator/PA.NUS.PRVT.PP?locations=US-BD",
+   "indicator": "PA.NUS.PRVT.PP",
+   "indicator_name": "PPP conversion factor, households and NPISHs Final consumption expenditure (LCU per international $)",
+   "iso3": "USA",
+   "period": "2025",
+   "source_last_updated": "2026-11-11",
+   "unit": "LCU per international $, household consumption",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/PA.NUS.PRVT.PP?format=json&mrnev=1&per_page=50",
+   "value": "1"
+  },
+  {
+   "category": "income",
+   "country": "BD",
+   "country_name": "Bangladesh",
+   "human_url": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD?locations=US-BD",
+   "indicator": "NY.GDP.PCAP.CD",
+   "indicator_name": "GDP per capita (current US$)",
+   "iso3": "BGD",
+   "period": "2025",
+   "source_last_updated": "2026-11-11",
+   "unit": "current USD per person",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/NY.GDP.PCAP.CD?format=json&mrnev=1&per_page=50",
+   "value": "2597.34352335275"
+  },
+  {
+   "category": "income",
+   "country": "US",
+   "country_name": "United States",
+   "human_url": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD?locations=US-BD",
+   "indicator": "NY.GDP.PCAP.CD",
+   "indicator_name": "GDP per capita (current US$)",
+   "iso3": "USA",
+   "period": "2025",
+   "source_last_updated": "2026-11-11",
+   "unit": "current USD per person",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/NY.GDP.PCAP.CD?format=json&mrnev=1&per_page=50",
+   "value": "90026.5163005744"
+  },
+  {
+   "category": "income",
+   "country": "BD",
+   "country_name": "Bangladesh",
+   "human_url": "https://data.worldbank.org/indicator/NY.GNP.PCAP.PP.CD?locations=US-BD",
+   "indicator": "NY.GNP.PCAP.PP.CD",
+   "indicator_name": "GNI per capita, PPP (current international $)",
+   "iso3": "BGD",
+   "period": "2025",
+   "source_last_updated": "2026-11-11",
+   "unit": "current international $ per person (PPP)",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/NY.GNP.PCAP.PP.CD?format=json&mrnev=1&per_page=50",
+   "value": "10710"
+  },
+  {
+   "category": "income",
+   "country": "US",
+   "country_name": "United States",
+   "human_url": "https://data.worldbank.org/indicator/NY.GNP.PCAP.PP.CD?locations=US-BD",
+   "indicator": "NY.GNP.PCAP.PP.CD",
+   "indicator_name": "GNI per capita, PPP (current international $)",
+   "iso3": "USA",
+   "period": "2025",
+   "source_last_updated": "2026-11-11",
+   "unit": "current international $ per person (PPP)",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/NY.GNP.PCAP.PP.CD?format=json&mrnev=1&per_page=50",
+   "value": "89490"
+  },
+  {
+   "category": "population",
+   "country": "BD",
+   "country_name": "Bangladesh",
+   "human_url": "https://data.worldbank.org/indicator/SP.POP.TOTL?locations=US-BD",
+   "indicator": "SP.POP.TOTL",
+   "indicator_name": "Population, total",
+   "iso3": "BGD",
+   "period": "2025",
+   "source_last_updated": "2026-11-11",
+   "unit": "persons",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/SP.POP.TOTL?format=json&mrnev=1&per_page=50",
+   "value": "175686899"
+  },
+  {
+   "category": "population",
+   "country": "US",
+   "country_name": "United States",
+   "human_url": "https://data.worldbank.org/indicator/SP.POP.TOTL?locations=US-BD",
+   "indicator": "SP.POP.TOTL",
+   "indicator_name": "Population, total",
+   "iso3": "USA",
+   "period": "2025",
+   "source_last_updated": "2026-11-11",
+   "unit": "persons",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/SP.POP.TOTL?format=json&mrnev=1&per_page=50",
+   "value": "341784857"
+  },
+  {
+   "category": "digital",
+   "country": "BD",
+   "country_name": "Bangladesh",
+   "human_url": "https://data.worldbank.org/indicator/IT.NET.USER.ZS?locations=US-BD",
+   "indicator": "IT.NET.USER.ZS",
+   "indicator_name": "Individuals using the Internet (% of population)",
+   "iso3": "BGD",
+   "period": "2024",
+   "source_last_updated": "2026-11-11",
+   "unit": "% of population",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/IT.NET.USER.ZS?format=json&mrnev=1&per_page=50",
+   "value": "53.42171316"
+  },
+  {
+   "category": "digital",
+   "country": "US",
+   "country_name": "United States",
+   "human_url": "https://data.worldbank.org/indicator/IT.NET.USER.ZS?locations=US-BD",
+   "indicator": "IT.NET.USER.ZS",
+   "indicator_name": "Individuals using the Internet (% of population)",
+   "iso3": "USA",
+   "period": "2024",
+   "source_last_updated": "2026-11-11",
+   "unit": "% of population",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/IT.NET.USER.ZS?format=json&mrnev=1&per_page=50",
+   "value": "94.69380188"
+  },
+  {
+   "category": "finance",
+   "country": "BD",
+   "country_name": "Bangladesh",
+   "human_url": "https://data.worldbank.org/indicator/FX.OWN.TOTL.ZS?locations=US-BD",
+   "indicator": "FX.OWN.TOTL.ZS",
+   "indicator_name": "Account ownership at a financial institution or with a mobile-money-service provider (% of population ages 15+)",
+   "iso3": "BGD",
+   "period": "2024",
+   "source_last_updated": "2026-11-11",
+   "unit": "% of population ages 15+",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/FX.OWN.TOTL.ZS?format=json&mrnev=1&per_page=50",
+   "value": "43.2839733431322"
+  },
+  {
+   "category": "finance",
+   "country": "US",
+   "country_name": "United States",
+   "human_url": "https://data.worldbank.org/indicator/FX.OWN.TOTL.ZS?locations=US-BD",
+   "indicator": "FX.OWN.TOTL.ZS",
+   "indicator_name": "Account ownership at a financial institution or with a mobile-money-service provider (% of population ages 15+)",
+   "iso3": "USA",
+   "period": "2024",
+   "source_last_updated": "2026-11-11",
+   "unit": "% of population ages 15+",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/FX.OWN.TOTL.ZS?format=json&mrnev=1&per_page=50",
+   "value": "97.0230983290589"
+  }
+ ],
+ "publisher": "World Bank, World Development Indicators",
+ "raw": [
+  {
+   "response": [
+    {
+     "lastupdated": "2026-11-11",
+     "page": 1,
+     "pages": 1,
+     "per_page": 50,
+     "sourceid": null,
+     "total": 2
+    },
+    [
+     {
+      "country": {
+       "id": "BD",
+       "value": "Bangladesh"
+      },
+      "countryiso3code": "BGD",
+      "date": "2025",
+      "decimal": 2,
+      "indicator": {
+       "id": "PA.NUS.FCRF",
+       "value": "Official exchange rate (LCU per US$, period average)"
+      },
+      "obs_status": "",
+      "value": 121.920836605034
+     },
+     {
+      "country": {
+       "id": "US",
+       "value": "United States"
+      },
+      "countryiso3code": "USA",
+      "date": "2025",
+      "decimal": 2,
+      "indicator": {
+       "id": "PA.NUS.FCRF",
+       "value": "Official exchange rate (LCU per US$, period average)"
+      },
+      "obs_status": "",
+      "value": 1
+     }
+    ]
+   ],
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/PA.NUS.FCRF?format=json&mrnev=1&per_page=50"
+  },
+  {
+   "response": [
+    {
+     "lastupdated": "2026-11-11",
+     "page": 1,
+     "pages": 1,
+     "per_page": 50,
+     "sourceid": null,
+     "total": 2
+    },
+    [
+     {
+      "country": {
+       "id": "BD",
+       "value": "Bangladesh"
+      },
+      "countryiso3code": "BGD",
+      "date": "2025",
+      "decimal": 2,
+      "indicator": {
+       "id": "PA.NUS.PPP",
+       "value": "PPP conversion factor, GDP (LCU per international $)"
+      },
+      "obs_status": "",
+      "value": 30.9160155190794
+     },
+     {
+      "country": {
+       "id": "US",
+       "value": "United States"
+      },
+      "countryiso3code": "USA",
+      "date": "2025",
+      "decimal": 2,
+      "indicator": {
+       "id": "PA.NUS.PPP",
+       "value": "PPP conversion factor, GDP (LCU per international $)"
+      },
+      "obs_status": "",
+      "value": 1
+     }
+    ]
+   ],
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/PA.NUS.PPP?format=json&mrnev=1&per_page=50"
+  },
+  {
+   "response": [
+    {
+     "lastupdated": "2026-11-11",
+     "page": 1,
+     "pages": 1,
+     "per_page": 50,
+     "sourceid": null,
+     "total": 2
+    },
+    [
+     {
+      "country": {
+       "id": "BD",
+       "value": "Bangladesh"
+      },
+      "countryiso3code": "BGD",
+      "date": "2025",
+      "decimal": 2,
+      "indicator": {
+       "id": "PA.NUS.PRVT.PP",
+       "value": "PPP conversion factor, households and NPISHs Final consumption expenditure (LCU per international $)"
+      },
+      "obs_status": "",
+      "value": 34.9406280714449
+     },
+     {
+      "country": {
+       "id": "US",
+       "value": "United States"
+      },
+      "countryiso3code": "USA",
+      "date": "2025",
+      "decimal": 2,
+      "indicator": {
+       "id": "PA.NUS.PRVT.PP",
+       "value": "PPP conversion factor, households and NPISHs Final consumption expenditure (LCU per international $)"
+      },
+      "obs_status": "",
+      "value": 1
+     }
+    ]
+   ],
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/PA.NUS.PRVT.PP?format=json&mrnev=1&per_page=50"
+  },
+  {
+   "response": [
+    {
+     "lastupdated": "2026-11-11",
+     "page": 1,
+     "pages": 1,
+     "per_page": 50,
+     "sourceid": null,
+     "total": 2
+    },
+    [
+     {
+      "country": {
+       "id": "BD",
+       "value": "Bangladesh"
+      },
+      "countryiso3code": "BGD",
+      "date": "2025",
+      "decimal": 1,
+      "indicator": {
+       "id": "NY.GDP.PCAP.CD",
+       "value": "GDP per capita (current US$)"
+      },
+      "obs_status": "",
+      "value": 2597.34352335275
+     },
+     {
+      "country": {
+       "id": "US",
+       "value": "United States"
+      },
+      "countryiso3code": "USA",
+      "date": "2025",
+      "decimal": 1,
+      "indicator": {
+       "id": "NY.GDP.PCAP.CD",
+       "value": "GDP per capita (current US$)"
+      },
+      "obs_status": "",
+      "value": 90026.5163005744
+     }
+    ]
+   ],
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/NY.GDP.PCAP.CD?format=json&mrnev=1&per_page=50"
+  },
+  {
+   "response": [
+    {
+     "lastupdated": "2026-11-11",
+     "page": 1,
+     "pages": 1,
+     "per_page": 50,
+     "sourceid": null,
+     "total": 2
+    },
+    [
+     {
+      "country": {
+       "id": "BD",
+       "value": "Bangladesh"
+      },
+      "countryiso3code": "BGD",
+      "date": "2025",
+      "decimal": 0,
+      "indicator": {
+       "id": "NY.GNP.PCAP.PP.CD",
+       "value": "GNI per capita, PPP (current international $)"
+      },
+      "obs_status": "",
+      "value": 10710
+     },
+     {
+      "country": {
+       "id": "US",
+       "value": "United States"
+      },
+      "countryiso3code": "USA",
+      "date": "2025",
+      "decimal": 0,
+      "indicator": {
+       "id": "NY.GNP.PCAP.PP.CD",
+       "value": "GNI per capita, PPP (current international $)"
+      },
+      "obs_status": "",
+      "value": 89490
+     }
+    ]
+   ],
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/NY.GNP.PCAP.PP.CD?format=json&mrnev=1&per_page=50"
+  },
+  {
+   "response": [
+    {
+     "lastupdated": "2026-11-11",
+     "page": 1,
+     "pages": 1,
+     "per_page": 50,
+     "sourceid": null,
+     "total": 2
+    },
+    [
+     {
+      "country": {
+       "id": "BD",
+       "value": "Bangladesh"
+      },
+      "countryiso3code": "BGD",
+      "date": "2025",
+      "decimal": 0,
+      "indicator": {
+       "id": "SP.POP.TOTL",
+       "value": "Population, total"
+      },
+      "obs_status": "",
+      "value": 175686899
+     },
+     {
+      "country": {
+       "id": "US",
+       "value": "United States"
+      },
+      "countryiso3code": "USA",
+      "date": "2025",
+      "decimal": 0,
+      "indicator": {
+       "id": "SP.POP.TOTL",
+       "value": "Population, total"
+      },
+      "obs_status": "",
+      "value": 341784857
+     }
+    ]
+   ],
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/SP.POP.TOTL?format=json&mrnev=1&per_page=50"
+  },
+  {
+   "response": [
+    {
+     "lastupdated": "2026-11-11",
+     "page": 1,
+     "pages": 1,
+     "per_page": 50,
+     "sourceid": null,
+     "total": 2
+    },
+    [
+     {
+      "country": {
+       "id": "BD",
+       "value": "Bangladesh"
+      },
+      "countryiso3code": "BGD",
+      "date": "2024",
+      "decimal": 0,
+      "indicator": {
+       "id": "IT.NET.USER.ZS",
+       "value": "Individuals using the Internet (% of population)"
+      },
+      "obs_status": "",
+      "value": 53.42171316
+     },
+     {
+      "country": {
+       "id": "US",
+       "value": "United States"
+      },
+      "countryiso3code": "USA",
+      "date": "2024",
+      "decimal": 0,
+      "indicator": {
+       "id": "IT.NET.USER.ZS",
+       "value": "Individuals using the Internet (% of population)"
+      },
+      "obs_status": "",
+      "value": 94.69380188
+     }
+    ]
+   ],
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/IT.NET.USER.ZS?format=json&mrnev=1&per_page=50"
+  },
+  {
+   "response": [
+    {
+     "lastupdated": "2026-11-11",
+     "page": 1,
+     "pages": 1,
+     "per_page": 50,
+     "sourceid": null,
+     "total": 2
+    },
+    [
+     {
+      "country": {
+       "id": "BD",
+       "value": "Bangladesh"
+      },
+      "countryiso3code": "BGD",
+      "date": "2024",
+      "decimal": 2,
+      "indicator": {
+       "id": "FX.OWN.TOTL.ZS",
+       "value": "Account ownership at a financial institution or with a mobile-money-service provider (% of population ages 15+)"
+      },
+      "obs_status": "",
+      "value": 43.2839733431322
+     },
+     {
+      "country": {
+       "id": "US",
+       "value": "United States"
+      },
+      "countryiso3code": "USA",
+      "date": "2024",
+      "decimal": 2,
+      "indicator": {
+       "id": "FX.OWN.TOTL.ZS",
+       "value": "Account ownership at a financial institution or with a mobile-money-service provider (% of population ages 15+)"
+      },
+      "obs_status": "",
+      "value": 97.0230983290589
+     }
+    ]
+   ],
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/FX.OWN.TOTL.ZS?format=json&mrnev=1&per_page=50"
+  }
+ ],
+ "raw_sha256": "e3e268cc769b7c58aa5916ec83e155a98d7b85c008fe990ac8380671a2190a7d",
+ "retrieved_at": "2026-11-29T18:48:53+00:00",
+ "snapshot_id": "snap-wdi-e3e268cc769b",
+ "source_id": "src-worldbank-wdi",
+ "text": "Bangladesh (BGD) 2025: Official exchange rate (LCU per US$, period average) = 121.920836605034\nUnited States (USA) 2025: Official exchange rate (LCU per US$, period average) = 1\nBangladesh (BGD) 2025: PPP conversion factor, GDP (LCU per international $) = 30.9160155190794\nUnited States (USA) 2025: PPP conversion factor, GDP (LCU per international $) = 1\nBangladesh (BGD) 2025: PPP conversion factor, households and NPISHs Final consumption expenditure (LCU per international $) = 34.9406280714449\nUnited States (USA) 2025: PPP conversion factor, households and NPISHs Final consumption expenditure (LCU per international $) = 1\nBangladesh (BGD) 2025: GDP per capita (current US$) = 2597.34352335275\nUnited States (USA) 2025: GDP per capita (current US$) = 90026.5163005744\nBangladesh (BGD) 2025: GNI per capita, PPP (current international $) = 10710\nUnited States (USA) 2025: GNI per capita, PPP (current international $) = 89490\nBangladesh (BGD) 2025: Population, total = 175686899\nUnited States (USA) 2025: Population, total = 341784857\nBangladesh (BGD) 2024: Individuals using the Internet (% of population) = 53.42171316\nUnited States (USA) 2024: Individuals using the Internet (% of population) = 94.69380188\nBangladesh (BGD) 2024: Account ownership at a financial institution or with a mobile-money-service provider (% of population ages 15+) = 43.2839733431322\nUnited States (USA) 2024: Account ownership at a financial institution or with a mobile-money-service provider (% of population ages 15+) = 97.0230983290589",
+ "text_sha256": "5ba8849a9910184cb920b774eb701830565a9a318d7975a994935dd58b30f3ae",
+ "transformation": [
+  "GET each indicator with mrnev=1 (most recent non-empty value) for the listed countries",
+  "keep countryiso3code, date, value, indicator name and lastupdated",
+  "render one text line per observation: '<country> (<iso3>) <year>: <indicator> = <value>'"
+ ]
+}

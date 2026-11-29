@@ -1,0 +1,11 @@
+packages:
+  - packages/*
+  - apps/web
+
+# Supply chain cooldown: refuse versions published less than 7 days ago.
+minimumReleaseAge: 10080
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+  - "@tailwindcss/oxide"
+  - unrs-resolver

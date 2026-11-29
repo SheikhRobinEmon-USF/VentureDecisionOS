@@ -1,0 +1,3668 @@
+{
+ "schema_version": "seed-1.0.0",
+ "generated_at": "2026-11-29T12:00:00+00:00",
+ "label_legend": {
+  "SEEDED_FICTIONAL": "Fictional venture created for the demo",
+  "SOURCED": "Backed by a pinned real source snapshot",
+  "SIMULATED": "Fictional internal assumption",
+  "DERIVED": "Deterministic calculation from listed inputs",
+  "MISSING": "Source not collected; nothing inferred",
+  "MOCK_ARCHETYPE": "Unnamed illustrative competitor type, no real company data",
+  "AUTHORED_SYNTHETIC": "Hand-authored reviewer trace; no model ran",
+  "RECORDED": "Captured output of a real model run (none in the public seed)"
+ },
+ "snapshots": [
+  {
+   "id": "snap-wdi-e3e268cc769b",
+   "source_id": "src-worldbank-wdi",
+   "status": "OK",
+   "text": "Bangladesh (BGD) 2025: Official exchange rate (LCU per US$, period average) = 121.920836605034\nUnited States (USA) 2025: Official exchange rate (LCU per US$, period average) = 1\nBangladesh (BGD) 2025: PPP conversion factor, GDP (LCU per international $) = 30.9160155190794\nUnited States (USA) 2025: PPP conversion factor, GDP (LCU per international $) = 1\nBangladesh (BGD) 2025: PPP conversion factor, households and NPISHs Final consumption expenditure (LCU per international $) = 34.9406280714449\nUnited States (USA) 2025: PPP conversion factor, households and NPISHs Final consumption expenditure (LCU per international $) = 1\nBangladesh (BGD) 2025: GDP per capita (current US$) = 2597.34352335275\nUnited States (USA) 2025: GDP per capita (current US$) = 90026.5163005744\nBangladesh (BGD) 2025: GNI per capita, PPP (current international $) = 10710\nUnited States (USA) 2025: GNI per capita, PPP (current international $) = 89490\nBangladesh (BGD) 2025: Population, total = 175686899\nUnited States (USA) 2025: Population, total = 341784857\nBangladesh (BGD) 2024: Individuals using the Internet (% of population) = 53.42171316\nUnited States (USA) 2024: Individuals using the Internet (% of population) = 94.69380188\nBangladesh (BGD) 2024: Account ownership at a financial institution or with a mobile-money-service provider (% of population ages 15+) = 43.2839733431322\nUnited States (USA) 2024: Account ownership at a financial institution or with a mobile-money-service provider (% of population ages 15+) = 97.0230983290589",
+   "geography": "US,BD",
+   "reporting_period": "2024,2025",
+   "retrieved_at": "2026-11-29T18:48:53+00:00",
+   "raw_sha256": "e3e268cc769b7c58aa5916ec83e155a98d7b85c008fe990ac8380671a2190a7d",
+   "text_sha256": "5ba8849a9910184cb920b774eb701830565a9a318d7975a994935dd58b30f3ae",
+   "publisher": "World Bank, World Development Indicators",
+   "license": "CC BY 4.0 (World Bank Open Data terms of use)",
+   "transformation": [
+    "GET each indicator with mrnev=1 (most recent non-empty value) for the listed countries",
+    "keep countryiso3code, date, value, indicator name and lastupdated",
+    "render one text line per observation: '<country> (<iso3>) <year>: <indicator> = <value>'"
+   ]
+  }
+ ],
+ "evidence": [
+  {
+   "id": "ev-wdi-PA.NUS.FCRF-BD",
+   "source_id": "src-worldbank-wdi",
+   "snapshot_id": "snap-wdi-e3e268cc769b",
+   "locator": "indicator=PA.NUS.FCRF;country=BGD;date=2025",
+   "excerpt": "Bangladesh (BGD) 2025: Official exchange rate (LCU per US$, period average) = 121.920836605034",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/PA.NUS.FCRF?format=json&mrnev=1&per_page=50",
+   "human_url": "https://data.worldbank.org/indicator/PA.NUS.FCRF?locations=US-BD",
+   "period": "2025",
+   "geography": "BD",
+   "value": "121.920836605034",
+   "unit": "LCU per USD, period average",
+   "indicator": "PA.NUS.FCRF",
+   "indicator_name": "Official exchange rate (LCU per US$, period average)",
+   "category": "fx",
+   "source_last_updated": "2026-11-11"
+  },
+  {
+   "id": "ev-wdi-PA.NUS.FCRF-US",
+   "source_id": "src-worldbank-wdi",
+   "snapshot_id": "snap-wdi-e3e268cc769b",
+   "locator": "indicator=PA.NUS.FCRF;country=USA;date=2025",
+   "excerpt": "United States (USA) 2025: Official exchange rate (LCU per US$, period average) = 1",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/PA.NUS.FCRF?format=json&mrnev=1&per_page=50",
+   "human_url": "https://data.worldbank.org/indicator/PA.NUS.FCRF?locations=US-BD",
+   "period": "2025",
+   "geography": "US",
+   "value": "1",
+   "unit": "LCU per USD, period average",
+   "indicator": "PA.NUS.FCRF",
+   "indicator_name": "Official exchange rate (LCU per US$, period average)",
+   "category": "fx",
+   "source_last_updated": "2026-11-11"
+  },
+  {
+   "id": "ev-wdi-PA.NUS.PPP-BD",
+   "source_id": "src-worldbank-wdi",
+   "snapshot_id": "snap-wdi-e3e268cc769b",
+   "locator": "indicator=PA.NUS.PPP;country=BGD;date=2025",
+   "excerpt": "Bangladesh (BGD) 2025: PPP conversion factor, GDP (LCU per international $) = 30.9160155190794",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/PA.NUS.PPP?format=json&mrnev=1&per_page=50",
+   "human_url": "https://data.worldbank.org/indicator/PA.NUS.PPP?locations=US-BD",
+   "period": "2025",
+   "geography": "BD",
+   "value": "30.9160155190794",
+   "unit": "LCU per international $, GDP",
+   "indicator": "PA.NUS.PPP",
+   "indicator_name": "PPP conversion factor, GDP (LCU per international $)",
+   "category": "ppp",
+   "source_last_updated": "2026-11-11"
+  },
+  {
+   "id": "ev-wdi-PA.NUS.PPP-US",
+   "source_id": "src-worldbank-wdi",
+   "snapshot_id": "snap-wdi-e3e268cc769b",
+   "locator": "indicator=PA.NUS.PPP;country=USA;date=2025",
+   "excerpt": "United States (USA) 2025: PPP conversion factor, GDP (LCU per international $) = 1",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/PA.NUS.PPP?format=json&mrnev=1&per_page=50",
+   "human_url": "https://data.worldbank.org/indicator/PA.NUS.PPP?locations=US-BD",
+   "period": "2025",
+   "geography": "US",
+   "value": "1",
+   "unit": "LCU per international $, GDP",
+   "indicator": "PA.NUS.PPP",
+   "indicator_name": "PPP conversion factor, GDP (LCU per international $)",
+   "category": "ppp",
+   "source_last_updated": "2026-11-11"
+  },
+  {
+   "id": "ev-wdi-PA.NUS.PRVT.PP-BD",
+   "source_id": "src-worldbank-wdi",
+   "snapshot_id": "snap-wdi-e3e268cc769b",
+   "locator": "indicator=PA.NUS.PRVT.PP;country=BGD;date=2025",
+   "excerpt": "Bangladesh (BGD) 2025: PPP conversion factor, households and NPISHs Final consumption expenditure (LCU per international $) = 34.9406280714449",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/PA.NUS.PRVT.PP?format=json&mrnev=1&per_page=50",
+   "human_url": "https://data.worldbank.org/indicator/PA.NUS.PRVT.PP?locations=US-BD",
+   "period": "2025",
+   "geography": "BD",
+   "value": "34.9406280714449",
+   "unit": "LCU per international $, household consumption",
+   "indicator": "PA.NUS.PRVT.PP",
+   "indicator_name": "PPP conversion factor, households and NPISHs Final consumption expenditure (LCU per international $)",
+   "category": "ppp",
+   "source_last_updated": "2026-11-11"
+  },
+  {
+   "id": "ev-wdi-PA.NUS.PRVT.PP-US",
+   "source_id": "src-worldbank-wdi",
+   "snapshot_id": "snap-wdi-e3e268cc769b",
+   "locator": "indicator=PA.NUS.PRVT.PP;country=USA;date=2025",
+   "excerpt": "United States (USA) 2025: PPP conversion factor, households and NPISHs Final consumption expenditure (LCU per international $) = 1",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/PA.NUS.PRVT.PP?format=json&mrnev=1&per_page=50",
+   "human_url": "https://data.worldbank.org/indicator/PA.NUS.PRVT.PP?locations=US-BD",
+   "period": "2025",
+   "geography": "US",
+   "value": "1",
+   "unit": "LCU per international $, household consumption",
+   "indicator": "PA.NUS.PRVT.PP",
+   "indicator_name": "PPP conversion factor, households and NPISHs Final consumption expenditure (LCU per international $)",
+   "category": "ppp",
+   "source_last_updated": "2026-11-11"
+  },
+  {
+   "id": "ev-wdi-NY.GDP.PCAP.CD-BD",
+   "source_id": "src-worldbank-wdi",
+   "snapshot_id": "snap-wdi-e3e268cc769b",
+   "locator": "indicator=NY.GDP.PCAP.CD;country=BGD;date=2025",
+   "excerpt": "Bangladesh (BGD) 2025: GDP per capita (current US$) = 2597.34352335275",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/NY.GDP.PCAP.CD?format=json&mrnev=1&per_page=50",
+   "human_url": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD?locations=US-BD",
+   "period": "2025",
+   "geography": "BD",
+   "value": "2597.34352335275",
+   "unit": "current USD per person",
+   "indicator": "NY.GDP.PCAP.CD",
+   "indicator_name": "GDP per capita (current US$)",
+   "category": "income",
+   "source_last_updated": "2026-11-11"
+  },
+  {
+   "id": "ev-wdi-NY.GDP.PCAP.CD-US",
+   "source_id": "src-worldbank-wdi",
+   "snapshot_id": "snap-wdi-e3e268cc769b",
+   "locator": "indicator=NY.GDP.PCAP.CD;country=USA;date=2025",
+   "excerpt": "United States (USA) 2025: GDP per capita (current US$) = 90026.5163005744",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/NY.GDP.PCAP.CD?format=json&mrnev=1&per_page=50",
+   "human_url": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD?locations=US-BD",
+   "period": "2025",
+   "geography": "US",
+   "value": "90026.5163005744",
+   "unit": "current USD per person",
+   "indicator": "NY.GDP.PCAP.CD",
+   "indicator_name": "GDP per capita (current US$)",
+   "category": "income",
+   "source_last_updated": "2026-11-11"
+  },
+  {
+   "id": "ev-wdi-NY.GNP.PCAP.PP.CD-BD",
+   "source_id": "src-worldbank-wdi",
+   "snapshot_id": "snap-wdi-e3e268cc769b",
+   "locator": "indicator=NY.GNP.PCAP.PP.CD;country=BGD;date=2025",
+   "excerpt": "Bangladesh (BGD) 2025: GNI per capita, PPP (current international $) = 10710",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/NY.GNP.PCAP.PP.CD?format=json&mrnev=1&per_page=50",
+   "human_url": "https://data.worldbank.org/indicator/NY.GNP.PCAP.PP.CD?locations=US-BD",
+   "period": "2025",
+   "geography": "BD",
+   "value": "10710",
+   "unit": "current international $ per person (PPP)",
+   "indicator": "NY.GNP.PCAP.PP.CD",
+   "indicator_name": "GNI per capita, PPP (current international $)",
+   "category": "income",
+   "source_last_updated": "2026-11-11"
+  },
+  {
+   "id": "ev-wdi-NY.GNP.PCAP.PP.CD-US",
+   "source_id": "src-worldbank-wdi",
+   "snapshot_id": "snap-wdi-e3e268cc769b",
+   "locator": "indicator=NY.GNP.PCAP.PP.CD;country=USA;date=2025",
+   "excerpt": "United States (USA) 2025: GNI per capita, PPP (current international $) = 89490",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/NY.GNP.PCAP.PP.CD?format=json&mrnev=1&per_page=50",
+   "human_url": "https://data.worldbank.org/indicator/NY.GNP.PCAP.PP.CD?locations=US-BD",
+   "period": "2025",
+   "geography": "US",
+   "value": "89490",
+   "unit": "current international $ per person (PPP)",
+   "indicator": "NY.GNP.PCAP.PP.CD",
+   "indicator_name": "GNI per capita, PPP (current international $)",
+   "category": "income",
+   "source_last_updated": "2026-11-11"
+  },
+  {
+   "id": "ev-wdi-SP.POP.TOTL-BD",
+   "source_id": "src-worldbank-wdi",
+   "snapshot_id": "snap-wdi-e3e268cc769b",
+   "locator": "indicator=SP.POP.TOTL;country=BGD;date=2025",
+   "excerpt": "Bangladesh (BGD) 2025: Population, total = 175686899",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/SP.POP.TOTL?format=json&mrnev=1&per_page=50",
+   "human_url": "https://data.worldbank.org/indicator/SP.POP.TOTL?locations=US-BD",
+   "period": "2025",
+   "geography": "BD",
+   "value": "175686899",
+   "unit": "persons",
+   "indicator": "SP.POP.TOTL",
+   "indicator_name": "Population, total",
+   "category": "population",
+   "source_last_updated": "2026-11-11"
+  },
+  {
+   "id": "ev-wdi-SP.POP.TOTL-US",
+   "source_id": "src-worldbank-wdi",
+   "snapshot_id": "snap-wdi-e3e268cc769b",
+   "locator": "indicator=SP.POP.TOTL;country=USA;date=2025",
+   "excerpt": "United States (USA) 2025: Population, total = 341784857",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/SP.POP.TOTL?format=json&mrnev=1&per_page=50",
+   "human_url": "https://data.worldbank.org/indicator/SP.POP.TOTL?locations=US-BD",
+   "period": "2025",
+   "geography": "US",
+   "value": "341784857",
+   "unit": "persons",
+   "indicator": "SP.POP.TOTL",
+   "indicator_name": "Population, total",
+   "category": "population",
+   "source_last_updated": "2026-11-11"
+  },
+  {
+   "id": "ev-wdi-IT.NET.USER.ZS-BD",
+   "source_id": "src-worldbank-wdi",
+   "snapshot_id": "snap-wdi-e3e268cc769b",
+   "locator": "indicator=IT.NET.USER.ZS;country=BGD;date=2024",
+   "excerpt": "Bangladesh (BGD) 2024: Individuals using the Internet (% of population) = 53.42171316",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/IT.NET.USER.ZS?format=json&mrnev=1&per_page=50",
+   "human_url": "https://data.worldbank.org/indicator/IT.NET.USER.ZS?locations=US-BD",
+   "period": "2024",
+   "geography": "BD",
+   "value": "53.42171316",
+   "unit": "% of population",
+   "indicator": "IT.NET.USER.ZS",
+   "indicator_name": "Individuals using the Internet (% of population)",
+   "category": "digital",
+   "source_last_updated": "2026-11-11"
+  },
+  {
+   "id": "ev-wdi-IT.NET.USER.ZS-US",
+   "source_id": "src-worldbank-wdi",
+   "snapshot_id": "snap-wdi-e3e268cc769b",
+   "locator": "indicator=IT.NET.USER.ZS;country=USA;date=2024",
+   "excerpt": "United States (USA) 2024: Individuals using the Internet (% of population) = 94.69380188",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/IT.NET.USER.ZS?format=json&mrnev=1&per_page=50",
+   "human_url": "https://data.worldbank.org/indicator/IT.NET.USER.ZS?locations=US-BD",
+   "period": "2024",
+   "geography": "US",
+   "value": "94.69380188",
+   "unit": "% of population",
+   "indicator": "IT.NET.USER.ZS",
+   "indicator_name": "Individuals using the Internet (% of population)",
+   "category": "digital",
+   "source_last_updated": "2026-11-11"
+  },
+  {
+   "id": "ev-wdi-FX.OWN.TOTL.ZS-BD",
+   "source_id": "src-worldbank-wdi",
+   "snapshot_id": "snap-wdi-e3e268cc769b",
+   "locator": "indicator=FX.OWN.TOTL.ZS;country=BGD;date=2024",
+   "excerpt": "Bangladesh (BGD) 2024: Account ownership at a financial institution or with a mobile-money-service provider (% of population ages 15+) = 43.2839733431322",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/FX.OWN.TOTL.ZS?format=json&mrnev=1&per_page=50",
+   "human_url": "https://data.worldbank.org/indicator/FX.OWN.TOTL.ZS?locations=US-BD",
+   "period": "2024",
+   "geography": "BD",
+   "value": "43.2839733431322",
+   "unit": "% of population ages 15+",
+   "indicator": "FX.OWN.TOTL.ZS",
+   "indicator_name": "Account ownership at a financial institution or with a mobile-money-service provider (% of population ages 15+)",
+   "category": "finance",
+   "source_last_updated": "2026-11-11"
+  },
+  {
+   "id": "ev-wdi-FX.OWN.TOTL.ZS-US",
+   "source_id": "src-worldbank-wdi",
+   "snapshot_id": "snap-wdi-e3e268cc769b",
+   "locator": "indicator=FX.OWN.TOTL.ZS;country=USA;date=2024",
+   "excerpt": "United States (USA) 2024: Account ownership at a financial institution or with a mobile-money-service provider (% of population ages 15+) = 97.0230983290589",
+   "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/FX.OWN.TOTL.ZS?format=json&mrnev=1&per_page=50",
+   "human_url": "https://data.worldbank.org/indicator/FX.OWN.TOTL.ZS?locations=US-BD",
+   "period": "2024",
+   "geography": "US",
+   "value": "97.0230983290589",
+   "unit": "% of population ages 15+",
+   "indicator": "FX.OWN.TOTL.ZS",
+   "indicator_name": "Account ownership at a financial institution or with a mobile-money-service provider (% of population ages 15+)",
+   "category": "finance",
+   "source_last_updated": "2026-11-11"
+  }
+ ],
+ "contradictions_detected": [],
+ "ventures": [
+  {
+   "id": "clinicflow",
+   "name": "ClinicFlow",
+   "label": "SEEDED_FICTIONAL",
+   "fictional_note": "ClinicFlow is a fictional venture. Internal assumptions are simulated unless a claim shows a source.",
+   "idea": "Focused appointment scheduling and no-show reduction for independent US dental clinics.",
+   "industry": "Healthcare software (dental operations)",
+   "problem": "Front desks juggle phone scheduling, reminders and reschedules alongside a practice-management suite.",
+   "buyer": "Independent dental clinic owner or office manager",
+   "countries": [
+    "US"
+   ],
+   "primary_country": "US",
+   "stage": "Idea",
+   "budget": {
+    "amount": "60000",
+    "currency": "USD"
+   },
+   "constraints": [
+    "No patient data in the MVP",
+    "No PHI handling until a compliance review",
+    "Single founder, part-time"
+   ],
+   "created_at": "2026-11-29T12:00:00+00:00",
+   "claims": [
+    {
+     "id": "cf-c01",
+     "venture_id": "clinicflow",
+     "text": "The United States had a total population of about 341.8 million in 2025.",
+     "kind": "OFFICIAL_STATISTIC",
+     "quote": "United States (USA) 2025: Population, total = 341784857",
+     "source_ids": [
+      "src-worldbank-wdi"
+     ],
+     "evidence_ids": [
+      "ev-wdi-SP.POP.TOTL-US"
+     ],
+     "snapshot_id": "snap-wdi-e3e268cc769b",
+     "metric_key": "SP.POP.TOTL",
+     "metric_value": "341784857",
+     "metric_unit": "persons",
+     "period": "2025",
+     "geography": "US",
+     "material": false,
+     "critical": false,
+     "weight": 1,
+     "author": "seed:worldbank-adapter",
+     "label": "SOURCED",
+     "state": "VERIFIED",
+     "verification_reasons": [
+      "quotation found in immutable snapshot",
+      "metric value matches quotation"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": "2026-11-29T18:48:53+00:00",
+     "snapshot_hash": "5ba8849a9910184cb920b774eb701830565a9a318d7975a994935dd58b30f3ae"
+    },
+    {
+     "id": "cf-c02",
+     "venture_id": "clinicflow",
+     "text": "About 94.7% of the US population used the Internet in 2024.",
+     "kind": "OFFICIAL_STATISTIC",
+     "quote": "United States (USA) 2024: Individuals using the Internet (% of population) = 94.69380188",
+     "source_ids": [
+      "src-worldbank-wdi"
+     ],
+     "evidence_ids": [
+      "ev-wdi-IT.NET.USER.ZS-US"
+     ],
+     "snapshot_id": "snap-wdi-e3e268cc769b",
+     "metric_key": "IT.NET.USER.ZS",
+     "metric_value": "94.69380188",
+     "metric_unit": "% of population",
+     "period": "2024",
+     "geography": "US",
+     "material": true,
+     "critical": false,
+     "weight": 1,
+     "author": "seed:worldbank-adapter",
+     "label": "SOURCED",
+     "state": "VERIFIED",
+     "verification_reasons": [
+      "quotation found in immutable snapshot",
+      "metric value matches quotation"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": "2026-11-29T18:48:53+00:00",
+     "snapshot_hash": "5ba8849a9910184cb920b774eb701830565a9a318d7975a994935dd58b30f3ae"
+    },
+    {
+     "id": "cf-c03",
+     "venture_id": "clinicflow",
+     "text": "US GDP per capita was about USD 90,027 (current US$) in 2025.",
+     "kind": "OFFICIAL_STATISTIC",
+     "quote": "United States (USA) 2025: GDP per capita (current US$) = 90026.5163005744",
+     "source_ids": [
+      "src-worldbank-wdi"
+     ],
+     "evidence_ids": [
+      "ev-wdi-NY.GDP.PCAP.CD-US"
+     ],
+     "snapshot_id": "snap-wdi-e3e268cc769b",
+     "metric_key": "NY.GDP.PCAP.CD",
+     "metric_value": "90026.5163005744",
+     "metric_unit": "current USD per person",
+     "period": "2025",
+     "geography": "US",
+     "material": false,
+     "critical": false,
+     "weight": 1,
+     "author": "seed:worldbank-adapter",
+     "label": "SOURCED",
+     "state": "VERIFIED",
+     "verification_reasons": [
+      "quotation found in immutable snapshot",
+      "metric value matches quotation"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": "2026-11-29T18:48:53+00:00",
+     "snapshot_hash": "5ba8849a9910184cb920b774eb701830565a9a318d7975a994935dd58b30f3ae"
+    },
+    {
+     "id": "cf-c04",
+     "venture_id": "clinicflow",
+     "text": "Independent dental clinics lose meaningful front-desk time to phone scheduling and rescheduling.",
+     "kind": "HYPOTHESIS",
+     "quote": null,
+     "source_ids": [],
+     "evidence_ids": [],
+     "geography": "US",
+     "material": true,
+     "critical": true,
+     "weight": 3,
+     "author": "seed:fictional-founder",
+     "label": "SIMULATED",
+     "evidence_needed": "Direct observation or published time-use study for US dental front desks",
+     "state": "HYPOTHESIS",
+     "verification_reasons": [
+      "labeled hypothesis; not evidence"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": null,
+     "snapshot_hash": null
+    },
+    {
+     "id": "cf-c05",
+     "venture_id": "clinicflow",
+     "text": "A focused scheduling tool can coexist with incumbent practice-management suites instead of replacing them.",
+     "kind": "HYPOTHESIS",
+     "quote": null,
+     "source_ids": [],
+     "evidence_ids": [],
+     "geography": "US",
+     "material": true,
+     "critical": true,
+     "weight": 3,
+     "author": "seed:fictional-founder",
+     "label": "SIMULATED",
+     "evidence_needed": "Integration feasibility check and buyer evidence",
+     "state": "HYPOTHESIS",
+     "verification_reasons": [
+      "labeled hypothesis; not evidence"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": null,
+     "snapshot_hash": null
+    },
+    {
+     "id": "cf-c06",
+     "venture_id": "clinicflow",
+     "text": "Clinics would pay USD 149 per location per month for no-show reduction (simulated price).",
+     "kind": "HYPOTHESIS",
+     "quote": null,
+     "source_ids": [],
+     "evidence_ids": [],
+     "geography": "US",
+     "material": true,
+     "critical": true,
+     "weight": 3,
+     "author": "seed:fictional-founder",
+     "label": "SIMULATED",
+     "evidence_needed": "Accepted paid pilot offers",
+     "state": "HYPOTHESIS",
+     "verification_reasons": [
+      "labeled hypothesis; not evidence"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": null,
+     "snapshot_hash": null
+    },
+    {
+     "id": "cf-c07",
+     "venture_id": "clinicflow",
+     "text": "Customer acquisition cost of USD 900 per clinic through specialist channels (simulated).",
+     "kind": "HYPOTHESIS",
+     "quote": null,
+     "source_ids": [],
+     "evidence_ids": [],
+     "geography": "US",
+     "material": true,
+     "critical": false,
+     "weight": 2,
+     "author": "seed:fictional-founder",
+     "label": "SIMULATED",
+     "evidence_needed": "Observed channel cost",
+     "state": "HYPOTHESIS",
+     "verification_reasons": [
+      "labeled hypothesis; not evidence"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": null,
+     "snapshot_hash": null
+    },
+    {
+     "id": "cf-c08",
+     "venture_id": "clinicflow",
+     "text": "There are roughly 200,000 dental practices in the US.",
+     "kind": "DOCUMENTED_FACT",
+     "quote": null,
+     "source_ids": [
+      "src-cf-missing-census"
+     ],
+     "evidence_ids": [],
+     "geography": "US",
+     "material": true,
+     "critical": false,
+     "weight": 2,
+     "author": "seed:fictional-founder",
+     "label": "UNVERIFIED",
+     "state": "UNVERIFIED",
+     "verification_reasons": [
+      "source snapshot status is NOT_COLLECTED; nothing can be verified from it"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": null,
+     "snapshot_hash": null
+    },
+    {
+     "id": "cf-c09",
+     "venture_id": "clinicflow",
+     "text": "Monthly logo churn of 2.5% is achievable for a focused workflow tool (simulated).",
+     "kind": "HYPOTHESIS",
+     "quote": null,
+     "source_ids": [],
+     "evidence_ids": [],
+     "geography": "US",
+     "material": true,
+     "critical": false,
+     "weight": 2,
+     "author": "seed:fictional-founder",
+     "label": "SIMULATED",
+     "evidence_needed": "Observed retention cohort",
+     "state": "HYPOTHESIS",
+     "verification_reasons": [
+      "labeled hypothesis; not evidence"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": null,
+     "snapshot_hash": null
+    },
+    {
+     "id": "cf-c10",
+     "venture_id": "clinicflow",
+     "text": "Outdated internal planning memo: assume the US population is about 300 million.",
+     "kind": "CONTRADICTED",
+     "quote": null,
+     "source_ids": [],
+     "evidence_ids": [],
+     "geography": "US",
+     "material": true,
+     "critical": false,
+     "weight": 1,
+     "author": "seed:fictional-founder",
+     "label": "SIMULATED",
+     "evidence_needed": "",
+     "state": "CONTRADICTED",
+     "verification_reasons": [
+      "Contradicted by World Bank 2025 total population (341,784,857). Same metric, same geography; the memo is outdated."
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": null,
+     "snapshot_hash": null,
+     "conflicts": [
+      {
+       "claim_id": "cf-c01",
+       "explanation": "Contradicted by World Bank 2025 total population (341,784,857). Same metric, same geography; the memo is outdated."
+      }
+     ],
+     "metric_key": "SP.POP.TOTL",
+     "metric_value": "300000000",
+     "period": "2025"
+    },
+    {
+     "id": "cf-c11",
+     "venture_id": "clinicflow",
+     "text": "Illustrative serviceable revenue pool = eligible clinics x USD 149 x 12 x 5% adoption. Remains a hypothesis because its inputs are unverified.",
+     "kind": "DERIVED_ESTIMATE",
+     "quote": null,
+     "source_ids": [],
+     "evidence_ids": [],
+     "geography": "US",
+     "metric_value": "17880000.00",
+     "metric_unit": "USD per year",
+     "period": "illustrative",
+     "derivation": {
+      "formula": "eligible_clinics * monthly_price * 12 * adoption",
+      "inputs": [
+       {
+        "label": "eligible clinics (unverified count)",
+        "claim_id": "cf-c08",
+        "value": "200000",
+        "state": "UNVERIFIED"
+       },
+       {
+        "label": "monthly price (simulated)",
+        "claim_id": "cf-c06",
+        "value": "149",
+        "state": "HYPOTHESIS"
+       },
+       {
+        "label": "adoption scenario",
+        "value": "0.05",
+        "state": "HYPOTHESIS"
+       }
+      ]
+     },
+     "material": true,
+     "critical": false,
+     "weight": 2,
+     "author": "seed:deterministic-calculator",
+     "label": "DERIVED",
+     "state": "HYPOTHESIS",
+     "verification_reasons": [
+      "derivation depends on unverified inputs: eligible clinics (unverified count), monthly price (simulated), adoption scenario"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": null,
+     "snapshot_hash": null
+    }
+   ],
+   "sources": [
+    {
+     "id": "src-worldbank-wdi",
+     "publisher": "World Bank, World Development Indicators",
+     "title": "World Development Indicators via Indicators API v2",
+     "url": "https://data.worldbank.org/",
+     "kind": "OFFICIAL_API",
+     "license": "CC BY 4.0 (World Bank Open Data terms of use)",
+     "status": "OK",
+     "snapshot_id": "snap-wdi-e3e268cc769b",
+     "retrieved_at": "2026-11-29T18:48:53+00:00",
+     "raw_sha256": "e3e268cc769b7c58aa5916ec83e155a98d7b85c008fe990ac8380671a2190a7d",
+     "text_sha256": "5ba8849a9910184cb920b774eb701830565a9a318d7975a994935dd58b30f3ae",
+     "transformation": [
+      "GET each indicator with mrnev=1 (most recent non-empty value) for the listed countries",
+      "keep countryiso3code, date, value, indicator name and lastupdated",
+      "render one text line per observation: '<country> (<iso3>) <year>: <indicator> = <value>'"
+     ],
+     "label": "SOURCED"
+    },
+    {
+     "id": "src-cf-missing-census",
+     "publisher": "U.S. Census Bureau (County Business Patterns, NAICS 621210)",
+     "title": "Offices of dentists establishment counts",
+     "url": "https://www.census.gov/programs-surveys/cbp.html",
+     "kind": "OFFICIAL_DATASET",
+     "license": "Public domain (U.S. Government work)",
+     "status": "NOT_COLLECTED",
+     "status_reason": "Adapter not yet configured and census.gov is not reachable from the seed build environment. No figure is inferred.",
+     "snapshot_id": null,
+     "retrieved_at": null,
+     "label": "MISSING"
+    }
+   ],
+   "competitors": [
+    {
+     "id": "clinicflow-comp-1",
+     "name": "Mock archetype A: All-in-one practice-management suite",
+     "label": "MOCK_ARCHETYPE",
+     "positioning": "Broad clinical, billing and scheduling suite sold to practices",
+     "strengths": "Deep incumbent integration",
+     "weaknesses": "Scheduling is one module among many",
+     "pricing": "Not collected. No competitor pricing is shown until an official pricing page is snapshotted.",
+     "claim_ids": []
+    },
+    {
+     "id": "clinicflow-comp-2",
+     "name": "Mock archetype B: Patient-engagement add-on",
+     "label": "MOCK_ARCHETYPE",
+     "positioning": "Reminders and messaging layered on top of existing suites",
+     "strengths": "Fast setup",
+     "weaknesses": "Depends on suite integrations",
+     "pricing": "Not collected. No competitor pricing is shown until an official pricing page is snapshotted.",
+     "claim_ids": []
+    },
+    {
+     "id": "clinicflow-comp-3",
+     "name": "Mock archetype C: Online booking marketplace",
+     "label": "MOCK_ARCHETYPE",
+     "positioning": "Consumer-facing discovery plus booking",
+     "strengths": "Brings new patients",
+     "weaknesses": "Marketplace fees and less clinic control",
+     "pricing": "Not collected. No competitor pricing is shown until an official pricing page is snapshotted.",
+     "claim_ids": []
+    },
+    {
+     "id": "clinicflow-comp-4",
+     "name": "Mock archetype D: Generic scheduling tool",
+     "label": "MOCK_ARCHETYPE",
+     "positioning": "Horizontal appointment scheduling for any service business",
+     "strengths": "Low price",
+     "weaknesses": "No dental workflow specifics",
+     "pricing": "Not collected. No competitor pricing is shown until an official pricing page is snapshotted.",
+     "claim_ids": []
+    },
+    {
+     "id": "clinicflow-comp-5",
+     "name": "Mock archetype E: Outsourced front-desk service",
+     "label": "MOCK_ARCHETYPE",
+     "positioning": "Human call-center scheduling",
+     "strengths": "No software change",
+     "weaknesses": "Ongoing labor cost",
+     "pricing": "Not collected. No competitor pricing is shown until an official pricing page is snapshotted.",
+     "claim_ids": []
+    }
+   ],
+   "segments": [
+    {
+     "id": "cf-seg-1",
+     "name": "Single-location independent clinics",
+     "label": "HYPOTHESIS",
+     "claim_ids": [
+      "cf-c04"
+     ]
+    },
+    {
+     "id": "cf-seg-2",
+     "name": "Small groups (2 to 5 locations)",
+     "label": "HYPOTHESIS",
+     "claim_ids": [
+      "cf-c05"
+     ]
+    }
+   ],
+   "swot": {
+    "strengths": [
+     {
+      "text": "Narrow workflow scope keeps the build small",
+      "claim_ids": [],
+      "label": "HYPOTHESIS"
+     }
+    ],
+    "weaknesses": [
+     {
+      "text": "Clinic count and willingness to pay are unverified",
+      "claim_ids": [
+       "cf-c08",
+       "cf-c06"
+      ],
+      "label": "LINKED"
+     }
+    ],
+    "opportunities": [
+     {
+      "text": "Very high Internet use supports online reminders and booking",
+      "claim_ids": [
+       "cf-c02"
+      ],
+      "label": "LINKED"
+     }
+    ],
+    "threats": [
+     {
+      "text": "Incumbent suites may bundle comparable scheduling features",
+      "claim_ids": [],
+      "label": "HYPOTHESIS"
+     }
+    ]
+   },
+   "market_model": {
+    "method": "bottom-up",
+    "formula": "eligible clinics x monthly price x 12 x adoption",
+    "inputs": [
+     {
+      "label": "Eligible clinics",
+      "value": "200000",
+      "claim_id": "cf-c08",
+      "state": "UNVERIFIED"
+     },
+     {
+      "label": "Monthly price (USD)",
+      "value": "149",
+      "claim_id": "cf-c06",
+      "state": "HYPOTHESIS"
+     },
+     {
+      "label": "Exclusions",
+      "value": "Clinics owned by large groups using enterprise suites (not quantified)",
+      "state": "HYPOTHESIS"
+     }
+    ],
+    "adoption_scenarios": [
+     "0.01",
+     "0.05",
+     "0.10"
+    ],
+    "status": "NOT_ESTABLISHED",
+    "note": "No TAM is asserted. The pool is illustrative until clinic counts are sourced from Census CBP."
+   },
+   "scenarios": [
+    {
+     "id": "cf-s-con",
+     "name": "Conservative",
+     "version": 1,
+     "created_at": "2026-11-29T12:00:00+00:00",
+     "created_by": "seed",
+     "label": "SIMULATED",
+     "note": "Simulated: lower price, higher churn and CAC",
+     "inputs": {
+      "frequency": "monthly",
+      "currency": "USD",
+      "months": 24,
+      "starting_customers": "0",
+      "new_customers_per_month": "3",
+      "new_customer_growth_rate_monthly": "0.02",
+      "monthly_churn_rate": "0.04",
+      "price_per_customer_monthly": "119",
+      "variable_cost_per_customer_monthly": "18",
+      "fixed_costs_monthly": "6500",
+      "cac_per_new_customer": "1400",
+      "starting_cash": "60000",
+      "step_costs": [
+       {
+        "label": "Support hire",
+        "every_customers": "80",
+        "monthly_cost": "4200"
+       }
+      ],
+      "fx": null
+     }
+    },
+    {
+     "id": "cf-s-base",
+     "name": "Base",
+     "version": 1,
+     "created_at": "2026-11-29T12:00:00+00:00",
+     "created_by": "seed",
+     "label": "SIMULATED",
+     "note": "Simulated founder assumptions",
+     "inputs": {
+      "frequency": "monthly",
+      "currency": "USD",
+      "months": 24,
+      "starting_customers": "0",
+      "new_customers_per_month": "5",
+      "new_customer_growth_rate_monthly": "0.04",
+      "monthly_churn_rate": "0.025",
+      "price_per_customer_monthly": "149",
+      "variable_cost_per_customer_monthly": "16",
+      "fixed_costs_monthly": "6500",
+      "cac_per_new_customer": "900",
+      "starting_cash": "60000",
+      "step_costs": [
+       {
+        "label": "Support hire",
+        "every_customers": "80",
+        "monthly_cost": "4200"
+       }
+      ],
+      "fx": null
+     }
+    },
+    {
+     "id": "cf-s-amb",
+     "name": "Ambitious",
+     "version": 1,
+     "created_at": "2026-11-29T12:00:00+00:00",
+     "created_by": "seed",
+     "label": "SIMULATED",
+     "note": "Simulated optimistic case",
+     "inputs": {
+      "frequency": "monthly",
+      "currency": "USD",
+      "months": 24,
+      "starting_customers": "5",
+      "new_customers_per_month": "8",
+      "new_customer_growth_rate_monthly": "0.06",
+      "monthly_churn_rate": "0.015",
+      "price_per_customer_monthly": "179",
+      "variable_cost_per_customer_monthly": "15",
+      "fixed_costs_monthly": "7500",
+      "cac_per_new_customer": "700",
+      "starting_cash": "60000",
+      "step_costs": [
+       {
+        "label": "Support hire",
+        "every_customers": "80",
+        "monthly_cost": "4200"
+       }
+      ],
+      "fx": null
+     }
+    }
+   ],
+   "experiments": [
+    {
+     "id": "cf-exp-1",
+     "title": "Concierge pilot offer test",
+     "hypothesis": "cf-c06",
+     "method": "Manually record whether clinics accept a written paid-pilot offer. No outreach automation; recording only.",
+     "metric": "accepted paid pilot offers",
+     "denominator": "clinics that received a written offer",
+     "success_gate": ">= 10 accepted offers within 90 days",
+     "failure_gate": "< 3 accepted offers within 90 days",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "created_at": "2026-11-29T12:00:00+00:00",
+     "label": "PROPOSED"
+    }
+   ],
+   "forecasts": [
+    {
+     "event": {
+      "id": "cf-ev-1",
+      "title": "Paid pilot acceptance",
+      "outcome_definition": ">= 10 accepted paid pilot offers",
+      "denominator": "clinics that received a written offer",
+      "geography": "US",
+      "start_date": "2027-01-04",
+      "deadline": "2027-04-04",
+      "evaluator": "founder (manual record)",
+      "evidence_standard": "signed offer acceptance or payment receipt stored locally"
+     },
+     "versions": [
+      {
+       "event_id": "cf-ev-1",
+       "event_definition_hash": "b2f1edd82a3a9ed5a628a0915cb707e0e616dea7815f0ff99ba4be4e8af399b0",
+       "version_number": 1,
+       "previous_version_hash": null,
+       "locked_at": "2026-11-29T12:00:00+00:00",
+       "created_by": "seed:fictional-founder",
+       "evidence_snapshot_id": "snap-wdi-e3e268cc769b",
+       "assumptions": [
+        "cf-c06 price is acceptable",
+        "cf-c04 problem is felt by owners"
+       ],
+       "probability": "0.25",
+       "calibration": "UNCALIBRATED",
+       "confidence_label": "LOW",
+       "rationale": "Illustrative forecast on fictional data. No pilot has been run.",
+       "version_hash": "ca4949b1cc9ed012595afc2df96a143268b22890b497c5fcc7ac1be4ccbdbd58"
+      }
+     ],
+     "outcomes": []
+    }
+   ],
+   "rubric_answers": {
+    "problem_evidence": {
+     "level": 1,
+     "evidence_ids": [
+      "cf-c04"
+     ],
+     "limitations": "Only a hypothesis"
+    },
+    "demand_affordability": {
+     "level": 1,
+     "evidence_ids": [
+      "cf-c06"
+     ],
+     "limitations": "Simulated price"
+    },
+    "market_quality": {
+     "level": 2,
+     "evidence_ids": [
+      "cf-c02",
+      "cf-c08"
+     ],
+     "limitations": "Clinic count unverified"
+    },
+    "differentiation": {
+     "level": 1,
+     "evidence_ids": [],
+     "limitations": "Mock archetypes only"
+    },
+    "unit_economics": {
+     "level": 2,
+     "evidence_ids": [
+      "cf-c06",
+      "cf-c07"
+     ],
+     "limitations": "Simulated inputs"
+    },
+    "execution": {
+     "level": 2,
+     "evidence_ids": [],
+     "limitations": "Self-assessed"
+    },
+    "regulatory": {
+     "level": 2,
+     "evidence_ids": [],
+     "limitations": "PHI scope not reviewed"
+    }
+   },
+   "flags": [
+    {
+     "id": "cf-flag-1",
+     "category": "regulatory",
+     "text": "Any patient data handling needs a HIPAA scope review before build.",
+     "critical": false,
+     "resolved": false,
+     "refs": []
+    }
+   ],
+   "review_rounds": [
+    {
+     "id": "clinicflow-review-r1",
+     "venture_id": "clinicflow",
+     "round": 1,
+     "created_at": "2026-11-29T12:00:00+00:00",
+     "fixture_kind": "AUTHORED_SYNTHETIC",
+     "fixture_note": "Authored example traces. No language model produced these verdicts. They exist to demonstrate auditing, agreement and dissent display.",
+     "bundle_hash": "6a99748816443e49f28541bf63141c16e309ef42a755e8f51c54592f2379ed8a",
+     "bundle": {
+      "claims": [
+       {
+        "id": "cf-c01",
+        "text": "The United States had a total population of about 341.8 million in 2025.",
+        "state": "VERIFIED",
+        "evidence_ids": [
+         "ev-wdi-SP.POP.TOTL-US"
+        ],
+        "material": false,
+        "critical": false,
+        "weight": 1
+       },
+       {
+        "id": "cf-c02",
+        "text": "About 94.7% of the US population used the Internet in 2024.",
+        "state": "VERIFIED",
+        "evidence_ids": [
+         "ev-wdi-IT.NET.USER.ZS-US"
+        ],
+        "material": true,
+        "critical": false,
+        "weight": 1
+       },
+       {
+        "id": "cf-c03",
+        "text": "US GDP per capita was about USD 90,027 (current US$) in 2025.",
+        "state": "VERIFIED",
+        "evidence_ids": [
+         "ev-wdi-NY.GDP.PCAP.CD-US"
+        ],
+        "material": false,
+        "critical": false,
+        "weight": 1
+       },
+       {
+        "id": "cf-c04",
+        "text": "Independent dental clinics lose meaningful front-desk time to phone scheduling and rescheduling.",
+        "state": "HYPOTHESIS",
+        "evidence_ids": [],
+        "material": true,
+        "critical": true,
+        "weight": 3
+       },
+       {
+        "id": "cf-c05",
+        "text": "A focused scheduling tool can coexist with incumbent practice-management suites instead of replacing them.",
+        "state": "HYPOTHESIS",
+        "evidence_ids": [],
+        "material": true,
+        "critical": true,
+        "weight": 3
+       },
+       {
+        "id": "cf-c06",
+        "text": "Clinics would pay USD 149 per location per month for no-show reduction (simulated price).",
+        "state": "HYPOTHESIS",
+        "evidence_ids": [],
+        "material": true,
+        "critical": true,
+        "weight": 3
+       },
+       {
+        "id": "cf-c07",
+        "text": "Customer acquisition cost of USD 900 per clinic through specialist channels (simulated).",
+        "state": "HYPOTHESIS",
+        "evidence_ids": [],
+        "material": true,
+        "critical": false,
+        "weight": 2
+       },
+       {
+        "id": "cf-c08",
+        "text": "There are roughly 200,000 dental practices in the US.",
+        "state": "UNVERIFIED",
+        "evidence_ids": [],
+        "material": true,
+        "critical": false,
+        "weight": 2
+       },
+       {
+        "id": "cf-c09",
+        "text": "Monthly logo churn of 2.5% is achievable for a focused workflow tool (simulated).",
+        "state": "HYPOTHESIS",
+        "evidence_ids": [],
+        "material": true,
+        "critical": false,
+        "weight": 2
+       },
+       {
+        "id": "cf-c10",
+        "text": "Outdated internal planning memo: assume the US population is about 300 million.",
+        "state": "CONTRADICTED",
+        "evidence_ids": [],
+        "material": true,
+        "critical": false,
+        "weight": 1
+       },
+       {
+        "id": "cf-c11",
+        "text": "Illustrative serviceable revenue pool = eligible clinics x USD 149 x 12 x 5% adoption. Remains a hypothesis because its inputs are unverified.",
+        "state": "HYPOTHESIS",
+        "evidence_ids": [],
+        "material": true,
+        "critical": false,
+        "weight": 2
+       }
+      ],
+      "evidence": [
+       {
+        "id": "ev-wdi-NY.GDP.PCAP.CD-US",
+        "source_id": "src-worldbank-wdi",
+        "snapshot_id": "snap-wdi-e3e268cc769b",
+        "locator": "indicator=NY.GDP.PCAP.CD;country=USA;date=2025",
+        "excerpt": "United States (USA) 2025: GDP per capita (current US$) = 90026.5163005744",
+        "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/NY.GDP.PCAP.CD?format=json&mrnev=1&per_page=50",
+        "human_url": "https://data.worldbank.org/indicator/NY.GDP.PCAP.CD?locations=US-BD",
+        "period": "2025",
+        "geography": "US",
+        "value": "90026.5163005744",
+        "unit": "current USD per person",
+        "indicator": "NY.GDP.PCAP.CD",
+        "indicator_name": "GDP per capita (current US$)",
+        "category": "income",
+        "source_last_updated": "2026-11-11"
+       },
+       {
+        "id": "ev-wdi-SP.POP.TOTL-US",
+        "source_id": "src-worldbank-wdi",
+        "snapshot_id": "snap-wdi-e3e268cc769b",
+        "locator": "indicator=SP.POP.TOTL;country=USA;date=2025",
+        "excerpt": "United States (USA) 2025: Population, total = 341784857",
+        "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/SP.POP.TOTL?format=json&mrnev=1&per_page=50",
+        "human_url": "https://data.worldbank.org/indicator/SP.POP.TOTL?locations=US-BD",
+        "period": "2025",
+        "geography": "US",
+        "value": "341784857",
+        "unit": "persons",
+        "indicator": "SP.POP.TOTL",
+        "indicator_name": "Population, total",
+        "category": "population",
+        "source_last_updated": "2026-11-11"
+       },
+       {
+        "id": "ev-wdi-IT.NET.USER.ZS-US",
+        "source_id": "src-worldbank-wdi",
+        "snapshot_id": "snap-wdi-e3e268cc769b",
+        "locator": "indicator=IT.NET.USER.ZS;country=USA;date=2024",
+        "excerpt": "United States (USA) 2024: Individuals using the Internet (% of population) = 94.69380188",
+        "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/IT.NET.USER.ZS?format=json&mrnev=1&per_page=50",
+        "human_url": "https://data.worldbank.org/indicator/IT.NET.USER.ZS?locations=US-BD",
+        "period": "2024",
+        "geography": "US",
+        "value": "94.69380188",
+        "unit": "% of population",
+        "indicator": "IT.NET.USER.ZS",
+        "indicator_name": "Individuals using the Internet (% of population)",
+        "category": "digital",
+        "source_last_updated": "2026-11-11"
+       }
+      ]
+     },
+     "reviewers": [
+      {
+       "role": "market",
+       "family": "synthetic-family-a",
+       "model_id": "fixture:synthetic-family-a:market",
+       "runtime": "fixture",
+       "available": true,
+       "unavailable_reason": null,
+       "raw_output": {
+        "verdicts": [
+         {
+          "claim_id": "cf-c02",
+          "verdict": "SUPPORTED",
+          "evidence_ids": [
+           "ev-wdi-IT.NET.USER.ZS-US"
+          ],
+          "rationale": "Official statistic, recent"
+         },
+         {
+          "claim_id": "cf-c04",
+          "verdict": "UNCLEAR",
+          "evidence_ids": [],
+          "rationale": "No evidence yet"
+         },
+         {
+          "claim_id": "cf-c05",
+          "verdict": "SUPPORTED",
+          "evidence_ids": [],
+          "rationale": "Plausible coexistence"
+         },
+         {
+          "claim_id": "cf-c06",
+          "verdict": "UNCLEAR",
+          "evidence_ids": [],
+          "rationale": "Simulated price"
+         },
+         {
+          "claim_id": "cf-c11",
+          "verdict": "UNCLEAR",
+          "evidence_ids": [],
+          "rationale": "Depends on unverified count"
+         }
+        ]
+       }
+      },
+      {
+       "role": "finance",
+       "family": "synthetic-family-b",
+       "model_id": "fixture:synthetic-family-b:finance",
+       "runtime": "fixture",
+       "available": true,
+       "unavailable_reason": null,
+       "raw_output": {
+        "verdicts": [
+         {
+          "claim_id": "cf-c02",
+          "verdict": "SUPPORTED",
+          "evidence_ids": [
+           "ev-wdi-IT.NET.USER.ZS-US"
+          ],
+          "rationale": "Agrees"
+         },
+         {
+          "claim_id": "cf-c04",
+          "verdict": "UNCLEAR",
+          "evidence_ids": [],
+          "rationale": "Untested"
+         },
+         {
+          "claim_id": "cf-c05",
+          "verdict": "NOT_SUPPORTED",
+          "evidence_ids": [],
+          "rationale": "Integration cost unknown"
+         },
+         {
+          "claim_id": "cf-c06",
+          "verdict": "NOT_SUPPORTED",
+          "evidence_ids": [
+           "ev-invented-pricing-survey"
+          ],
+          "rationale": "Cites a survey that is not in the bundle"
+         },
+         {
+          "claim_id": "cf-c11",
+          "verdict": "NOT_SUPPORTED",
+          "evidence_ids": [],
+          "rationale": "Inputs unverified"
+         }
+        ]
+       }
+      },
+      {
+       "role": "skeptic",
+       "family": "synthetic-family-a",
+       "model_id": "fixture:synthetic-family-a:skeptic",
+       "runtime": "fixture",
+       "available": true,
+       "unavailable_reason": null,
+       "raw_output": {
+        "verdicts": [
+         {
+          "claim_id": "cf-c10",
+          "verdict": "CONTESTED",
+          "evidence_ids": [
+           "ev-wdi-SP.POP.TOTL-US"
+          ],
+          "rationale": "Memo contradicts official population"
+         },
+         {
+          "claim_id": "cf-c02",
+          "verdict": "SUPPORTED",
+          "evidence_ids": [
+           "ev-wdi-IT.NET.USER.ZS-US"
+          ],
+          "rationale": "Internet use is not demand"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "stage_threshold": "70",
+   "research_runs": [
+    {
+     "id": "run-seed-0001",
+     "status": "SUCCEEDED",
+     "mode": "PINNED_SNAPSHOT",
+     "note": "Seed run loaded the pinned World Bank snapshot. No live search was performed.",
+     "started_at": "2026-11-29T18:48:53+00:00",
+     "finished_at": "2026-11-29T18:48:53+00:00",
+     "steps": [
+      "plan",
+      "ingest pinned snapshot",
+      "extract official observations",
+      "verify claims",
+      "compare comparable claims",
+      "draft SWOT with claim links"
+     ]
+    }
+   ],
+   "audit": [
+    {
+     "at": "2026-11-29T12:00:00+00:00",
+     "actor": "seed",
+     "action": "venture.created",
+     "ref": "clinicflow"
+    },
+    {
+     "at": "2026-11-29T18:48:53+00:00",
+     "actor": "worldbank-adapter",
+     "action": "snapshot.pinned",
+     "ref": "snap-wdi-e3e268cc769b"
+    },
+    {
+     "at": "2026-11-29T12:00:00+00:00",
+     "actor": "evidence-verifier",
+     "action": "claims.verified",
+     "ref": "11 claims"
+    },
+    {
+     "at": "2026-11-29T12:00:00+00:00",
+     "actor": "seed",
+     "action": "forecast.locked",
+     "ref": "ca4949b1cc9ed012"
+    }
+   ]
+  },
+  {
+   "id": "shonar-budget",
+   "name": "Shonar Budget",
+   "label": "SEEDED_FICTIONAL",
+   "fictional_note": "Shonar Budget is a fictional venture. Internal assumptions are simulated unless a claim shows a source.",
+   "idea": "A Bangla-first budgeting assistant for mobile-money users, using manually entered transactions only.",
+   "industry": "Consumer fintech (personal budgeting)",
+   "problem": "Households using mobile money lack a simple way to plan monthly spending in Bangla.",
+   "buyer": "Individual mobile-money user (consumer)",
+   "countries": [
+    "BD"
+   ],
+   "primary_country": "BD",
+   "stage": "Idea",
+   "budget": {
+    "amount": "3000000",
+    "currency": "BDT"
+   },
+   "constraints": [
+    "No bank or mobile-money account integration",
+    "No implied regulatory approval",
+    "Offline-friendly Android first"
+   ],
+   "created_at": "2026-11-29T12:00:00+00:00",
+   "claims": [
+    {
+     "id": "sb-c01",
+     "venture_id": "shonar-budget",
+     "text": "About 43.3% of people aged 15+ in Bangladesh had an account at a financial institution or mobile-money provider in 2024.",
+     "kind": "OFFICIAL_STATISTIC",
+     "quote": "Bangladesh (BGD) 2024: Account ownership at a financial institution or with a mobile-money-service provider (% of population ages 15+) = 43.2839733431322",
+     "source_ids": [
+      "src-worldbank-wdi"
+     ],
+     "evidence_ids": [
+      "ev-wdi-FX.OWN.TOTL.ZS-BD"
+     ],
+     "snapshot_id": "snap-wdi-e3e268cc769b",
+     "metric_key": "FX.OWN.TOTL.ZS",
+     "metric_value": "43.2839733431322",
+     "metric_unit": "% of population ages 15+",
+     "period": "2024",
+     "geography": "BD",
+     "material": true,
+     "critical": true,
+     "weight": 3,
+     "author": "seed:worldbank-adapter",
+     "label": "SOURCED",
+     "state": "VERIFIED",
+     "verification_reasons": [
+      "quotation found in immutable snapshot",
+      "metric value matches quotation"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": "2026-11-29T18:48:53+00:00",
+     "snapshot_hash": "5ba8849a9910184cb920b774eb701830565a9a318d7975a994935dd58b30f3ae"
+    },
+    {
+     "id": "sb-c02",
+     "venture_id": "shonar-budget",
+     "text": "About 53.4% of Bangladesh's population used the Internet in 2024.",
+     "kind": "OFFICIAL_STATISTIC",
+     "quote": "Bangladesh (BGD) 2024: Individuals using the Internet (% of population) = 53.42171316",
+     "source_ids": [
+      "src-worldbank-wdi"
+     ],
+     "evidence_ids": [
+      "ev-wdi-IT.NET.USER.ZS-BD"
+     ],
+     "snapshot_id": "snap-wdi-e3e268cc769b",
+     "metric_key": "IT.NET.USER.ZS",
+     "metric_value": "53.42171316",
+     "metric_unit": "% of population",
+     "period": "2024",
+     "geography": "BD",
+     "material": true,
+     "critical": true,
+     "weight": 2,
+     "author": "seed:worldbank-adapter",
+     "label": "SOURCED",
+     "state": "VERIFIED",
+     "verification_reasons": [
+      "quotation found in immutable snapshot",
+      "metric value matches quotation"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": "2026-11-29T18:48:53+00:00",
+     "snapshot_hash": "5ba8849a9910184cb920b774eb701830565a9a318d7975a994935dd58b30f3ae"
+    },
+    {
+     "id": "sb-c03",
+     "venture_id": "shonar-budget",
+     "text": "Bangladesh had a total population of about 175.7 million in 2025.",
+     "kind": "OFFICIAL_STATISTIC",
+     "quote": "Bangladesh (BGD) 2025: Population, total = 175686899",
+     "source_ids": [
+      "src-worldbank-wdi"
+     ],
+     "evidence_ids": [
+      "ev-wdi-SP.POP.TOTL-BD"
+     ],
+     "snapshot_id": "snap-wdi-e3e268cc769b",
+     "metric_key": "SP.POP.TOTL",
+     "metric_value": "175686899",
+     "metric_unit": "persons",
+     "period": "2025",
+     "geography": "BD",
+     "material": false,
+     "critical": false,
+     "weight": 1,
+     "author": "seed:worldbank-adapter",
+     "label": "SOURCED",
+     "state": "VERIFIED",
+     "verification_reasons": [
+      "quotation found in immutable snapshot",
+      "metric value matches quotation"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": "2026-11-29T18:48:53+00:00",
+     "snapshot_hash": "5ba8849a9910184cb920b774eb701830565a9a318d7975a994935dd58b30f3ae"
+    },
+    {
+     "id": "sb-c04",
+     "venture_id": "shonar-budget",
+     "text": "The 2025 average official exchange rate was about 121.92 BDT per USD.",
+     "kind": "OFFICIAL_STATISTIC",
+     "quote": "Bangladesh (BGD) 2025: Official exchange rate (LCU per US$, period average) = 121.920836605034",
+     "source_ids": [
+      "src-worldbank-wdi"
+     ],
+     "evidence_ids": [
+      "ev-wdi-PA.NUS.FCRF-BD"
+     ],
+     "snapshot_id": "snap-wdi-e3e268cc769b",
+     "metric_key": "PA.NUS.FCRF",
+     "metric_value": "121.920836605034",
+     "metric_unit": "LCU per USD, period average",
+     "period": "2025",
+     "geography": "BD",
+     "material": true,
+     "critical": false,
+     "weight": 1,
+     "author": "seed:worldbank-adapter",
+     "label": "SOURCED",
+     "state": "VERIFIED",
+     "verification_reasons": [
+      "quotation found in immutable snapshot",
+      "metric value matches quotation"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": "2026-11-29T18:48:53+00:00",
+     "snapshot_hash": "5ba8849a9910184cb920b774eb701830565a9a318d7975a994935dd58b30f3ae"
+    },
+    {
+     "id": "sb-c05",
+     "venture_id": "shonar-budget",
+     "text": "The 2025 household-consumption PPP conversion factor for Bangladesh was about 34.94 BDT per international dollar.",
+     "kind": "OFFICIAL_STATISTIC",
+     "quote": "Bangladesh (BGD) 2025: PPP conversion factor, households and NPISHs Final consumption expenditure (LCU per international $) = 34.9406280714449",
+     "source_ids": [
+      "src-worldbank-wdi"
+     ],
+     "evidence_ids": [
+      "ev-wdi-PA.NUS.PRVT.PP-BD"
+     ],
+     "snapshot_id": "snap-wdi-e3e268cc769b",
+     "metric_key": "PA.NUS.PRVT.PP",
+     "metric_value": "34.9406280714449",
+     "metric_unit": "LCU per international $, household consumption",
+     "period": "2025",
+     "geography": "BD",
+     "material": false,
+     "critical": false,
+     "weight": 1,
+     "author": "seed:worldbank-adapter",
+     "label": "SOURCED",
+     "state": "VERIFIED",
+     "verification_reasons": [
+      "quotation found in immutable snapshot",
+      "metric value matches quotation"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": "2026-11-29T18:48:53+00:00",
+     "snapshot_hash": "5ba8849a9910184cb920b774eb701830565a9a318d7975a994935dd58b30f3ae"
+    },
+    {
+     "id": "sb-c06",
+     "venture_id": "shonar-budget",
+     "text": "Mobile-money users want a budgeting assistant that reads manually entered transactions (no account integration).",
+     "kind": "HYPOTHESIS",
+     "quote": null,
+     "source_ids": [],
+     "evidence_ids": [],
+     "geography": "BD",
+     "material": true,
+     "critical": true,
+     "weight": 3,
+     "author": "seed:fictional-founder",
+     "label": "SIMULATED",
+     "evidence_needed": "Usability sessions and observed retention",
+     "state": "HYPOTHESIS",
+     "verification_reasons": [
+      "labeled hypothesis; not evidence"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": null,
+     "snapshot_hash": null
+    },
+    {
+     "id": "sb-c07",
+     "venture_id": "shonar-budget",
+     "text": "Users will pay BDT 99 per month for premium budgeting features (simulated).",
+     "kind": "HYPOTHESIS",
+     "quote": null,
+     "source_ids": [],
+     "evidence_ids": [],
+     "geography": "BD",
+     "material": true,
+     "critical": true,
+     "weight": 3,
+     "author": "seed:fictional-founder",
+     "label": "SIMULATED",
+     "evidence_needed": "Observed paid conversions",
+     "state": "HYPOTHESIS",
+     "verification_reasons": [
+      "labeled hypothesis; not evidence"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": null,
+     "snapshot_hash": null
+    },
+    {
+     "id": "sb-c08",
+     "venture_id": "shonar-budget",
+     "text": "Monthly churn for a consumer budgeting app will be about 8% (simulated).",
+     "kind": "HYPOTHESIS",
+     "quote": null,
+     "source_ids": [],
+     "evidence_ids": [],
+     "geography": "BD",
+     "material": true,
+     "critical": false,
+     "weight": 2,
+     "author": "seed:fictional-founder",
+     "label": "SIMULATED",
+     "evidence_needed": "Observed cohort retention",
+     "state": "HYPOTHESIS",
+     "verification_reasons": [
+      "labeled hypothesis; not evidence"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": null,
+     "snapshot_hash": null
+    },
+    {
+     "id": "sb-c09",
+     "venture_id": "shonar-budget",
+     "text": "Founder note: more than 60% of adults in Bangladesh already hold a financial or mobile-money account.",
+     "kind": "CONTRADICTED",
+     "quote": null,
+     "source_ids": [],
+     "evidence_ids": [],
+     "geography": "BD",
+     "material": true,
+     "critical": false,
+     "weight": 2,
+     "author": "seed:fictional-founder",
+     "label": "SIMULATED",
+     "evidence_needed": "",
+     "state": "CONTRADICTED",
+     "verification_reasons": [
+      "Contradicted by World Bank Findex-based indicator: 43.28% for 2024 (ages 15+). Same population and geography."
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": null,
+     "snapshot_hash": null,
+     "conflicts": [
+      {
+       "claim_id": "sb-c01",
+       "explanation": "Contradicted by World Bank Findex-based indicator: 43.28% for 2024 (ages 15+). Same population and geography."
+      }
+     ],
+     "metric_key": "FX.OWN.TOTL.ZS",
+     "metric_value": "60",
+     "period": "2024"
+    },
+    {
+     "id": "sb-c10",
+     "venture_id": "shonar-budget",
+     "text": "Distribution through mobile-money agent networks is feasible without a formal partnership.",
+     "kind": "HYPOTHESIS",
+     "quote": null,
+     "source_ids": [],
+     "evidence_ids": [],
+     "geography": "BD",
+     "material": true,
+     "critical": true,
+     "weight": 2,
+     "author": "seed:fictional-founder",
+     "label": "SIMULATED",
+     "evidence_needed": "Partner terms and legal review",
+     "state": "HYPOTHESIS",
+     "verification_reasons": [
+      "labeled hypothesis; not evidence"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": null,
+     "snapshot_hash": null
+    },
+    {
+     "id": "sb-c11",
+     "venture_id": "shonar-budget",
+     "text": "A BDT 99 monthly price converts to about USD 0.81 at the 2025 average official rate (nominal FX, not PPP).",
+     "kind": "DERIVED_ESTIMATE",
+     "quote": null,
+     "source_ids": [
+      "src-worldbank-wdi"
+     ],
+     "evidence_ids": [
+      "ev-wdi-PA.NUS.FCRF-BD"
+     ],
+     "geography": "BD",
+     "metric_value": "0.81",
+     "metric_unit": "USD per month",
+     "period": "2025",
+     "derivation": {
+      "formula": "price_bdt / usd_to_bdt",
+      "inputs": [
+       {
+        "label": "price (simulated input, not a claim of willingness to pay)",
+        "value": "99",
+        "state": "VERIFIED",
+        "note": "arithmetic input only"
+       },
+       {
+        "label": "official FX 2025",
+        "claim_id": "sb-c04",
+        "value": "121.920836605034",
+        "state": "VERIFIED",
+        "evidence_ids": [
+         "ev-wdi-PA.NUS.FCRF-BD"
+        ],
+        "source_ids": [
+         "src-worldbank-wdi"
+        ]
+       }
+      ]
+     },
+     "material": false,
+     "critical": false,
+     "weight": 1,
+     "author": "seed:deterministic-calculator",
+     "label": "DERIVED",
+     "state": "ESTIMATED",
+     "verification_reasons": [
+      "deterministic derivation from verified inputs"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": null,
+     "snapshot_hash": null
+    }
+   ],
+   "sources": [
+    {
+     "id": "src-worldbank-wdi",
+     "publisher": "World Bank, World Development Indicators",
+     "title": "World Development Indicators via Indicators API v2",
+     "url": "https://data.worldbank.org/",
+     "kind": "OFFICIAL_API",
+     "license": "CC BY 4.0 (World Bank Open Data terms of use)",
+     "status": "OK",
+     "snapshot_id": "snap-wdi-e3e268cc769b",
+     "retrieved_at": "2026-11-29T18:48:53+00:00",
+     "raw_sha256": "e3e268cc769b7c58aa5916ec83e155a98d7b85c008fe990ac8380671a2190a7d",
+     "text_sha256": "5ba8849a9910184cb920b774eb701830565a9a318d7975a994935dd58b30f3ae",
+     "transformation": [
+      "GET each indicator with mrnev=1 (most recent non-empty value) for the listed countries",
+      "keep countryiso3code, date, value, indicator name and lastupdated",
+      "render one text line per observation: '<country> (<iso3>) <year>: <indicator> = <value>'"
+     ],
+     "label": "SOURCED"
+    },
+    {
+     "id": "src-sb-bb-guidelines",
+     "publisher": "Bangladesh Bank",
+     "title": "Mobile financial services regulations (to be reviewed)",
+     "url": "https://www.bb.org.bd/",
+     "kind": "OFFICIAL_DOCUMENT",
+     "license": "Reuse terms not yet reviewed",
+     "status": "NOT_COLLECTED",
+     "status_reason": "Reuse terms have not been reviewed and the host is not allowlisted. Listed as a gap, not evidence.",
+     "snapshot_id": null,
+     "retrieved_at": null,
+     "label": "MISSING"
+    }
+   ],
+   "competitors": [
+    {
+     "id": "shonar-budget-comp-1",
+     "name": "Mock archetype A: Wallet app built-in insights",
+     "label": "MOCK_ARCHETYPE",
+     "positioning": "Spending summaries inside a mobile-money wallet",
+     "strengths": "Already installed",
+     "weaknesses": "Limited planning features",
+     "pricing": "Not collected. No competitor pricing is shown until an official pricing page is snapshotted.",
+     "claim_ids": []
+    },
+    {
+     "id": "shonar-budget-comp-2",
+     "name": "Mock archetype B: Global budgeting app",
+     "label": "MOCK_ARCHETYPE",
+     "positioning": "International budgeting app localized partially",
+     "strengths": "Mature features",
+     "weaknesses": "Weak Bangla and local context",
+     "pricing": "Not collected. No competitor pricing is shown until an official pricing page is snapshotted.",
+     "claim_ids": []
+    },
+    {
+     "id": "shonar-budget-comp-3",
+     "name": "Mock archetype C: Spreadsheet or notebook",
+     "label": "MOCK_ARCHETYPE",
+     "positioning": "Manual tracking",
+     "strengths": "Free and familiar",
+     "weaknesses": "Effortful",
+     "pricing": "Not collected. No competitor pricing is shown until an official pricing page is snapshotted.",
+     "claim_ids": []
+    },
+    {
+     "id": "shonar-budget-comp-4",
+     "name": "Mock archetype D: Bank-provided PFM",
+     "label": "MOCK_ARCHETYPE",
+     "positioning": "Personal finance tools inside bank apps",
+     "strengths": "Trusted brand",
+     "weaknesses": "Only for banked users",
+     "pricing": "Not collected. No competitor pricing is shown until an official pricing page is snapshotted.",
+     "claim_ids": []
+    },
+    {
+     "id": "shonar-budget-comp-5",
+     "name": "Mock archetype E: Savings group (informal)",
+     "label": "MOCK_ARCHETYPE",
+     "positioning": "Community savings practices",
+     "strengths": "Social accountability",
+     "weaknesses": "No digital planning",
+     "pricing": "Not collected. No competitor pricing is shown until an official pricing page is snapshotted.",
+     "claim_ids": []
+    }
+   ],
+   "segments": [
+    {
+     "id": "sb-seg-1",
+     "name": "Urban mobile-money users",
+     "label": "HYPOTHESIS",
+     "claim_ids": [
+      "sb-c01",
+      "sb-c06"
+     ]
+    },
+    {
+     "id": "sb-seg-2",
+     "name": "Remittance-receiving households",
+     "label": "HYPOTHESIS",
+     "claim_ids": []
+    }
+   ],
+   "swot": {
+    "strengths": [
+     {
+      "text": "Bangla-first design for a large population",
+      "claim_ids": [
+       "sb-c03"
+      ],
+      "label": "LINKED"
+     }
+    ],
+    "weaknesses": [
+     {
+      "text": "Willingness to pay is simulated",
+      "claim_ids": [
+       "sb-c07"
+      ],
+      "label": "LINKED"
+     }
+    ],
+    "opportunities": [
+     {
+      "text": "Internet use reaches about half the population",
+      "claim_ids": [
+       "sb-c02"
+      ],
+      "label": "LINKED"
+     }
+    ],
+    "threats": [
+     {
+      "text": "Account ownership is lower than the founder assumed",
+      "claim_ids": [
+       "sb-c01",
+       "sb-c09"
+      ],
+      "label": "LINKED"
+     }
+    ]
+   },
+   "market_model": {
+    "method": "bottom-up",
+    "formula": "adults with accounts x smartphone share x paid conversion x price x 12",
+    "inputs": [
+     {
+      "label": "Account ownership (% of 15+)",
+      "value": "43.2839733431322",
+      "claim_id": "sb-c01",
+      "state": "VERIFIED"
+     },
+     {
+      "label": "Adult population (15+)",
+      "value": null,
+      "state": "MISSING",
+      "note": "Not in snapshot. Total population cannot substitute for ages 15+."
+     },
+     {
+      "label": "Paid conversion",
+      "value": null,
+      "state": "MISSING"
+     }
+    ],
+    "adoption_scenarios": [
+     "0.005",
+     "0.01",
+     "0.02"
+    ],
+    "status": "NOT_ESTABLISHED",
+    "note": "Missing inputs are shown as missing, not zero. No market size is computed."
+   },
+   "scenarios": [
+    {
+     "id": "sb-s-con",
+     "name": "Conservative",
+     "version": 1,
+     "created_at": "2026-11-29T12:00:00+00:00",
+     "created_by": "seed",
+     "label": "SIMULATED",
+     "note": "Simulated",
+     "inputs": {
+      "frequency": "monthly",
+      "currency": "BDT",
+      "months": 24,
+      "starting_customers": "0",
+      "new_customers_per_month": "150",
+      "new_customer_growth_rate_monthly": "0.03",
+      "monthly_churn_rate": "0.12",
+      "price_per_customer_monthly": "79",
+      "variable_cost_per_customer_monthly": "22",
+      "fixed_costs_monthly": "180000",
+      "cac_per_new_customer": "250",
+      "starting_cash": "3000000",
+      "step_costs": [
+       {
+        "label": "Support agent",
+        "every_customers": "1500",
+        "monthly_cost": "30000"
+       }
+      ],
+      "fx": {
+       "usd_to_local": "121.920836605034",
+       "rate_date": "2025 annual average",
+       "source_id": "ev-wdi-PA.NUS.FCRF-BD"
+      }
+     }
+    },
+    {
+     "id": "sb-s-base",
+     "name": "Base",
+     "version": 1,
+     "created_at": "2026-11-29T12:00:00+00:00",
+     "created_by": "seed",
+     "label": "SIMULATED",
+     "note": "Simulated founder assumptions",
+     "inputs": {
+      "frequency": "monthly",
+      "currency": "BDT",
+      "months": 24,
+      "starting_customers": "0",
+      "new_customers_per_month": "300",
+      "new_customer_growth_rate_monthly": "0.05",
+      "monthly_churn_rate": "0.08",
+      "price_per_customer_monthly": "99",
+      "variable_cost_per_customer_monthly": "20",
+      "fixed_costs_monthly": "180000",
+      "cac_per_new_customer": "180",
+      "starting_cash": "3000000",
+      "step_costs": [
+       {
+        "label": "Support agent",
+        "every_customers": "1500",
+        "monthly_cost": "30000"
+       }
+      ],
+      "fx": {
+       "usd_to_local": "121.920836605034",
+       "rate_date": "2025 annual average",
+       "source_id": "ev-wdi-PA.NUS.FCRF-BD"
+      }
+     }
+    },
+    {
+     "id": "sb-s-amb",
+     "name": "Ambitious",
+     "version": 1,
+     "created_at": "2026-11-29T12:00:00+00:00",
+     "created_by": "seed",
+     "label": "SIMULATED",
+     "note": "Simulated optimistic case",
+     "inputs": {
+      "frequency": "monthly",
+      "currency": "BDT",
+      "months": 24,
+      "starting_customers": "100",
+      "new_customers_per_month": "600",
+      "new_customer_growth_rate_monthly": "0.06",
+      "monthly_churn_rate": "0.06",
+      "price_per_customer_monthly": "129",
+      "variable_cost_per_customer_monthly": "20",
+      "fixed_costs_monthly": "220000",
+      "cac_per_new_customer": "150",
+      "starting_cash": "3000000",
+      "step_costs": [
+       {
+        "label": "Support agent",
+        "every_customers": "1500",
+        "monthly_cost": "30000"
+       }
+      ],
+      "fx": {
+       "usd_to_local": "121.920836605034",
+       "rate_date": "2025 annual average",
+       "source_id": "ev-wdi-PA.NUS.FCRF-BD"
+      }
+     }
+    }
+   ],
+   "experiments": [
+    {
+     "id": "sb-exp-1",
+     "title": "Prototype comprehension check",
+     "hypothesis": "sb-c06",
+     "method": "Record whether invited testers complete a monthly plan in the prototype. Recruitment is out of scope in this phase.",
+     "metric": "testers completing a plan",
+     "denominator": "testers who opened the prototype",
+     "success_gate": null,
+     "failure_gate": null,
+     "status": "PROPOSED",
+     "outcome_status": null,
+     "created_at": "2026-11-29T12:00:00+00:00",
+     "label": "PROPOSED",
+     "note": "Gates not yet defined, so this is not a viable test yet."
+    }
+   ],
+   "forecasts": [
+    {
+     "event": {
+      "id": "sb-ev-1",
+      "title": "Paid conversion",
+      "outcome_definition": ">= 3% of 30-day active users start a paid plan",
+      "denominator": "30-day active users",
+      "geography": "BD",
+      "start_date": "2027-02-01",
+      "deadline": "2027-05-01",
+      "evaluator": "founder (manual record)",
+      "evidence_standard": "app-store payment export stored locally"
+     },
+     "versions": [
+      {
+       "event_id": "sb-ev-1",
+       "event_definition_hash": "f13bb89f61172c3892d0108b80c204dc36178da8a4096d4442b48c6028bd5030",
+       "version_number": 1,
+       "previous_version_hash": null,
+       "locked_at": "2026-11-29T12:00:00+00:00",
+       "created_by": "seed:fictional-founder",
+       "evidence_snapshot_id": "snap-wdi-e3e268cc769b",
+       "assumptions": [
+        "sb-c07 price is acceptable"
+       ],
+       "probability": null,
+       "calibration": "UNCALIBRATED",
+       "confidence_label": "LOW",
+       "rationale": "Illustrative forecast on fictional data. No app exists yet.",
+       "version_hash": "528d2adf9e7224e8607da631f37011e850921cd5df4d130070d93db3e51e4d7b"
+      }
+     ],
+     "outcomes": []
+    }
+   ],
+   "rubric_answers": {
+    "problem_evidence": {
+     "level": 1,
+     "evidence_ids": [
+      "sb-c06"
+     ],
+     "limitations": "Hypothesis"
+    },
+    "demand_affordability": {
+     "level": 1,
+     "evidence_ids": [
+      "sb-c07",
+      "sb-c01"
+     ],
+     "limitations": "Account ownership is context, not demand"
+    },
+    "market_quality": {
+     "level": 2,
+     "evidence_ids": [
+      "sb-c01",
+      "sb-c02"
+     ],
+     "limitations": "Adult population missing"
+    },
+    "differentiation": {
+     "level": 1,
+     "evidence_ids": [],
+     "limitations": "Mock archetypes only"
+    },
+    "unit_economics": {
+     "level": 1,
+     "evidence_ids": [
+      "sb-c07",
+      "sb-c08"
+     ],
+     "limitations": "Simulated"
+    },
+    "execution": {
+     "level": 2,
+     "evidence_ids": [],
+     "limitations": "Self-assessed"
+    },
+    "regulatory": {
+     "level": 1,
+     "evidence_ids": [],
+     "limitations": "Regulatory source not collected"
+    }
+   },
+   "flags": [
+    {
+     "id": "sb-flag-1",
+     "category": "regulatory",
+     "text": "Partnering with mobile-money agents may require regulatory review. Not legal advice.",
+     "critical": true,
+     "resolved": false,
+     "refs": [
+      "sb-c10"
+     ]
+    }
+   ],
+   "review_rounds": [
+    {
+     "id": "shonar-budget-review-r1",
+     "venture_id": "shonar-budget",
+     "round": 1,
+     "created_at": "2026-11-29T12:00:00+00:00",
+     "fixture_kind": "AUTHORED_SYNTHETIC",
+     "fixture_note": "Authored example traces. No language model produced these verdicts. They exist to demonstrate auditing, agreement and dissent display.",
+     "bundle_hash": "52861b574414bcc8f75891d587afcad024b9a7131f185a7546faa1aca546ff50",
+     "bundle": {
+      "claims": [
+       {
+        "id": "sb-c01",
+        "text": "About 43.3% of people aged 15+ in Bangladesh had an account at a financial institution or mobile-money provider in 2024.",
+        "state": "VERIFIED",
+        "evidence_ids": [
+         "ev-wdi-FX.OWN.TOTL.ZS-BD"
+        ],
+        "material": true,
+        "critical": true,
+        "weight": 3
+       },
+       {
+        "id": "sb-c02",
+        "text": "About 53.4% of Bangladesh's population used the Internet in 2024.",
+        "state": "VERIFIED",
+        "evidence_ids": [
+         "ev-wdi-IT.NET.USER.ZS-BD"
+        ],
+        "material": true,
+        "critical": true,
+        "weight": 2
+       },
+       {
+        "id": "sb-c03",
+        "text": "Bangladesh had a total population of about 175.7 million in 2025.",
+        "state": "VERIFIED",
+        "evidence_ids": [
+         "ev-wdi-SP.POP.TOTL-BD"
+        ],
+        "material": false,
+        "critical": false,
+        "weight": 1
+       },
+       {
+        "id": "sb-c04",
+        "text": "The 2025 average official exchange rate was about 121.92 BDT per USD.",
+        "state": "VERIFIED",
+        "evidence_ids": [
+         "ev-wdi-PA.NUS.FCRF-BD"
+        ],
+        "material": true,
+        "critical": false,
+        "weight": 1
+       },
+       {
+        "id": "sb-c05",
+        "text": "The 2025 household-consumption PPP conversion factor for Bangladesh was about 34.94 BDT per international dollar.",
+        "state": "VERIFIED",
+        "evidence_ids": [
+         "ev-wdi-PA.NUS.PRVT.PP-BD"
+        ],
+        "material": false,
+        "critical": false,
+        "weight": 1
+       },
+       {
+        "id": "sb-c06",
+        "text": "Mobile-money users want a budgeting assistant that reads manually entered transactions (no account integration).",
+        "state": "HYPOTHESIS",
+        "evidence_ids": [],
+        "material": true,
+        "critical": true,
+        "weight": 3
+       },
+       {
+        "id": "sb-c07",
+        "text": "Users will pay BDT 99 per month for premium budgeting features (simulated).",
+        "state": "HYPOTHESIS",
+        "evidence_ids": [],
+        "material": true,
+        "critical": true,
+        "weight": 3
+       },
+       {
+        "id": "sb-c08",
+        "text": "Monthly churn for a consumer budgeting app will be about 8% (simulated).",
+        "state": "HYPOTHESIS",
+        "evidence_ids": [],
+        "material": true,
+        "critical": false,
+        "weight": 2
+       },
+       {
+        "id": "sb-c09",
+        "text": "Founder note: more than 60% of adults in Bangladesh already hold a financial or mobile-money account.",
+        "state": "CONTRADICTED",
+        "evidence_ids": [],
+        "material": true,
+        "critical": false,
+        "weight": 2
+       },
+       {
+        "id": "sb-c10",
+        "text": "Distribution through mobile-money agent networks is feasible without a formal partnership.",
+        "state": "HYPOTHESIS",
+        "evidence_ids": [],
+        "material": true,
+        "critical": true,
+        "weight": 2
+       },
+       {
+        "id": "sb-c11",
+        "text": "A BDT 99 monthly price converts to about USD 0.81 at the 2025 average official rate (nominal FX, not PPP).",
+        "state": "ESTIMATED",
+        "evidence_ids": [
+         "ev-wdi-PA.NUS.FCRF-BD"
+        ],
+        "material": false,
+        "critical": false,
+        "weight": 1
+       }
+      ],
+      "evidence": [
+       {
+        "id": "ev-wdi-PA.NUS.FCRF-BD",
+        "source_id": "src-worldbank-wdi",
+        "snapshot_id": "snap-wdi-e3e268cc769b",
+        "locator": "indicator=PA.NUS.FCRF;country=BGD;date=2025",
+        "excerpt": "Bangladesh (BGD) 2025: Official exchange rate (LCU per US$, period average) = 121.920836605034",
+        "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/PA.NUS.FCRF?format=json&mrnev=1&per_page=50",
+        "human_url": "https://data.worldbank.org/indicator/PA.NUS.FCRF?locations=US-BD",
+        "period": "2025",
+        "geography": "BD",
+        "value": "121.920836605034",
+        "unit": "LCU per USD, period average",
+        "indicator": "PA.NUS.FCRF",
+        "indicator_name": "Official exchange rate (LCU per US$, period average)",
+        "category": "fx",
+        "source_last_updated": "2026-11-11"
+       },
+       {
+        "id": "ev-wdi-PA.NUS.PRVT.PP-BD",
+        "source_id": "src-worldbank-wdi",
+        "snapshot_id": "snap-wdi-e3e268cc769b",
+        "locator": "indicator=PA.NUS.PRVT.PP;country=BGD;date=2025",
+        "excerpt": "Bangladesh (BGD) 2025: PPP conversion factor, households and NPISHs Final consumption expenditure (LCU per international $) = 34.9406280714449",
+        "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/PA.NUS.PRVT.PP?format=json&mrnev=1&per_page=50",
+        "human_url": "https://data.worldbank.org/indicator/PA.NUS.PRVT.PP?locations=US-BD",
+        "period": "2025",
+        "geography": "BD",
+        "value": "34.9406280714449",
+        "unit": "LCU per international $, household consumption",
+        "indicator": "PA.NUS.PRVT.PP",
+        "indicator_name": "PPP conversion factor, households and NPISHs Final consumption expenditure (LCU per international $)",
+        "category": "ppp",
+        "source_last_updated": "2026-11-11"
+       },
+       {
+        "id": "ev-wdi-SP.POP.TOTL-BD",
+        "source_id": "src-worldbank-wdi",
+        "snapshot_id": "snap-wdi-e3e268cc769b",
+        "locator": "indicator=SP.POP.TOTL;country=BGD;date=2025",
+        "excerpt": "Bangladesh (BGD) 2025: Population, total = 175686899",
+        "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/SP.POP.TOTL?format=json&mrnev=1&per_page=50",
+        "human_url": "https://data.worldbank.org/indicator/SP.POP.TOTL?locations=US-BD",
+        "period": "2025",
+        "geography": "BD",
+        "value": "175686899",
+        "unit": "persons",
+        "indicator": "SP.POP.TOTL",
+        "indicator_name": "Population, total",
+        "category": "population",
+        "source_last_updated": "2026-11-11"
+       },
+       {
+        "id": "ev-wdi-IT.NET.USER.ZS-BD",
+        "source_id": "src-worldbank-wdi",
+        "snapshot_id": "snap-wdi-e3e268cc769b",
+        "locator": "indicator=IT.NET.USER.ZS;country=BGD;date=2024",
+        "excerpt": "Bangladesh (BGD) 2024: Individuals using the Internet (% of population) = 53.42171316",
+        "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/IT.NET.USER.ZS?format=json&mrnev=1&per_page=50",
+        "human_url": "https://data.worldbank.org/indicator/IT.NET.USER.ZS?locations=US-BD",
+        "period": "2024",
+        "geography": "BD",
+        "value": "53.42171316",
+        "unit": "% of population",
+        "indicator": "IT.NET.USER.ZS",
+        "indicator_name": "Individuals using the Internet (% of population)",
+        "category": "digital",
+        "source_last_updated": "2026-11-11"
+       },
+       {
+        "id": "ev-wdi-FX.OWN.TOTL.ZS-BD",
+        "source_id": "src-worldbank-wdi",
+        "snapshot_id": "snap-wdi-e3e268cc769b",
+        "locator": "indicator=FX.OWN.TOTL.ZS;country=BGD;date=2024",
+        "excerpt": "Bangladesh (BGD) 2024: Account ownership at a financial institution or with a mobile-money-service provider (% of population ages 15+) = 43.2839733431322",
+        "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/FX.OWN.TOTL.ZS?format=json&mrnev=1&per_page=50",
+        "human_url": "https://data.worldbank.org/indicator/FX.OWN.TOTL.ZS?locations=US-BD",
+        "period": "2024",
+        "geography": "BD",
+        "value": "43.2839733431322",
+        "unit": "% of population ages 15+",
+        "indicator": "FX.OWN.TOTL.ZS",
+        "indicator_name": "Account ownership at a financial institution or with a mobile-money-service provider (% of population ages 15+)",
+        "category": "finance",
+        "source_last_updated": "2026-11-11"
+       }
+      ]
+     },
+     "reviewers": [
+      {
+       "role": "market",
+       "family": "synthetic-family-a",
+       "model_id": "fixture:synthetic-family-a:market",
+       "runtime": "fixture",
+       "available": true,
+       "unavailable_reason": null,
+       "raw_output": {
+        "verdicts": [
+         {
+          "claim_id": "sb-c01",
+          "verdict": "SUPPORTED",
+          "evidence_ids": [
+           "ev-wdi-FX.OWN.TOTL.ZS-BD"
+          ],
+          "rationale": "Official"
+         },
+         {
+          "claim_id": "sb-c02",
+          "verdict": "SUPPORTED",
+          "evidence_ids": [
+           "ev-wdi-IT.NET.USER.ZS-BD"
+          ],
+          "rationale": "Official"
+         },
+         {
+          "claim_id": "sb-c04",
+          "verdict": "SUPPORTED",
+          "evidence_ids": [
+           "ev-wdi-PA.NUS.FCRF-BD"
+          ],
+          "rationale": "Official"
+         }
+        ]
+       }
+      },
+      {
+       "role": "finance",
+       "family": "synthetic-family-a",
+       "model_id": "fixture:synthetic-family-a:finance",
+       "runtime": "fixture",
+       "available": true,
+       "unavailable_reason": null,
+       "raw_output": {
+        "verdicts": [
+         {
+          "claim_id": "sb-c01",
+          "verdict": "SUPPORTED",
+          "evidence_ids": [
+           "ev-wdi-FX.OWN.TOTL.ZS-BD"
+          ],
+          "rationale": "Agrees"
+         },
+         {
+          "claim_id": "sb-c02",
+          "verdict": "SUPPORTED",
+          "evidence_ids": [
+           "ev-wdi-IT.NET.USER.ZS-BD"
+          ],
+          "rationale": "Agrees"
+         },
+         {
+          "claim_id": "sb-c04",
+          "verdict": "SUPPORTED",
+          "evidence_ids": [
+           "ev-wdi-PA.NUS.FCRF-BD"
+          ],
+          "rationale": "Agrees"
+         }
+        ]
+       }
+      },
+      {
+       "role": "skeptic",
+       "family": "synthetic-family-b",
+       "model_id": "fixture:synthetic-family-b:skeptic",
+       "runtime": "fixture",
+       "available": false,
+       "unavailable_reason": "Hosted reviewer disabled (opt-in not given). Shown to demonstrate limited independence.",
+       "raw_output": {
+        "verdicts": []
+       }
+      }
+     ]
+    }
+   ],
+   "stage_threshold": "70",
+   "research_runs": [
+    {
+     "id": "run-seed-0001",
+     "status": "SUCCEEDED",
+     "mode": "PINNED_SNAPSHOT",
+     "note": "Seed run loaded the pinned World Bank snapshot. No live search was performed.",
+     "started_at": "2026-11-29T18:48:53+00:00",
+     "finished_at": "2026-11-29T18:48:53+00:00",
+     "steps": [
+      "plan",
+      "ingest pinned snapshot",
+      "extract official observations",
+      "verify claims",
+      "compare comparable claims",
+      "draft SWOT with claim links"
+     ]
+    }
+   ],
+   "audit": [
+    {
+     "at": "2026-11-29T12:00:00+00:00",
+     "actor": "seed",
+     "action": "venture.created",
+     "ref": "shonar-budget"
+    },
+    {
+     "at": "2026-11-29T18:48:53+00:00",
+     "actor": "worldbank-adapter",
+     "action": "snapshot.pinned",
+     "ref": "snap-wdi-e3e268cc769b"
+    },
+    {
+     "at": "2026-11-29T12:00:00+00:00",
+     "actor": "evidence-verifier",
+     "action": "claims.verified",
+     "ref": "11 claims"
+    },
+    {
+     "at": "2026-11-29T12:00:00+00:00",
+     "actor": "seed",
+     "action": "forecast.locked",
+     "ref": "528d2adf9e7224e8"
+    }
+   ]
+  },
+  {
+   "id": "auditbridge",
+   "name": "AuditBridge",
+   "label": "SEEDED_FICTIONAL",
+   "fictional_note": "AuditBridge is a fictional venture. Internal assumptions are simulated unless a claim shows a source.",
+   "idea": "A B2B workflow for collecting and tracking supplier compliance documents, compared for US buyers and Bangladesh suppliers.",
+   "industry": "B2B compliance software",
+   "problem": "Buyers chase suppliers for certificates by email and spreadsheets, with missed renewals.",
+   "buyer": "Compliance or sourcing manager at an importing company",
+   "countries": [
+    "US",
+    "BD"
+   ],
+   "primary_country": "US",
+   "stage": "Problem exploration",
+   "budget": {
+    "amount": "80000",
+    "currency": "USD"
+   },
+   "constraints": [
+    "No legal advice; documents are tracked, not certified",
+    "No supplier outreach automation",
+    "Two-country comparison only"
+   ],
+   "created_at": "2026-11-29T12:00:00+00:00",
+   "claims": [
+    {
+     "id": "ab-c01",
+     "venture_id": "auditbridge",
+     "text": "The 2025 average official exchange rate was about 121.92 BDT per USD.",
+     "kind": "OFFICIAL_STATISTIC",
+     "quote": "Bangladesh (BGD) 2025: Official exchange rate (LCU per US$, period average) = 121.920836605034",
+     "source_ids": [
+      "src-worldbank-wdi"
+     ],
+     "evidence_ids": [
+      "ev-wdi-PA.NUS.FCRF-BD"
+     ],
+     "snapshot_id": "snap-wdi-e3e268cc769b",
+     "metric_key": "PA.NUS.FCRF",
+     "metric_value": "121.920836605034",
+     "metric_unit": "LCU per USD, period average",
+     "period": "2025",
+     "geography": "BD",
+     "material": true,
+     "critical": false,
+     "weight": 2,
+     "author": "seed:worldbank-adapter",
+     "label": "SOURCED",
+     "state": "VERIFIED",
+     "verification_reasons": [
+      "quotation found in immutable snapshot",
+      "metric value matches quotation"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": "2026-11-29T18:48:53+00:00",
+     "snapshot_hash": "5ba8849a9910184cb920b774eb701830565a9a318d7975a994935dd58b30f3ae"
+    },
+    {
+     "id": "ab-c02",
+     "venture_id": "auditbridge",
+     "text": "The 2025 GDP PPP conversion factor for Bangladesh was about 30.92 BDT per international dollar.",
+     "kind": "OFFICIAL_STATISTIC",
+     "quote": "Bangladesh (BGD) 2025: PPP conversion factor, GDP (LCU per international $) = 30.9160155190794",
+     "source_ids": [
+      "src-worldbank-wdi"
+     ],
+     "evidence_ids": [
+      "ev-wdi-PA.NUS.PPP-BD"
+     ],
+     "snapshot_id": "snap-wdi-e3e268cc769b",
+     "metric_key": "PA.NUS.PPP",
+     "metric_value": "30.9160155190794",
+     "metric_unit": "LCU per international $, GDP",
+     "period": "2025",
+     "geography": "BD",
+     "material": false,
+     "critical": false,
+     "weight": 1,
+     "author": "seed:worldbank-adapter",
+     "label": "SOURCED",
+     "state": "VERIFIED",
+     "verification_reasons": [
+      "quotation found in immutable snapshot",
+      "metric value matches quotation"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": "2026-11-29T18:48:53+00:00",
+     "snapshot_hash": "5ba8849a9910184cb920b774eb701830565a9a318d7975a994935dd58b30f3ae"
+    },
+    {
+     "id": "ab-c03",
+     "venture_id": "auditbridge",
+     "text": "Bangladesh GNI per capita (PPP, current international $) was 10,710 in 2025.",
+     "kind": "OFFICIAL_STATISTIC",
+     "quote": "Bangladesh (BGD) 2025: GNI per capita, PPP (current international $) = 10710",
+     "source_ids": [
+      "src-worldbank-wdi"
+     ],
+     "evidence_ids": [
+      "ev-wdi-NY.GNP.PCAP.PP.CD-BD"
+     ],
+     "snapshot_id": "snap-wdi-e3e268cc769b",
+     "metric_key": "NY.GNP.PCAP.PP.CD",
+     "metric_value": "10710",
+     "metric_unit": "current international $ per person (PPP)",
+     "period": "2025",
+     "geography": "BD",
+     "material": false,
+     "critical": false,
+     "weight": 1,
+     "author": "seed:worldbank-adapter",
+     "label": "SOURCED",
+     "state": "VERIFIED",
+     "verification_reasons": [
+      "quotation found in immutable snapshot",
+      "metric value matches quotation"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": "2026-11-29T18:48:53+00:00",
+     "snapshot_hash": "5ba8849a9910184cb920b774eb701830565a9a318d7975a994935dd58b30f3ae"
+    },
+    {
+     "id": "ab-c04",
+     "venture_id": "auditbridge",
+     "text": "US GNI per capita (PPP, current international $) was 89,490 in 2025.",
+     "kind": "OFFICIAL_STATISTIC",
+     "quote": "United States (USA) 2025: GNI per capita, PPP (current international $) = 89490",
+     "source_ids": [
+      "src-worldbank-wdi"
+     ],
+     "evidence_ids": [
+      "ev-wdi-NY.GNP.PCAP.PP.CD-US"
+     ],
+     "snapshot_id": "snap-wdi-e3e268cc769b",
+     "metric_key": "NY.GNP.PCAP.PP.CD",
+     "metric_value": "89490",
+     "metric_unit": "current international $ per person (PPP)",
+     "period": "2025",
+     "geography": "US",
+     "material": false,
+     "critical": false,
+     "weight": 1,
+     "author": "seed:worldbank-adapter",
+     "label": "SOURCED",
+     "state": "VERIFIED",
+     "verification_reasons": [
+      "quotation found in immutable snapshot",
+      "metric value matches quotation"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": "2026-11-29T18:48:53+00:00",
+     "snapshot_hash": "5ba8849a9910184cb920b774eb701830565a9a318d7975a994935dd58b30f3ae"
+    },
+    {
+     "id": "ab-c05",
+     "venture_id": "auditbridge",
+     "text": "About 53.4% of Bangladesh's population used the Internet in 2024.",
+     "kind": "OFFICIAL_STATISTIC",
+     "quote": "Bangladesh (BGD) 2024: Individuals using the Internet (% of population) = 53.42171316",
+     "source_ids": [
+      "src-worldbank-wdi"
+     ],
+     "evidence_ids": [
+      "ev-wdi-IT.NET.USER.ZS-BD"
+     ],
+     "snapshot_id": "snap-wdi-e3e268cc769b",
+     "metric_key": "IT.NET.USER.ZS",
+     "metric_value": "53.42171316",
+     "metric_unit": "% of population",
+     "period": "2024",
+     "geography": "BD",
+     "material": true,
+     "critical": false,
+     "weight": 1,
+     "author": "seed:worldbank-adapter",
+     "label": "SOURCED",
+     "state": "VERIFIED",
+     "verification_reasons": [
+      "quotation found in immutable snapshot",
+      "metric value matches quotation"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": "2026-11-29T18:48:53+00:00",
+     "snapshot_hash": "5ba8849a9910184cb920b774eb701830565a9a318d7975a994935dd58b30f3ae"
+    },
+    {
+     "id": "ab-c06",
+     "venture_id": "auditbridge",
+     "text": "Buyers in export-oriented supply chains spend significant staff time chasing supplier compliance documents.",
+     "kind": "HYPOTHESIS",
+     "quote": null,
+     "source_ids": [],
+     "evidence_ids": [],
+     "geography": "BD",
+     "material": true,
+     "critical": true,
+     "weight": 3,
+     "author": "seed:fictional-founder",
+     "label": "SIMULATED",
+     "evidence_needed": "Observed workflow timing with buyer teams",
+     "state": "HYPOTHESIS",
+     "verification_reasons": [
+      "labeled hypothesis; not evidence"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": null,
+     "snapshot_hash": null
+    },
+    {
+     "id": "ab-c07",
+     "venture_id": "auditbridge",
+     "text": "US mid-size importers will pay USD 49 per supplier per month for document tracking (simulated).",
+     "kind": "HYPOTHESIS",
+     "quote": null,
+     "source_ids": [],
+     "evidence_ids": [],
+     "geography": "US",
+     "material": true,
+     "critical": true,
+     "weight": 3,
+     "author": "seed:fictional-founder",
+     "label": "SIMULATED",
+     "evidence_needed": "Accepted pilot offers",
+     "state": "HYPOTHESIS",
+     "verification_reasons": [
+      "labeled hypothesis; not evidence"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": null,
+     "snapshot_hash": null
+    },
+    {
+     "id": "ab-c08",
+     "venture_id": "auditbridge",
+     "text": "Bangladesh suppliers will not pay; buyers fund the seat (simulated procurement assumption).",
+     "kind": "HYPOTHESIS",
+     "quote": null,
+     "source_ids": [],
+     "evidence_ids": [],
+     "geography": "BD",
+     "material": true,
+     "critical": true,
+     "weight": 2,
+     "author": "seed:fictional-founder",
+     "label": "SIMULATED",
+     "evidence_needed": "Procurement interviews are out of scope; needs documented buyer budget evidence",
+     "state": "HYPOTHESIS",
+     "verification_reasons": [
+      "labeled hypothesis; not evidence"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": null,
+     "snapshot_hash": null
+    },
+    {
+     "id": "ab-c09",
+     "venture_id": "auditbridge",
+     "text": "Supplier-document compliance obligations for US importers are increasing.",
+     "kind": "DOCUMENTED_FACT",
+     "quote": null,
+     "source_ids": [
+      "src-ab-missing-regulation"
+     ],
+     "evidence_ids": [],
+     "geography": "US",
+     "material": true,
+     "critical": false,
+     "weight": 2,
+     "author": "seed:fictional-founder",
+     "label": "UNVERIFIED",
+     "state": "UNVERIFIED",
+     "verification_reasons": [
+      "source snapshot status is NOT_COLLECTED; nothing can be verified from it"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": null,
+     "snapshot_hash": null
+    },
+    {
+     "id": "ab-c10",
+     "venture_id": "auditbridge",
+     "text": "Cloud and support costs scale roughly with active suppliers, with a support hire every 120 accounts (simulated).",
+     "kind": "HYPOTHESIS",
+     "quote": null,
+     "source_ids": [],
+     "evidence_ids": [],
+     "geography": "US",
+     "material": true,
+     "critical": false,
+     "weight": 1,
+     "author": "seed:fictional-founder",
+     "label": "SIMULATED",
+     "evidence_needed": "",
+     "state": "HYPOTHESIS",
+     "verification_reasons": [
+      "labeled hypothesis; not evidence"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": null,
+     "snapshot_hash": null
+    },
+    {
+     "id": "ab-c11",
+     "venture_id": "auditbridge",
+     "text": "Because Bangladesh has lower price levels, a BD price can be set from PPP alone.",
+     "kind": "HYPOTHESIS",
+     "quote": null,
+     "source_ids": [],
+     "evidence_ids": [],
+     "geography": "BD",
+     "material": true,
+     "critical": false,
+     "weight": 1,
+     "author": "seed:fictional-founder",
+     "label": "SIMULATED",
+     "evidence_needed": "",
+     "state": "HYPOTHESIS",
+     "verification_reasons": [
+      "Methodology error flagged: PPP compares price levels; it cannot substitute for buyer procurement budgets (PRD section 7)."
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": null,
+     "snapshot_hash": null
+    },
+    {
+     "id": "ab-c12",
+     "venture_id": "auditbridge",
+     "text": "A USD 49 seat equals about BDT 5974.12 at the 2025 average official rate (nominal billing conversion).",
+     "kind": "DERIVED_ESTIMATE",
+     "quote": null,
+     "source_ids": [
+      "src-worldbank-wdi"
+     ],
+     "evidence_ids": [
+      "ev-wdi-PA.NUS.FCRF-BD"
+     ],
+     "geography": "BD",
+     "metric_value": "5974.12",
+     "metric_unit": "BDT per month",
+     "period": "2025",
+     "derivation": {
+      "formula": "price_usd * usd_to_bdt",
+      "inputs": [
+       {
+        "label": "seat price (simulated input)",
+        "value": "49",
+        "state": "VERIFIED",
+        "note": "arithmetic input only"
+       },
+       {
+        "label": "official FX 2025",
+        "claim_id": "ab-c01",
+        "value": "121.920836605034",
+        "state": "VERIFIED",
+        "evidence_ids": [
+         "ev-wdi-PA.NUS.FCRF-BD"
+        ],
+        "source_ids": [
+         "src-worldbank-wdi"
+        ]
+       }
+      ]
+     },
+     "material": true,
+     "critical": false,
+     "weight": 1,
+     "author": "seed:deterministic-calculator",
+     "label": "DERIVED",
+     "state": "ESTIMATED",
+     "verification_reasons": [
+      "deterministic derivation from verified inputs"
+     ],
+     "research_run": "run-seed-0001",
+     "version": 1,
+     "retrieved_at": null,
+     "snapshot_hash": null
+    }
+   ],
+   "sources": [
+    {
+     "id": "src-worldbank-wdi",
+     "publisher": "World Bank, World Development Indicators",
+     "title": "World Development Indicators via Indicators API v2",
+     "url": "https://data.worldbank.org/",
+     "kind": "OFFICIAL_API",
+     "license": "CC BY 4.0 (World Bank Open Data terms of use)",
+     "status": "OK",
+     "snapshot_id": "snap-wdi-e3e268cc769b",
+     "retrieved_at": "2026-11-29T18:48:53+00:00",
+     "raw_sha256": "e3e268cc769b7c58aa5916ec83e155a98d7b85c008fe990ac8380671a2190a7d",
+     "text_sha256": "5ba8849a9910184cb920b774eb701830565a9a318d7975a994935dd58b30f3ae",
+     "transformation": [
+      "GET each indicator with mrnev=1 (most recent non-empty value) for the listed countries",
+      "keep countryiso3code, date, value, indicator name and lastupdated",
+      "render one text line per observation: '<country> (<iso3>) <year>: <indicator> = <value>'"
+     ],
+     "label": "SOURCED"
+    },
+    {
+     "id": "src-ab-missing-regulation",
+     "publisher": "Not yet identified",
+     "title": "Primary regulatory source for supplier-document obligations",
+     "url": null,
+     "kind": "MISSING",
+     "license": null,
+     "status": "NOT_COLLECTED",
+     "status_reason": "No primary source identified. The claim stays UNVERIFIED; absence of a source is not evidence either way.",
+     "snapshot_id": null,
+     "retrieved_at": null,
+     "label": "MISSING"
+    }
+   ],
+   "competitors": [
+    {
+     "id": "auditbridge-comp-1",
+     "name": "Mock archetype A: Enterprise supplier-risk platform",
+     "label": "MOCK_ARCHETYPE",
+     "positioning": "Broad supplier risk and audit suite",
+     "strengths": "Enterprise depth",
+     "weaknesses": "Heavy implementation",
+     "pricing": "Not collected. No competitor pricing is shown until an official pricing page is snapshotted.",
+     "claim_ids": []
+    },
+    {
+     "id": "auditbridge-comp-2",
+     "name": "Mock archetype B: Procurement suite module",
+     "label": "MOCK_ARCHETYPE",
+     "positioning": "Compliance module inside procurement software",
+     "strengths": "Bundled",
+     "weaknesses": "Generic document handling",
+     "pricing": "Not collected. No competitor pricing is shown until an official pricing page is snapshotted.",
+     "claim_ids": []
+    },
+    {
+     "id": "auditbridge-comp-3",
+     "name": "Mock archetype C: Shared drive and spreadsheet",
+     "label": "MOCK_ARCHETYPE",
+     "positioning": "Manual tracking",
+     "strengths": "Free",
+     "weaknesses": "No reminders or audit trail",
+     "pricing": "Not collected. No competitor pricing is shown until an official pricing page is snapshotted.",
+     "claim_ids": []
+    },
+    {
+     "id": "auditbridge-comp-4",
+     "name": "Mock archetype D: Third-party audit firm portal",
+     "label": "MOCK_ARCHETYPE",
+     "positioning": "Audit firms collecting certificates",
+     "strengths": "Expert review",
+     "weaknesses": "Per-audit cost",
+     "pricing": "Not collected. No competitor pricing is shown until an official pricing page is snapshotted.",
+     "claim_ids": []
+    },
+    {
+     "id": "auditbridge-comp-5",
+     "name": "Mock archetype E: Local consultants (BD)",
+     "label": "MOCK_ARCHETYPE",
+     "positioning": "Consultants assembling documents for suppliers",
+     "strengths": "Local knowledge",
+     "weaknesses": "Not software",
+     "pricing": "Not collected. No competitor pricing is shown until an official pricing page is snapshotted.",
+     "claim_ids": []
+    }
+   ],
+   "segments": [
+    {
+     "id": "ab-seg-1",
+     "name": "US mid-size apparel importers",
+     "label": "HYPOTHESIS",
+     "claim_ids": [
+      "ab-c07"
+     ]
+    },
+    {
+     "id": "ab-seg-2",
+     "name": "Bangladesh export suppliers (users, not payers)",
+     "label": "HYPOTHESIS",
+     "claim_ids": [
+      "ab-c08"
+     ]
+    }
+   ],
+   "swot": {
+    "strengths": [
+     {
+      "text": "Pricing converts transparently between USD and BDT with dated FX",
+      "claim_ids": [
+       "ab-c12",
+       "ab-c01"
+      ],
+      "label": "LINKED"
+     }
+    ],
+    "weaknesses": [
+     {
+      "text": "Regulatory driver is unsourced",
+      "claim_ids": [
+       "ab-c09"
+      ],
+      "label": "LINKED"
+     }
+    ],
+    "opportunities": [
+     {
+      "text": "Buyer-funded seats avoid supplier affordability limits",
+      "claim_ids": [
+       "ab-c08"
+      ],
+      "label": "LINKED"
+     }
+    ],
+    "threats": [
+     {
+      "text": "PPP-based pricing would be a methodology error",
+      "claim_ids": [
+       "ab-c11"
+      ],
+      "label": "LINKED"
+     }
+    ]
+   },
+   "market_model": {
+    "method": "bottom-up",
+    "formula": "eligible buyers x suppliers per buyer x seat price x 12 x adoption",
+    "inputs": [
+     {
+      "label": "Eligible US buyers",
+      "value": null,
+      "state": "MISSING"
+     },
+     {
+      "label": "Suppliers per buyer",
+      "value": null,
+      "state": "MISSING"
+     },
+     {
+      "label": "Seat price (USD)",
+      "value": "49",
+      "claim_id": "ab-c07",
+      "state": "HYPOTHESIS"
+     }
+    ],
+    "adoption_scenarios": [
+     "0.01",
+     "0.03",
+     "0.05"
+    ],
+    "status": "NOT_ESTABLISHED",
+    "note": "Missing inputs block any market size. No TAM is asserted."
+   },
+   "scenarios": [
+    {
+     "id": "ab-s-con",
+     "name": "Conservative",
+     "version": 1,
+     "created_at": "2026-11-29T12:00:00+00:00",
+     "created_by": "seed",
+     "label": "SIMULATED",
+     "note": "Simulated: buyer account = 8 supplier seats x USD 49 less discount",
+     "inputs": {
+      "frequency": "monthly",
+      "currency": "USD",
+      "months": 24,
+      "starting_customers": "0",
+      "new_customers_per_month": "4",
+      "new_customer_growth_rate_monthly": "0.02",
+      "monthly_churn_rate": "0.03",
+      "price_per_customer_monthly": "390",
+      "variable_cost_per_customer_monthly": "60",
+      "fixed_costs_monthly": "9000",
+      "cac_per_new_customer": "2500",
+      "starting_cash": "80000",
+      "step_costs": [
+       {
+        "label": "Support hire",
+        "every_customers": "40",
+        "monthly_cost": "5000"
+       }
+      ],
+      "fx": null
+     }
+    },
+    {
+     "id": "ab-s-base",
+     "name": "Base",
+     "version": 1,
+     "created_at": "2026-11-29T12:00:00+00:00",
+     "created_by": "seed",
+     "label": "SIMULATED",
+     "note": "Simulated: buyer account = 10 supplier seats x USD 49",
+     "inputs": {
+      "frequency": "monthly",
+      "currency": "USD",
+      "months": 24,
+      "starting_customers": "0",
+      "new_customers_per_month": "6",
+      "new_customer_growth_rate_monthly": "0.04",
+      "monthly_churn_rate": "0.02",
+      "price_per_customer_monthly": "490",
+      "variable_cost_per_customer_monthly": "55",
+      "fixed_costs_monthly": "9000",
+      "cac_per_new_customer": "1800",
+      "starting_cash": "80000",
+      "step_costs": [
+       {
+        "label": "Support hire",
+        "every_customers": "40",
+        "monthly_cost": "5000"
+       }
+      ],
+      "fx": null
+     }
+    },
+    {
+     "id": "ab-s-amb",
+     "name": "Ambitious",
+     "version": 1,
+     "created_at": "2026-11-29T12:00:00+00:00",
+     "created_by": "seed",
+     "label": "SIMULATED",
+     "note": "Simulated optimistic case",
+     "inputs": {
+      "frequency": "monthly",
+      "currency": "USD",
+      "months": 24,
+      "starting_customers": "3",
+      "new_customers_per_month": "9",
+      "new_customer_growth_rate_monthly": "0.05",
+      "monthly_churn_rate": "0.015",
+      "price_per_customer_monthly": "590",
+      "variable_cost_per_customer_monthly": "55",
+      "fixed_costs_monthly": "10000",
+      "cac_per_new_customer": "1500",
+      "starting_cash": "80000",
+      "step_costs": [
+       {
+        "label": "Support hire",
+        "every_customers": "40",
+        "monthly_cost": "5000"
+       }
+      ],
+      "fx": null
+     }
+    },
+    {
+     "id": "ab-s-bd",
+     "name": "Base (Bangladesh ops, BDT)",
+     "version": 1,
+     "created_at": "2026-11-29T12:00:00+00:00",
+     "created_by": "seed",
+     "label": "SIMULATED",
+     "note": "Simulated: USD-billed revenue converted at nominal 2025 average FX; Dhaka team costs in BDT",
+     "inputs": {
+      "frequency": "monthly",
+      "currency": "BDT",
+      "months": 24,
+      "starting_customers": "0",
+      "new_customers_per_month": "6",
+      "new_customer_growth_rate_monthly": "0.04",
+      "monthly_churn_rate": "0.02",
+      "price_per_customer_monthly": "59741.21",
+      "variable_cost_per_customer_monthly": "6705.65",
+      "fixed_costs_monthly": "450000",
+      "cac_per_new_customer": "219457.51",
+      "starting_cash": "9753666.93",
+      "step_costs": [
+       {
+        "label": "Dhaka support hire",
+        "every_customers": "40",
+        "monthly_cost": "90000"
+       }
+      ],
+      "fx": {
+       "usd_to_local": "121.920836605034",
+       "rate_date": "2025 annual average",
+       "source_id": "ev-wdi-PA.NUS.FCRF-BD"
+      }
+     }
+    }
+   ],
+   "experiments": [
+    {
+     "id": "ab-exp-1",
+     "title": "Document-chase time log",
+     "hypothesis": "ab-c06",
+     "method": "Founder records time spent chasing documents in a design-partner workflow they already have access to. No new outreach.",
+     "metric": "median minutes per document request",
+     "denominator": "document requests logged",
+     "success_gate": ">= 30 minutes median across >= 40 requests",
+     "failure_gate": "< 10 minutes median",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "created_at": "2026-11-29T12:00:00+00:00",
+     "label": "PROPOSED"
+    }
+   ],
+   "forecasts": [
+    {
+     "event": {
+      "id": "ab-ev-1",
+      "title": "Design partner commitment",
+      "outcome_definition": ">= 2 buyers sign a paid design-partner letter",
+      "denominator": "buyers shown the prototype",
+      "geography": "US",
+      "start_date": "2027-01-11",
+      "deadline": "2027-06-30",
+      "evaluator": "founder (manual record)",
+      "evidence_standard": "signed letter stored locally"
+     },
+     "versions": [
+      {
+       "event_id": "ab-ev-1",
+       "event_definition_hash": "e605ef9d7da25f3cf32ac3a73ac8fa656bd767eeccbfbff5893bc269b5089401",
+       "version_number": 1,
+       "previous_version_hash": null,
+       "locked_at": "2026-11-29T12:00:00+00:00",
+       "created_by": "seed:fictional-founder",
+       "evidence_snapshot_id": "snap-wdi-e3e268cc769b",
+       "assumptions": [
+        "ab-c07 buyers fund seats"
+       ],
+       "probability": "0.3",
+       "calibration": "UNCALIBRATED",
+       "confidence_label": "LOW",
+       "rationale": "Illustrative forecast on fictional data.",
+       "version_hash": "728fa566b1ef65cb1e51c28da07b92eddae324b696a199b9cda7c5c8b394fbb7"
+      }
+     ],
+     "outcomes": []
+    }
+   ],
+   "rubric_answers": {
+    "problem_evidence": {
+     "level": 1,
+     "evidence_ids": [
+      "ab-c06"
+     ],
+     "limitations": "Hypothesis"
+    },
+    "demand_affordability": {
+     "level": 1,
+     "evidence_ids": [
+      "ab-c07",
+      "ab-c08"
+     ],
+     "limitations": "Simulated"
+    },
+    "market_quality": {
+     "level": 1,
+     "evidence_ids": [
+      "ab-c05"
+     ],
+     "limitations": "Buyer counts missing"
+    },
+    "differentiation": {
+     "level": 1,
+     "evidence_ids": [],
+     "limitations": "Mock archetypes"
+    },
+    "unit_economics": {
+     "level": 3,
+     "evidence_ids": [
+      "ab-c12",
+      "ab-c01"
+     ],
+     "limitations": "FX verified; price simulated"
+    },
+    "execution": {
+     "level": 2,
+     "evidence_ids": [],
+     "limitations": "Self-assessed"
+    },
+    "regulatory": {
+     "level": 1,
+     "evidence_ids": [
+      "ab-c09"
+     ],
+     "limitations": "Unsourced"
+    }
+   },
+   "flags": [
+    {
+     "id": "ab-flag-1",
+     "category": "methodology",
+     "text": "Do not set Bangladesh prices from PPP alone (claim ab-c11).",
+     "critical": false,
+     "resolved": false,
+     "refs": [
+      "ab-c11"
+     ]
+    }
+   ],
+   "review_rounds": [
+    {
+     "id": "auditbridge-review-r1",
+     "venture_id": "auditbridge",
+     "round": 1,
+     "created_at": "2026-11-29T12:00:00+00:00",
+     "fixture_kind": "AUTHORED_SYNTHETIC",
+     "fixture_note": "Authored example traces. No language model produced these verdicts. They exist to demonstrate auditing, agreement and dissent display.",
+     "bundle_hash": "3b32c833f4bafe7bf5ca4127df04d6aa457b71a72ceff18b38c2b975bf758d12",
+     "bundle": {
+      "claims": [
+       {
+        "id": "ab-c01",
+        "text": "The 2025 average official exchange rate was about 121.92 BDT per USD.",
+        "state": "VERIFIED",
+        "evidence_ids": [
+         "ev-wdi-PA.NUS.FCRF-BD"
+        ],
+        "material": true,
+        "critical": false,
+        "weight": 2
+       },
+       {
+        "id": "ab-c02",
+        "text": "The 2025 GDP PPP conversion factor for Bangladesh was about 30.92 BDT per international dollar.",
+        "state": "VERIFIED",
+        "evidence_ids": [
+         "ev-wdi-PA.NUS.PPP-BD"
+        ],
+        "material": false,
+        "critical": false,
+        "weight": 1
+       },
+       {
+        "id": "ab-c03",
+        "text": "Bangladesh GNI per capita (PPP, current international $) was 10,710 in 2025.",
+        "state": "VERIFIED",
+        "evidence_ids": [
+         "ev-wdi-NY.GNP.PCAP.PP.CD-BD"
+        ],
+        "material": false,
+        "critical": false,
+        "weight": 1
+       },
+       {
+        "id": "ab-c04",
+        "text": "US GNI per capita (PPP, current international $) was 89,490 in 2025.",
+        "state": "VERIFIED",
+        "evidence_ids": [
+         "ev-wdi-NY.GNP.PCAP.PP.CD-US"
+        ],
+        "material": false,
+        "critical": false,
+        "weight": 1
+       },
+       {
+        "id": "ab-c05",
+        "text": "About 53.4% of Bangladesh's population used the Internet in 2024.",
+        "state": "VERIFIED",
+        "evidence_ids": [
+         "ev-wdi-IT.NET.USER.ZS-BD"
+        ],
+        "material": true,
+        "critical": false,
+        "weight": 1
+       },
+       {
+        "id": "ab-c06",
+        "text": "Buyers in export-oriented supply chains spend significant staff time chasing supplier compliance documents.",
+        "state": "HYPOTHESIS",
+        "evidence_ids": [],
+        "material": true,
+        "critical": true,
+        "weight": 3
+       },
+       {
+        "id": "ab-c07",
+        "text": "US mid-size importers will pay USD 49 per supplier per month for document tracking (simulated).",
+        "state": "HYPOTHESIS",
+        "evidence_ids": [],
+        "material": true,
+        "critical": true,
+        "weight": 3
+       },
+       {
+        "id": "ab-c08",
+        "text": "Bangladesh suppliers will not pay; buyers fund the seat (simulated procurement assumption).",
+        "state": "HYPOTHESIS",
+        "evidence_ids": [],
+        "material": true,
+        "critical": true,
+        "weight": 2
+       },
+       {
+        "id": "ab-c09",
+        "text": "Supplier-document compliance obligations for US importers are increasing.",
+        "state": "UNVERIFIED",
+        "evidence_ids": [],
+        "material": true,
+        "critical": false,
+        "weight": 2
+       },
+       {
+        "id": "ab-c10",
+        "text": "Cloud and support costs scale roughly with active suppliers, with a support hire every 120 accounts (simulated).",
+        "state": "HYPOTHESIS",
+        "evidence_ids": [],
+        "material": true,
+        "critical": false,
+        "weight": 1
+       },
+       {
+        "id": "ab-c11",
+        "text": "Because Bangladesh has lower price levels, a BD price can be set from PPP alone.",
+        "state": "HYPOTHESIS",
+        "evidence_ids": [],
+        "material": true,
+        "critical": false,
+        "weight": 1
+       },
+       {
+        "id": "ab-c12",
+        "text": "A USD 49 seat equals about BDT 5974.12 at the 2025 average official rate (nominal billing conversion).",
+        "state": "ESTIMATED",
+        "evidence_ids": [
+         "ev-wdi-PA.NUS.FCRF-BD"
+        ],
+        "material": true,
+        "critical": false,
+        "weight": 1
+       }
+      ],
+      "evidence": [
+       {
+        "id": "ev-wdi-PA.NUS.FCRF-BD",
+        "source_id": "src-worldbank-wdi",
+        "snapshot_id": "snap-wdi-e3e268cc769b",
+        "locator": "indicator=PA.NUS.FCRF;country=BGD;date=2025",
+        "excerpt": "Bangladesh (BGD) 2025: Official exchange rate (LCU per US$, period average) = 121.920836605034",
+        "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/PA.NUS.FCRF?format=json&mrnev=1&per_page=50",
+        "human_url": "https://data.worldbank.org/indicator/PA.NUS.FCRF?locations=US-BD",
+        "period": "2025",
+        "geography": "BD",
+        "value": "121.920836605034",
+        "unit": "LCU per USD, period average",
+        "indicator": "PA.NUS.FCRF",
+        "indicator_name": "Official exchange rate (LCU per US$, period average)",
+        "category": "fx",
+        "source_last_updated": "2026-11-11"
+       },
+       {
+        "id": "ev-wdi-PA.NUS.PPP-BD",
+        "source_id": "src-worldbank-wdi",
+        "snapshot_id": "snap-wdi-e3e268cc769b",
+        "locator": "indicator=PA.NUS.PPP;country=BGD;date=2025",
+        "excerpt": "Bangladesh (BGD) 2025: PPP conversion factor, GDP (LCU per international $) = 30.9160155190794",
+        "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/PA.NUS.PPP?format=json&mrnev=1&per_page=50",
+        "human_url": "https://data.worldbank.org/indicator/PA.NUS.PPP?locations=US-BD",
+        "period": "2025",
+        "geography": "BD",
+        "value": "30.9160155190794",
+        "unit": "LCU per international $, GDP",
+        "indicator": "PA.NUS.PPP",
+        "indicator_name": "PPP conversion factor, GDP (LCU per international $)",
+        "category": "ppp",
+        "source_last_updated": "2026-11-11"
+       },
+       {
+        "id": "ev-wdi-NY.GNP.PCAP.PP.CD-BD",
+        "source_id": "src-worldbank-wdi",
+        "snapshot_id": "snap-wdi-e3e268cc769b",
+        "locator": "indicator=NY.GNP.PCAP.PP.CD;country=BGD;date=2025",
+        "excerpt": "Bangladesh (BGD) 2025: GNI per capita, PPP (current international $) = 10710",
+        "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/NY.GNP.PCAP.PP.CD?format=json&mrnev=1&per_page=50",
+        "human_url": "https://data.worldbank.org/indicator/NY.GNP.PCAP.PP.CD?locations=US-BD",
+        "period": "2025",
+        "geography": "BD",
+        "value": "10710",
+        "unit": "current international $ per person (PPP)",
+        "indicator": "NY.GNP.PCAP.PP.CD",
+        "indicator_name": "GNI per capita, PPP (current international $)",
+        "category": "income",
+        "source_last_updated": "2026-11-11"
+       },
+       {
+        "id": "ev-wdi-NY.GNP.PCAP.PP.CD-US",
+        "source_id": "src-worldbank-wdi",
+        "snapshot_id": "snap-wdi-e3e268cc769b",
+        "locator": "indicator=NY.GNP.PCAP.PP.CD;country=USA;date=2025",
+        "excerpt": "United States (USA) 2025: GNI per capita, PPP (current international $) = 89490",
+        "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/NY.GNP.PCAP.PP.CD?format=json&mrnev=1&per_page=50",
+        "human_url": "https://data.worldbank.org/indicator/NY.GNP.PCAP.PP.CD?locations=US-BD",
+        "period": "2025",
+        "geography": "US",
+        "value": "89490",
+        "unit": "current international $ per person (PPP)",
+        "indicator": "NY.GNP.PCAP.PP.CD",
+        "indicator_name": "GNI per capita, PPP (current international $)",
+        "category": "income",
+        "source_last_updated": "2026-11-11"
+       },
+       {
+        "id": "ev-wdi-IT.NET.USER.ZS-BD",
+        "source_id": "src-worldbank-wdi",
+        "snapshot_id": "snap-wdi-e3e268cc769b",
+        "locator": "indicator=IT.NET.USER.ZS;country=BGD;date=2024",
+        "excerpt": "Bangladesh (BGD) 2024: Individuals using the Internet (% of population) = 53.42171316",
+        "url": "https://api.worldbank.org/v2/country/USA;BGD/indicator/IT.NET.USER.ZS?format=json&mrnev=1&per_page=50",
+        "human_url": "https://data.worldbank.org/indicator/IT.NET.USER.ZS?locations=US-BD",
+        "period": "2024",
+        "geography": "BD",
+        "value": "53.42171316",
+        "unit": "% of population",
+        "indicator": "IT.NET.USER.ZS",
+        "indicator_name": "Individuals using the Internet (% of population)",
+        "category": "digital",
+        "source_last_updated": "2026-11-11"
+       }
+      ]
+     },
+     "reviewers": [
+      {
+       "role": "market",
+       "family": "synthetic-family-a",
+       "model_id": "fixture:synthetic-family-a:market",
+       "runtime": "fixture",
+       "available": true,
+       "unavailable_reason": null,
+       "raw_output": {
+        "verdicts": [
+         {
+          "claim_id": "ab-c01",
+          "verdict": "SUPPORTED",
+          "evidence_ids": [
+           "ev-wdi-PA.NUS.FCRF-BD"
+          ],
+          "rationale": "Official"
+         },
+         {
+          "claim_id": "ab-c05",
+          "verdict": "SUPPORTED",
+          "evidence_ids": [
+           "ev-wdi-IT.NET.USER.ZS-BD"
+          ],
+          "rationale": "Official"
+         },
+         {
+          "claim_id": "ab-c12",
+          "verdict": "SUPPORTED",
+          "evidence_ids": [
+           "ev-wdi-PA.NUS.FCRF-BD"
+          ],
+          "rationale": "Arithmetic checks"
+         },
+         {
+          "claim_id": "ab-c06",
+          "verdict": "UNCLEAR",
+          "evidence_ids": [],
+          "rationale": "No evidence"
+         }
+        ]
+       }
+      },
+      {
+       "role": "finance",
+       "family": "synthetic-family-b",
+       "model_id": "fixture:synthetic-family-b:finance",
+       "runtime": "fixture",
+       "available": true,
+       "unavailable_reason": null,
+       "raw_output": {
+        "verdicts": [
+         {
+          "claim_id": "ab-c01",
+          "verdict": "SUPPORTED",
+          "evidence_ids": [
+           "ev-wdi-PA.NUS.FCRF-BD"
+          ],
+          "rationale": "Official"
+         },
+         {
+          "claim_id": "ab-c05",
+          "verdict": "SUPPORTED",
+          "evidence_ids": [
+           "ev-wdi-IT.NET.USER.ZS-BD"
+          ],
+          "rationale": "Official"
+         },
+         {
+          "claim_id": "ab-c12",
+          "verdict": "SUPPORTED",
+          "evidence_ids": [
+           "ev-wdi-PA.NUS.FCRF-BD"
+          ],
+          "rationale": "Arithmetic checks"
+         },
+         {
+          "claim_id": "ab-c11",
+          "verdict": "NOT_SUPPORTED",
+          "evidence_ids": [],
+          "rationale": "PPP cannot set B2B prices"
+         }
+        ]
+       }
+      },
+      {
+       "role": "skeptic",
+       "family": "synthetic-family-c",
+       "model_id": "fixture:synthetic-family-c:skeptic",
+       "runtime": "fixture",
+       "available": true,
+       "unavailable_reason": null,
+       "raw_output": {
+        "verdicts": [
+         {
+          "claim_id": "ab-c11",
+          "verdict": "CONTESTED",
+          "evidence_ids": [
+           "ev-wdi-PA.NUS.PPP-BD"
+          ],
+          "rationale": "PPP is a price-level comparison"
+         },
+         {
+          "claim_id": "ab-c12",
+          "verdict": "SUPPORTED",
+          "evidence_ids": [
+           "ev-wdi-PA.NUS.FCRF-BD"
+          ],
+          "rationale": "Uses nominal FX correctly"
+         }
+        ]
+       }
+      }
+     ]
+    }
+   ],
+   "stage_threshold": "70",
+   "research_runs": [
+    {
+     "id": "run-seed-0001",
+     "status": "SUCCEEDED",
+     "mode": "PINNED_SNAPSHOT",
+     "note": "Seed run loaded the pinned World Bank snapshot. No live search was performed.",
+     "started_at": "2026-11-29T18:48:53+00:00",
+     "finished_at": "2026-11-29T18:48:53+00:00",
+     "steps": [
+      "plan",
+      "ingest pinned snapshot",
+      "extract official observations",
+      "verify claims",
+      "compare comparable claims",
+      "draft SWOT with claim links"
+     ]
+    }
+   ],
+   "audit": [
+    {
+     "at": "2026-11-29T12:00:00+00:00",
+     "actor": "seed",
+     "action": "venture.created",
+     "ref": "auditbridge"
+    },
+    {
+     "at": "2026-11-29T18:48:53+00:00",
+     "actor": "worldbank-adapter",
+     "action": "snapshot.pinned",
+     "ref": "snap-wdi-e3e268cc769b"
+    },
+    {
+     "at": "2026-11-29T12:00:00+00:00",
+     "actor": "evidence-verifier",
+     "action": "claims.verified",
+     "ref": "12 claims"
+    },
+    {
+     "at": "2026-11-29T12:00:00+00:00",
+     "actor": "seed",
+     "action": "forecast.locked",
+     "ref": "728fa566b1ef65cb"
+    }
+   ]
+  }
+ ]
+}

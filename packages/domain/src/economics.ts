@@ -1,0 +1,226 @@
+/**
+ * Deterministic economics engine. TypeScript twin of apps/api/src/venture_os/services/economics.py.
+ * Golden fixtures in tests/parity keep both identical. Change both or neither.
+ */
+import { D, type Dec, ceil, plain, q, s } from "./decimal";
+
+export const ENGINE_VERSION = "econ-1.0.0";
+export const SUPPORTED_CURRENCIES = ["USD", "BDT"] as const;
+export type Currency = (typeof SUPPORTED_CURRENCIES)[number];
+export const SENSITIVITY_DRIVERS = [
+  "price_per_customer_monthly",
+  "variable_cost_per_customer_monthly",
+  "fixed_costs_monthly",
+  "monthly_churn_rate",
+  "cac_per_new_customer",
+  "new_customers_per_month",
+] as const;
+
+export interface StepCost { label?: string; every_customers: string; monthly_cost: string }
+export interface FxInput { usd_to_local: string | null; rate_date?: string | null; source_id?: string | null }
+export interface ScenarioInputs {
+  currency: Currency;
+  frequency?: "monthly";
+  months: number;
+  starting_customers: string;
+  new_customers_per_month: string;
+  new_customer_growth_rate_monthly?: string;
+  monthly_churn_rate: string;
+  price_per_customer_monthly: string;
+  variable_cost_per_customer_monthly: string;
+  fixed_costs_monthly: string;
+  cac_per_new_customer: string;
+  starting_cash: string;
+  step_costs?: StepCost[];
+  fx?: FxInput | null;
+}
+
+export class ScenarioError extends Error {}
+
+const num = (v: unknown, field: string): Dec => {
+  if (v === null || v === undefined || v === "") throw new ScenarioError(`${field} is missing`);
+  if (typeof v === "number") throw new ScenarioError(`${field} must be a decimal string, not a binary float`);
+  let out: Dec;
+  try { out = new D(String(v).trim()); } catch { throw new ScenarioError(`${field} is not a number`); }
+  if (!out.isFinite()) throw new ScenarioError(`${field} must be finite`);
+  return out;
+};
+
+const FIELDS = [
+  "starting_customers", "new_customers_per_month", "new_customer_growth_rate_monthly", "monthly_churn_rate",
+  "price_per_customer_monthly", "variable_cost_per_customer_monthly", "fixed_costs_monthly", "cac_per_new_customer", "starting_cash",
+] as const;
+type Field = (typeof FIELDS)[number];
+
+interface Norm {
+  currency: Currency; months: number; f: Record<Field, Dec>;
+  steps: { label: string; every: Dec; cost: Dec }[];
+  fxRate: Dec | null; fxDate: string | null; fxSource: string | null;
+}
+
+export function normalizeInputs(raw: ScenarioInputs): Norm {
+  if (!SUPPORTED_CURRENCIES.includes(raw.currency)) throw new ScenarioError(`currency must be one of ${JSON.stringify([...SUPPORTED_CURRENCIES].sort())}`);
+  if ((raw.frequency ?? "monthly") !== "monthly") throw new ScenarioError("all flow inputs must be monthly; convert annual figures explicitly before entry");
+  if (!Number.isInteger(raw.months) || raw.months < 6 || raw.months > 24) throw new ScenarioError("months must be an integer between 6 and 24");
+  const f = {} as Record<Field, Dec>;
+  for (const k of FIELDS) {
+    const v = k === "new_customer_growth_rate_monthly" ? (raw[k] ?? "0") : raw[k];
+    f[k] = num(v, k);
+  }
+  for (const k of FIELDS) {
+    if (k === "new_customer_growth_rate_monthly") {
+      if (f[k].lt(-1) || f[k].gt(1)) throw new ScenarioError("new_customer_growth_rate_monthly must be between -1 and 1");
+    } else if (f[k].lt(0)) throw new ScenarioError(`${k} cannot be negative`);
+  }
+  if (f.monthly_churn_rate.gt(1)) throw new ScenarioError("monthly_churn_rate is a monthly fraction between 0 and 1");
+  const steps = (raw.step_costs ?? []).map((st, i) => {
+    const every = num(st.every_customers, `step_costs[${i}].every_customers`);
+    const cost = num(st.monthly_cost, `step_costs[${i}].monthly_cost`);
+    if (every.lte(0) || cost.lt(0)) throw new ScenarioError(`step_costs[${i}] needs every_customers > 0 and monthly_cost >= 0`);
+    return { label: st.label || `Step ${i + 1}`, every, cost };
+  });
+  const fx = raw.fx ?? null;
+  let fxRate: Dec | null = null;
+  if (fx && fx.usd_to_local !== null && fx.usd_to_local !== undefined && fx.usd_to_local !== "") {
+    fxRate = num(fx.usd_to_local, "fx.usd_to_local");
+    if (fxRate.lte(0)) throw new ScenarioError("fx.usd_to_local must be positive (1 USD = X local currency)");
+  }
+  if (raw.currency === "USD") fxRate = new D(1);
+  return { currency: raw.currency, months: raw.months, f, steps, fxRate, fxDate: fx?.rate_date ?? null, fxSource: fx?.source_id ?? null };
+}
+
+const ZERO = new D(0);
+const stepCount = (paying: Dec, every: Dec): Dec => (paying.lte(0) ? ZERO : D.max(ZERO, ceil(paying.div(every)).minus(1)));
+
+interface Row {
+  month: number; customers_start: Dec; new_customers: Dec; churned_customers: Dec; customers_end: Dec;
+  revenue: Dec; variable_costs: Dec; contribution: Dec; step_costs: Dec; step_units: Dec; fixed_costs: Dec;
+  acquisition_spend: Dec; operating_result: Dec; net_cash_flow: Dec; cash_start: Dec; cash_end: Dec;
+}
+
+function simulate(n: Norm): Row[] {
+  const rows: Row[] = [];
+  let customers = q(n.f.starting_customers, 4);
+  let cash = q(n.f.starting_cash, 2);
+  const growth = new D(1).plus(n.f.new_customer_growth_rate_monthly);
+  for (let month = 1; month <= n.months; month++) {
+    const start = customers;
+    const nw = q(n.f.new_customers_per_month.times(growth.pow(month - 1)), 4);
+    const churned = q(start.times(n.f.monthly_churn_rate), 4);
+    const end = q(start.plus(nw).minus(churned), 4);
+    const revenue = q(end.times(n.f.price_per_customer_monthly), 2);
+    const variable = q(end.times(n.f.variable_cost_per_customer_monthly), 2);
+    const contribution = revenue.minus(variable);
+    let stepCost = ZERO; let units = ZERO;
+    for (const st of n.steps) {
+      const c = stepCount(end, st.every);
+      units = units.plus(c);
+      stepCost = stepCost.plus(c.times(st.cost));
+    }
+    stepCost = q(stepCost, 2);
+    const fixed = q(n.f.fixed_costs_monthly, 2).plus(stepCost);
+    const acquisition = q(nw.times(n.f.cac_per_new_customer), 2);
+    const operating = contribution.minus(fixed);
+    const net = operating.minus(acquisition);
+    const cashStart = cash;
+    cash = cash.plus(net);
+    rows.push({ month, customers_start: start, new_customers: nw, churned_customers: churned, customers_end: end, revenue, variable_costs: variable, contribution, step_costs: stepCost, step_units: units, fixed_costs: fixed, acquisition_spend: acquisition, operating_result: operating, net_cash_flow: net, cash_start: cashStart, cash_end: cash });
+    customers = end;
+  }
+  return rows;
+}
+
+export interface Breakpoint { month: number; customers: string; step_units: number; step_costs: string }
+export interface ScenarioSummary {
+  unit_contribution: string; contribution_margin: string | null; break_even_customers: number | null; break_even_note: string;
+  break_even_month: number | null; cash_positive_month: number | null; cash_out_month: number | null;
+  ltv: string | null; ltv_note: string; ltv_to_cac: string | null; runway_months: string | null; runway_state: "BURNING" | "NON_BURNING";
+  ending_customers: string; ending_cash: string; total_revenue: string; total_net_cash_flow: string;
+  scaling_breakpoints: Breakpoint[];
+  usd: null | { rate_usd_to_local: string; direction: string; rate_date: string | null; source_id: string | null; final_month_revenue_usd: string; total_revenue_usd: string; ending_cash_usd: string };
+}
+export type RowOut = { month: number; step_units: number } & Record<Exclude<keyof Row, "month" | "step_units">, string>;
+export interface SensitivityEntry { driver: string; low: { ending_cash: string; break_even_customers: number | null }; high: { ending_cash: string; break_even_customers: number | null }; ending_cash_swing: string; base_ending_cash: string }
+export interface ScenarioResult { engine_version: string; currency: Currency; months: number; rows: RowOut[]; summary: ScenarioSummary; sensitivity?: SensitivityEntry[] }
+
+function summary(n: Norm, rows: Row[]): ScenarioSummary {
+  const price = n.f.price_per_customer_monthly, vc = n.f.variable_cost_per_customer_monthly, fixed = n.f.fixed_costs_monthly;
+  const churn = n.f.monthly_churn_rate, cac = n.f.cac_per_new_customer;
+  const unit = price.minus(vc);
+  const margin = price.gt(0) ? unit.div(price) : null;
+  const be = unit.gt(0) ? ceil(fixed.div(unit)) : null;
+  let ltv: Dec | null = null;
+  let ltvNote = "undefined: needs churn > 0 and positive contribution margin";
+  if (margin && margin.gt(0) && churn.gt(0)) { ltv = price.times(margin).div(churn); ltvNote = "rough heuristic: ARPA x contribution margin / monthly churn; not financial advice"; }
+  const ltvToCac = ltv && cac.gt(0) ? ltv.div(cac) : null;
+  const burn = rows[0].net_cash_flow.neg();
+  const runway = burn.gt(0) ? n.f.starting_cash.div(burn) : null;
+  const bps: Breakpoint[] = [];
+  let prev = ZERO;
+  for (const r of rows) {
+    if (r.step_units.gt(prev)) bps.push({ month: r.month, customers: s(r.customers_end, 4)!, step_units: r.step_units.toNumber(), step_costs: s(r.step_costs)! });
+    prev = r.step_units;
+  }
+  const last = rows[rows.length - 1];
+  const total = (k: keyof Row) => rows.reduce((a, r) => a.plus(r[k] as Dec), ZERO);
+  const totRevenue = total("revenue");
+  let usd: ScenarioSummary["usd"] = null;
+  if (n.fxRate) {
+    const rate = n.fxRate;
+    usd = {
+      rate_usd_to_local: plain(rate), direction: `1 USD = ${plain(rate)} ${n.currency}`, rate_date: n.fxDate, source_id: n.fxSource,
+      final_month_revenue_usd: s(last.revenue.div(rate))!, total_revenue_usd: s(totRevenue.div(rate))!, ending_cash_usd: s(last.cash_end.div(rate))!,
+    };
+  }
+  return {
+    unit_contribution: s(unit)!, contribution_margin: s(margin, 4),
+    break_even_customers: be ? be.toNumber() : null,
+    break_even_note: be ? "base fixed costs only; capacity step costs excluded" : "undefined: price does not exceed variable cost per customer",
+    break_even_month: rows.find((r) => r.operating_result.gte(0))?.month ?? null,
+    cash_positive_month: rows.find((r) => r.net_cash_flow.gte(0))?.month ?? null,
+    cash_out_month: rows.find((r) => r.cash_end.lt(0))?.month ?? null,
+    ltv: s(ltv), ltv_note: ltvNote, ltv_to_cac: s(ltvToCac, 4),
+    runway_months: s(runway, 1), runway_state: runway ? "BURNING" : "NON_BURNING",
+    ending_customers: s(last.customers_end, 4)!, ending_cash: s(last.cash_end)!, total_revenue: s(totRevenue)!, total_net_cash_flow: s(total("net_cash_flow"))!,
+    scaling_breakpoints: bps, usd,
+  };
+}
+
+const QTY_KEYS = new Set(["customers_start", "new_customers", "churned_customers", "customers_end"]);
+function rowOut(r: Row): RowOut {
+  const out: Record<string, string | number> = { month: r.month };
+  for (const [k, v] of Object.entries(r)) {
+    if (k === "month") continue;
+    if (k === "step_units") out[k] = (v as Dec).toNumber();
+    else out[k] = s(v as Dec, QTY_KEYS.has(k) ? 4 : 2)!;
+  }
+  return out as RowOut;
+}
+
+function withFactor(raw: ScenarioInputs, field: (typeof SENSITIVITY_DRIVERS)[number], factor: string): ScenarioInputs {
+  let v = new D(String(raw[field])).times(factor);
+  if (field === "monthly_churn_rate") v = D.min(v, new D(1));
+  return { ...raw, [field]: plain(v) };
+}
+
+export function runScenario(raw: ScenarioInputs, opts: { sensitivity?: boolean } = {}): ScenarioResult {
+  const n = normalizeInputs(raw);
+  const rows = simulate(n);
+  const result: ScenarioResult = { engine_version: ENGINE_VERSION, currency: n.currency, months: n.months, rows: rows.map(rowOut), summary: summary(n, rows) };
+  if (opts.sensitivity ?? true) {
+    const sens: SensitivityEntry[] = SENSITIVITY_DRIVERS.map((driver) => {
+      const low = runScenario(withFactor(raw, driver, "0.8"), { sensitivity: false }).summary;
+      const high = runScenario(withFactor(raw, driver, "1.2"), { sensitivity: false }).summary;
+      const swing = new D(high.ending_cash).minus(low.ending_cash).abs();
+      return {
+        driver,
+        low: { ending_cash: low.ending_cash, break_even_customers: low.break_even_customers },
+        high: { ending_cash: high.ending_cash, break_even_customers: high.break_even_customers },
+        ending_cash_swing: s(swing)!, base_ending_cash: s(new D(result.summary.ending_cash))!,
+      };
+    });
+    sens.sort((a, b) => { const c = new D(b.ending_cash_swing).cmp(a.ending_cash_swing); return c !== 0 ? c : a.driver < b.driver ? -1 : a.driver > b.driver ? 1 : 0; });
+    result.sensitivity = sens;
+  }
+  return result;
+}
