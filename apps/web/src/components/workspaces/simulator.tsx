@@ -1,6 +1,6 @@
 "use client";
 import { GitBranch, RotateCcw, Save } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { runScenario, ScenarioError, type ScenarioInputs, type ScenarioResult, type Venture } from "@vdos/domain";
 import { useVentureMutation } from "@/hooks/data";
 import { getGateway } from "@/lib/gateway-factory";
@@ -118,7 +118,11 @@ function Inner({ v }: { v: Venture }) {
   const [draft, setDraft] = useState<ScenarioInputs | null>(selected?.inputs ?? null);
   const [saveMsg, setSaveMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const selectedKey = selected?.id ?? null;
-  useEffect(() => { if (selected) setDraft(selected.inputs); }, [selectedKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const [draftFor, setDraftFor] = useState(selectedKey);
+  if (selected && selectedKey !== draftFor) {
+    setDraftFor(selectedKey);
+    setDraft(selected.inputs);
+  }
   const save = useVentureMutation(v.id, (args: { name: string; inputs: ScenarioInputs; parent: string | null }) => getGateway().saveScenario(v.id, args.name, args.inputs, args.parent));
   const computed = useMemo(() => {
     if (!draft) return null;

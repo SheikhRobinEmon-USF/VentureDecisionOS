@@ -1,6 +1,6 @@
 "use client";
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { D, type Evidence, type Venture } from "@vdos/domain";
 import { getGateway } from "@/lib/gateway-factory";
 import { fmtMoney, fmtNum, fmtPct } from "@/lib/format";
@@ -54,13 +54,13 @@ function FxVsPpp({ obs }: { obs: Evidence[] }) {
   const [fxOverride, setFxOverride] = useState("");
   const valid = /^\d+(\.\d{1,2})?$/.test(usd);
   const fxRate = fxOverride && /^\d+(\.\d+)?$/.test(fxOverride) ? fxOverride : fx?.value ?? null;
-  const calc = useMemo(() => {
+  const calc = (() => {
     if (!valid || !fxRate) return null;
     const billing = new D(usd).times(fxRate);
     const pppEq = ppp?.value ? new D(usd).times(ppp.value) : null;
     const level = ppp?.value ? new D(ppp.value).div(fxRate) : null;
     return { billing: billing.toFixed(2), pppEq: pppEq?.toFixed(2) ?? null, level: level?.toFixed(4) ?? null };
-  }, [usd, fxRate, ppp, valid]);
+  })();
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_1.2fr]">
       <div className="space-y-4">

@@ -59,6 +59,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: uv sync --project apps/api --frozen
       - run: pnpm typecheck
+      - run: pnpm lint
       - run: pnpm test
       - run: pnpm --filter web build:e2e
       - name: no secrets or backend URLs in the public bundle

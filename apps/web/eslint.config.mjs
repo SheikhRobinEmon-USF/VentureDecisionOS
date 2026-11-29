@@ -1,3 +1,4 @@
 import next from "eslint-config-next";
 
-export default [...next, { ignores: ["out/**", ".next/**", "playwright-report/**"] }];
+const config = [...next, { ignores: ["out/**", "out-demo/**", "out-local/**", ".next/**", "playwright-report/**", "test-results/**"] }];
+export default config;

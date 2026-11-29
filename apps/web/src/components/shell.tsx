@@ -122,7 +122,11 @@ function Chrome({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
   const { theme, toggle } = useTheme();
   const path = usePathname();
-  useEffect(() => setOpen(false), [path]);
+  const [lastPath, setLastPath] = useState(path);
+  if (path !== lastPath) {
+    setLastPath(path);
+    setOpen(false);
+  }
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false);

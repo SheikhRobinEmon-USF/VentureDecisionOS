@@ -1,9 +1,21 @@
 "use client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MotionConfig } from "motion/react";
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 
 type Theme = "ink" | "paper";
+const THEME_KEY = "vdos.theme";
+const themeListeners = new Set<() => void>();
+function readTheme(): Theme {
+  try { return localStorage.getItem(THEME_KEY) === "paper" ? "paper" : "ink"; } catch { return "ink"; }
+}
+function writeTheme(t: Theme) {
+  try { localStorage.setItem(THEME_KEY, t); } catch { /* storage unavailable: theme lasts for this page only */ }
+  memoryTheme = t;
+  themeListeners.forEach((l) => l());
+}
+let memoryTheme: Theme | null = null;
+const subscribeTheme = (l: () => void) => { themeListeners.add(l); return () => themeListeners.delete(l); };
 const ThemeCtx = createContext<{ theme: Theme; toggle: () => void }>({ theme: "ink", toggle: () => {} });
 export const useTheme = () => useContext(ThemeCtx);
 
@@ -13,16 +25,10 @@ export const useDrawer = () => useContext(DrawerCtx);
 
 export function AppProviders({ children }: { children: ReactNode }) {
   const [client] = useState(() => new QueryClient({ defaultOptions: { queries: { staleTime: 15_000, retry: 1, refetchOnWindowFocus: false } } }));
-  const [theme, setTheme] = useState<Theme>("ink");
+  const theme = useSyncExternalStore(subscribeTheme, () => memoryTheme ?? readTheme(), () => "ink" as Theme);
   const [item, setItem] = useState<DrawerItem | null>(null);
-  useEffect(() => {
-    try { const t = localStorage.getItem("vdos.theme"); if (t === "paper" || t === "ink") setTheme(t); } catch { /* ignore */ }
-  }, []);
-  useEffect(() => {
-    document.documentElement.dataset.theme = theme;
-    try { localStorage.setItem("vdos.theme", theme); } catch { /* ignore */ }
-  }, [theme]);
-  const toggle = useCallback(() => setTheme((t) => (t === "ink" ? "paper" : "ink")), []);
+  useEffect(() => { document.documentElement.dataset.theme = theme; }, [theme]);
+  const toggle = useCallback(() => writeTheme(theme === "ink" ? "paper" : "ink"), [theme]);
   const drawer = useMemo(() => ({ item, open: setItem, close: () => setItem(null) }), [item]);
   return (
     <QueryClientProvider client={client}>

@@ -136,7 +136,7 @@ export function IdeasWorkspace() {
   const [preset, setPreset] = useState<VentureInput | null>(null);
   const evals = useQueries({ queries: (list.data ?? []).map((v) => ({ queryKey: ["evaluation", v.id], queryFn: () => getGateway().evaluate(v.id) })) });
   const ventures = useQueries({ queries: (list.data ?? []).map((v) => ({ queryKey: ["venture", v.id], queryFn: () => getGateway().getVenture(v.id) })) });
-  const usePreset = (p: VentureInput) => { setPreset(p); document.getElementById("create")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  const applyPreset = (p: VentureInput) => { setPreset(p); document.getElementById("create")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   return (
     <div className="space-y-8">
       <SectionHeader eyebrow="01 Idea Discovery" title="Ideas are hypotheses until evidence says otherwise">
@@ -174,13 +174,13 @@ export function IdeasWorkspace() {
               <div className="flex items-start justify-between gap-2"><p className="font-semibold">{c.name}</p><Sparkles size={14} aria-hidden className="text-hypothesis" /></div>
               <p className="mt-1 flex-1 text-sm text-ink-2">{c.idea}</p>
               <p className="mt-2 text-xs text-muted">{c.why}</p>
-              <div className="mt-3 flex items-center justify-between"><LabelTag label="HYPOTHESIS" /><button type="button" className="btn px-2.5! py-1! text-xs!" onClick={() => usePreset(c)}>Use</button></div>
+              <div className="mt-3 flex items-center justify-between"><LabelTag label="HYPOTHESIS" /><button type="button" className="btn px-2.5! py-1! text-xs!" onClick={() => applyPreset(c)}>Use</button></div>
             </li>
           ))}
         </ul>
       </Card>
       <Card title="Generate ideas with a local model" eyebrow="Optional">
-        <Generator onUse={usePreset} />
+        <Generator onUse={applyPreset} />
       </Card>
       <Card title={preset ? `New venture from "${preset.name}"` : "Create a venture"} eyebrow="Journey A" id="create">
         <CreateForm preset={preset} onDone={(id) => router.push(`/ventures/view/?venture=${id}`)} />
