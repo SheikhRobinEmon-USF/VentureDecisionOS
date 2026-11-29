@@ -50,6 +50,10 @@ def _number_matches(value: Decimal, candidates: list[Decimal]) -> bool:
             return True
         if isinstance(exp, int) and exp == 0 and value.quantize(Decimal(1)) == c:
             return True
+        # allow a claim that rounds the source value at the claim's precision, e.g. claim 121.92 vs source 121.9208
+        vexp = value.as_tuple().exponent
+        if isinstance(vexp, int) and vexp <= 0 and c.quantize(Decimal(1).scaleb(vexp)) == value:
+            return True
     return False
 
 

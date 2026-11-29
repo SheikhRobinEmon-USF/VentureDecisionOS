@@ -8,7 +8,8 @@ function numberMatches(value: Dec, candidates: Dec[]): boolean {
   return candidates.some((c) => {
     if (c.eq(value)) return true;
     const dp = c.decimalPlaces();
-    return value.toDecimalPlaces(dp, D.ROUND_HALF_EVEN).eq(c);
+    if (value.toDecimalPlaces(dp, D.ROUND_HALF_EVEN).eq(c)) return true;
+    return c.toDecimalPlaces(value.decimalPlaces(), D.ROUND_HALF_EVEN).eq(value);
   });
 }
 

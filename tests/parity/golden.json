@@ -7943,11 +7943,11 @@
     "geography": "BD"
    },
    "result": {
-    "state": "UNVERIFIED",
-    "kind": "UNVERIFIED",
+    "state": "VERIFIED",
+    "kind": "OFFICIAL_STATISTIC",
     "reasons": [
      "quotation found in immutable snapshot",
-     "metric value does not appear in the quotation"
+     "metric value matches quotation"
     ]
    }
   },
