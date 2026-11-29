@@ -1,0 +1,286 @@
+@import "tailwindcss";
+@import "@fontsource-variable/fraunces/index.css";
+@import "@fontsource-variable/manrope/index.css";
+@import "@fontsource-variable/jetbrains-mono/index.css";
+
+/*
+ * Venture Decision OS design tokens.
+ * Deep ink with restrained amber and mineral accents. Evidence states always pair a word and an icon
+ * with color, so nothing depends on color alone. Dark ink is the default; paper is the light theme.
+ */
+@custom-variant dark (&:where([data-theme="ink"], [data-theme="ink"] *));
+
+:root,
+[data-theme="ink"] {
+  color-scheme: dark;
+  --bg: oklch(0.165 0.026 262);
+  --bg-2: oklch(0.19 0.028 262);
+  --surface: oklch(0.215 0.03 262);
+  --surface-2: oklch(0.245 0.032 262);
+  --surface-3: oklch(0.285 0.034 262);
+  --line: oklch(0.32 0.03 262);
+  --line-strong: oklch(0.42 0.035 262);
+  --ink: oklch(0.955 0.012 85);
+  --ink-2: oklch(0.85 0.016 85);
+  --muted: oklch(0.72 0.02 262);
+  --faint: oklch(0.6 0.02 262);
+  --amber: oklch(0.8 0.135 76);
+  --amber-ink: oklch(0.22 0.05 70);
+  --amber-soft: oklch(0.32 0.06 72);
+  --mineral: oklch(0.78 0.085 190);
+  --mineral-soft: oklch(0.3 0.045 195);
+  --verified: oklch(0.79 0.13 158);
+  --verified-soft: oklch(0.29 0.05 160);
+  --hypothesis: oklch(0.8 0.1 290);
+  --hypothesis-soft: oklch(0.3 0.06 292);
+  --unverified: oklch(0.8 0.13 78);
+  --unverified-soft: oklch(0.31 0.06 75);
+  --contradicted: oklch(0.72 0.17 25);
+  --contradicted-soft: oklch(0.3 0.07 25);
+  --missing: oklch(0.72 0.02 262);
+  --missing-soft: oklch(0.27 0.02 262);
+  --focus: oklch(0.82 0.14 76);
+  --shadow: 0 1px 0 oklch(1 0 0 / 0.03) inset, 0 18px 40px -24px oklch(0 0 0 / 0.7);
+}
+
+[data-theme="paper"] {
+  color-scheme: light;
+  --bg: oklch(0.975 0.008 85);
+  --bg-2: oklch(0.955 0.01 85);
+  --surface: oklch(0.995 0.003 85);
+  --surface-2: oklch(0.965 0.008 85);
+  --surface-3: oklch(0.935 0.01 85);
+  --line: oklch(0.88 0.012 85);
+  --line-strong: oklch(0.78 0.015 85);
+  --ink: oklch(0.22 0.03 262);
+  --ink-2: oklch(0.34 0.03 262);
+  --muted: oklch(0.48 0.025 262);
+  --faint: oklch(0.56 0.02 262);
+  --amber: oklch(0.5 0.12 62);
+  --amber-ink: oklch(0.98 0.02 85);
+  --amber-soft: oklch(0.93 0.05 80);
+  --mineral: oklch(0.45 0.08 200);
+  --mineral-soft: oklch(0.93 0.03 195);
+  --verified: oklch(0.45 0.12 158);
+  --verified-soft: oklch(0.94 0.045 158);
+  --hypothesis: oklch(0.45 0.13 292);
+  --hypothesis-soft: oklch(0.94 0.035 292);
+  --unverified: oklch(0.47 0.11 62);
+  --unverified-soft: oklch(0.95 0.05 82);
+  --contradicted: oklch(0.5 0.18 27);
+  --contradicted-soft: oklch(0.95 0.03 27);
+  --missing: oklch(0.5 0.02 262);
+  --missing-soft: oklch(0.94 0.01 262);
+  --focus: oklch(0.5 0.14 62);
+  --shadow: 0 1px 0 oklch(0.2 0.02 262 / 0.04), 0 10px 30px -18px oklch(0.2 0.03 262 / 0.25);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-surface-3: var(--surface-3);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-amber: var(--amber);
+  --color-amber-ink: var(--amber-ink);
+  --color-amber-soft: var(--amber-soft);
+  --color-mineral: var(--mineral);
+  --color-mineral-soft: var(--mineral-soft);
+  --color-verified: var(--verified);
+  --color-verified-soft: var(--verified-soft);
+  --color-hypothesis: var(--hypothesis);
+  --color-hypothesis-soft: var(--hypothesis-soft);
+  --color-unverified: var(--unverified);
+  --color-unverified-soft: var(--unverified-soft);
+  --color-contradicted: var(--contradicted);
+  --color-contradicted-soft: var(--contradicted-soft);
+  --color-missing: var(--missing);
+  --color-missing-soft: var(--missing-soft);
+  --font-display: "Fraunces Variable", ui-serif, Georgia, serif;
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", monospace;
+  --shadow-card: var(--shadow);
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body {
+    min-height: 100dvh;
+    background:
+      radial-gradient(1200px 500px at 85% -10%, color-mix(in oklch, var(--amber) 7%, transparent), transparent 60%),
+      radial-gradient(900px 500px at -10% 110%, color-mix(in oklch, var(--mineral) 6%, transparent), transparent 60%),
+      var(--bg);
+    background-attachment: fixed;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--amber) 35%, transparent);
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  table {
+    font-variant-numeric: tabular-nums;
+  }
+  a {
+    text-underline-offset: 3px;
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+}
+
+@layer components {
+  .grid > *,
+  .flex > * {
+    min-width: 0;
+  }
+  /* Keep visually hidden labels inside scrollable tables from widening the page. */
+  .overflow-x-auto,
+  .overflow-auto {
+    position: relative;
+  }
+  .card {
+    min-width: 0;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+  }
+  .eyebrow {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .field {
+    width: 100%;
+    border-radius: 10px;
+    border: 1px solid var(--line-strong);
+    background: var(--bg-2);
+    color: var(--ink);
+    padding: 0.55rem 0.75rem;
+    font-size: 0.9rem;
+  }
+  .field:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 1px;
+  }
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    border-radius: 10px;
+    padding: 0.5rem 0.9rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    border: 1px solid var(--line-strong);
+    background: var(--surface-2);
+    color: var(--ink);
+    transition: background-color 150ms, border-color 150ms, transform 150ms;
+  }
+  .btn:hover:not(:disabled) {
+    background: var(--surface-3);
+  }
+  .btn:active:not(:disabled) {
+    transform: translateY(1px);
+  }
+  .btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+  .btn-primary {
+    background: var(--amber);
+    color: var(--amber-ink);
+    border-color: transparent;
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: color-mix(in oklch, var(--amber) 88%, white);
+  }
+  .data-table {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.84rem;
+  }
+  .data-table caption {
+    text-align: left;
+    padding: 0 0 0.5rem;
+    color: var(--muted);
+    font-size: 0.78rem;
+  }
+  .data-table th {
+    text-align: left;
+    font-weight: 600;
+    color: var(--muted);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 0.55rem 0.7rem;
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    background: var(--surface);
+    white-space: nowrap;
+  }
+  .data-table td {
+    padding: 0.6rem 0.7rem;
+    border-bottom: 1px solid color-mix(in oklch, var(--line) 70%, transparent);
+    vertical-align: top;
+  }
+  .data-table tbody tr:hover td {
+    background: color-mix(in oklch, var(--surface-2) 60%, transparent);
+  }
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .prose-tight p + p {
+    margin-top: 0.6rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  [data-print-hide] {
+    display: none !important;
+  }
+  html,
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  .card {
+    box-shadow: none !important;
+    border-color: #ccc !important;
+    break-inside: avoid;
+  }
+}

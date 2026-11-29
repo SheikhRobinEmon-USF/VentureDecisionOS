@@ -1,0 +1,203 @@
+"use client";
+/**
+ * Browser-only gateway for the public static demo. It never calls a backend, a model or the network
+ * beyond its own static JSON. All calculations use the same deterministic TypeScript engines that are
+ * parity-tested against the Python backend. User changes persist only in this browser (localStorage).
+ */
+import {
+  dossierJson, dossierMarkdown, evaluateVenture, lockVersion, runScenario, ScenarioError, verifyClaim,
+  type Claim, type Evidence, type Experiment, type Forecast, type ForecastVersion, type Outcome, type Scenario, type ScenarioInputs, type SeedData, type Venture,
+} from "@vdos/domain";
+import { asset } from "./config";
+import { GatewayError, type Capabilities, type DataGateway, type DecisionSnapshot } from "./gateway";
+
+const KEY = "vdos.demo.state.v1";
+interface State { seed_sha: string; ventures: Venture[]; decisions: Record<string, DecisionSnapshot[]> }
+
+const uid = (p: string) => `${p}-local-${(globalThis.crypto?.randomUUID?.() ?? Math.random().toString(16).slice(2)).replace(/-/g, "").slice(0, 10)}`;
+const now = () => new Date().toISOString().replace(/\.\d{3}Z$/, "+00:00");
+const clone = <T,>(x: T): T => structuredClone(x);
+
+function readStore(): State | null {
+  try { const raw = globalThis.localStorage?.getItem(KEY); return raw ? (JSON.parse(raw) as State) : null; } catch { return null; }
+}
+function writeStore(s: State) {
+  try { globalThis.localStorage?.setItem(KEY, JSON.stringify(s)); } catch { /* storage may be unavailable; the session keeps working in memory */ }
+}
+
+export class DemoGateway implements DataGateway {
+  readonly mode = "demo" as const;
+  private seed: Promise<{ seed: SeedData; sha: string }> | null = null;
+  private state: State | null = null;
+
+  private loadSeed() {
+    this.seed ??= (async () => {
+      const [seedRes, manRes] = await Promise.all([fetch(asset("/demo-data/seed.json")), fetch(asset("/demo-data/manifest.json"))]);
+      if (!seedRes.ok) throw new GatewayError("DEMO_DATA_MISSING", "Demo data could not be loaded.", seedRes.status);
+      const seed = (await seedRes.json()) as SeedData;
+      const sha = manRes.ok ? ((await manRes.json()) as { sha256: string }).sha256 : seed.generated_at;
+      return { seed, sha };
+    })();
+    return this.seed;
+  }
+
+  private async st(): Promise<State> {
+    if (this.state) return this.state;
+    const { seed, sha } = await this.loadSeed();
+    const stored = readStore();
+    this.state = stored && stored.seed_sha === sha ? stored : { seed_sha: sha, ventures: clone(seed.ventures), decisions: {} };
+    return this.state;
+  }
+  private save() { if (this.state) writeStore(this.state); }
+  private async v(id: string): Promise<Venture> {
+    const v = (await this.st()).ventures.find((x) => x.id === id);
+    if (!v) throw new GatewayError("NOT_FOUND", `Venture ${id} not found`, 404);
+    return v;
+  }
+  private audit(v: Venture, action: string, ref: string) { v.audit.push({ at: now(), actor: "demo-user (this browser)", action, ref }); }
+
+  async capabilities(): Promise<Capabilities> {
+    return {
+      mode: "demo", independent_families_available: 0,
+      source_adapters: [{ id: "pinned-snapshots", available: true, note: "recorded World Bank snapshot shipped with the demo" }, { id: "live-research", available: false, note: "not available in the static demo" }],
+      demo_note: "Static demo: recorded research and authored review fixtures with local interactive calculations. No model runs and no backend is contacted.",
+    };
+  }
+  async health() { return { status: "ok", database: "not used (static demo)" }; }
+  async listVentures() {
+    return (await this.st()).ventures.map((v) => ({ id: v.id, name: v.name, label: v.label, idea: v.idea, industry: v.industry, countries: v.countries, stage: v.stage }));
+  }
+  async getVenture(id: string) { return clone(await this.v(id)); }
+  async evaluate(id: string) { return evaluateVenture(await this.v(id), new Date().getUTCFullYear()); }
+
+  async createVenture(input: Parameters<DataGateway["createVenture"]>[0]) {
+    const s = await this.st();
+    const id = uid("v");
+    const primary = input.primary_country ?? input.countries[0];
+    const v: Venture = {
+      id, name: input.name, label: "USER_ENTERED_LOCAL", fictional_note: "Created in this browser. Stored only in local storage.", idea: input.idea, industry: input.industry ?? "", problem: input.problem ?? "", buyer: input.buyer ?? "",
+      countries: input.countries, primary_country: primary, stage: input.stage ?? "Idea", budget: input.budget ?? { amount: "0", currency: "USD" }, constraints: input.constraints ?? [], created_at: now(),
+      claims: [{ id: uid("c"), venture_id: id, text: `Initial hypothesis: ${input.problem || input.idea}`, kind: "HYPOTHESIS", state: "HYPOTHESIS", quote: null, source_ids: [], evidence_ids: [], geography: primary, material: true, critical: true, weight: 3, author: "demo-user", label: "HYPOTHESIS", verification_reasons: ["labeled hypothesis; not evidence"] }],
+      sources: clone(s.ventures[0]?.sources.filter((x) => x.kind === "OFFICIAL_API") ?? []), competitors: [], segments: [], swot: { strengths: [], weaknesses: [], opportunities: [], threats: [] },
+      market_model: { method: "bottom-up", formula: "eligible buyers x annual relevant spend x adoption", inputs: [], adoption_scenarios: [], status: "NOT_ESTABLISHED", note: "No inputs yet. No market size is asserted." },
+      scenarios: [], experiments: [], forecasts: [], rubric_answers: {}, flags: [], review_rounds: [], stage_threshold: "70", research_runs: [], audit: [],
+    };
+    this.audit(v, "venture.created", id);
+    s.ventures.push(v); this.save();
+    return clone(v);
+  }
+  async updateVenture(id: string, patch: Partial<Venture>) {
+    const v = await this.v(id);
+    const allowed: (keyof Venture)[] = ["name", "idea", "industry", "problem", "buyer", "countries", "primary_country", "stage", "budget", "constraints", "rubric_answers", "flags", "swot", "stage_threshold"];
+    for (const k of allowed) if (k in patch) (v as unknown as Record<string, unknown>)[k] = clone(patch[k]);
+    this.audit(v, "venture.updated", Object.keys(patch).join(","));
+    this.save(); return clone(v);
+  }
+  async deleteVenture(id: string) {
+    const s = await this.st(); s.ventures = s.ventures.filter((v) => v.id !== id); this.save();
+  }
+  async evidence(): Promise<Evidence[]> { return (await this.loadSeed()).seed.evidence; }
+  async snapshot(id: string) {
+    const snap = (await this.loadSeed()).seed.snapshots.find((x) => x.id === id);
+    if (!snap) throw new GatewayError("NOT_FOUND", "Snapshot not in the demo bundle", 404);
+    return snap;
+  }
+  async proposeClaim(ventureId: string, p: Parameters<DataGateway["proposeClaim"]>[1]): Promise<Claim> {
+    const v = await this.v(ventureId);
+    const snap = p.snapshot_id ? await this.snapshot(p.snapshot_id).catch(() => null) : null;
+    const r = verifyClaim({ ...p }, snap);
+    const claim: Claim = { id: uid("c"), venture_id: ventureId, text: p.text, kind: ["VERIFIED", "HYPOTHESIS", "ESTIMATED"].includes(r.state) ? r.kind : p.kind, state: r.state, quote: p.quote ?? null, source_ids: snap ? [snap.source_id] : [], evidence_ids: [], snapshot_id: p.snapshot_id ?? null, metric_value: p.metric_value ?? null, metric_unit: p.metric_unit ?? null, period: p.period ?? null, geography: p.geography ?? null, material: p.material ?? true, critical: p.critical ?? false, weight: p.weight ?? 1, author: "demo-user", label: p.kind === "HYPOTHESIS" ? "HYPOTHESIS" : "USER_ENTERED_LOCAL", verification_reasons: r.reasons, retrieved_at: snap?.retrieved_at ?? null, snapshot_hash: snap?.text_sha256 ?? null };
+    if (r.state === "VERIFIED" && snap) {
+      const match = (await this.evidence()).find((e) => e.snapshot_id === snap.id && p.quote && e.excerpt.toLowerCase().includes(p.quote.trim().toLowerCase()));
+      if (match) claim.evidence_ids = [match.id];
+    }
+    v.claims.push(claim); this.audit(v, "claim.proposed", claim.id); this.save();
+    return clone(claim);
+  }
+  private unavailable(what: string): never { throw new GatewayError("DEMO_UNAVAILABLE", `${what} is not available in the static demo. Run the local app for live research and model reviews.`, 501); }
+  async startResearch(): Promise<never> { return this.unavailable("Live research"); }
+  async researchRun(): Promise<never> { return this.unavailable("Live research"); }
+  async cancelResearch(): Promise<never> { return this.unavailable("Live research"); }
+  async startReview(): Promise<never> { return this.unavailable("Running a model review"); }
+  async suggestIdeas(): Promise<never> { return this.unavailable("AI idea generation"); }
+  async indicators(countries: string[]) {
+    return { observations: (await this.evidence()).filter((e) => countries.includes(e.geography ?? "")), note: "Recorded World Bank snapshot shipped with the demo. Missing indicators are omitted, never zero-filled." };
+  }
+  async compute(inputs: ScenarioInputs) {
+    try { return runScenario(inputs); } catch (e) { if (e instanceof ScenarioError) throw new GatewayError("INVALID_SCENARIO", e.message, 422); throw e; }
+  }
+  async saveScenario(ventureId: string, name: string, inputs: ScenarioInputs, parentId: string | null): Promise<Scenario> {
+    const v = await this.v(ventureId);
+    await this.compute(inputs);
+    const version = parentId ? Math.max(0, ...v.scenarios.filter((s) => s.name === name).map((s) => s.version)) + 1 : 1;
+    const s: Scenario = { id: uid("s"), name, version, created_at: now(), created_by: "demo-user (this browser)", label: "USER_ENTERED_LOCAL", inputs: clone(inputs), parent_id: parentId };
+    v.scenarios.push(s); this.audit(v, "scenario.version_saved", `${name} v${version}`); this.save();
+    return clone(s);
+  }
+  async createExperiment(ventureId: string, e: Parameters<DataGateway["createExperiment"]>[1]): Promise<Experiment> {
+    if (e.status === "PLANNED" && !e.success_gate) throw new GatewayError("GATE_REQUIRED", "A PLANNED experiment needs a success gate", 422);
+    const v = await this.v(ventureId);
+    const x: Experiment = { id: uid("x"), ...e, success_gate: e.success_gate ?? null, failure_gate: e.failure_gate ?? null, outcome_status: null, created_at: now(), label: "USER_ENTERED_LOCAL" };
+    v.experiments.push(x); this.audit(v, "experiment.created", x.id); this.save();
+    return clone(x);
+  }
+  async updateExperiment(ventureId: string, id: string, patch: Partial<Experiment>) {
+    const v = await this.v(ventureId);
+    const x = v.experiments.find((e) => e.id === id);
+    if (!x) throw new GatewayError("NOT_FOUND", "Experiment not found", 404);
+    Object.assign(x, patch);
+    this.audit(v, "experiment.updated", `${id} ${x.status}`); this.save();
+    return clone(x);
+  }
+  private async findEvent(eventId: string): Promise<[Venture, Forecast]> {
+    for (const v of (await this.st()).ventures) { const f = v.forecasts.find((x) => x.event.id === eventId); if (f) return [v, f]; }
+    throw new GatewayError("NOT_FOUND", "Forecast event not found", 404);
+  }
+  async createEvent(ventureId: string, e: Parameters<DataGateway["createEvent"]>[1]) {
+    if (e.deadline < e.start_date) throw new GatewayError("INVALID_EVENT", "deadline precedes start date", 422);
+    const v = await this.v(ventureId);
+    const ev = { id: uid("ev"), ...e };
+    v.forecasts.push({ event: ev, versions: [], outcomes: [] }); this.audit(v, "forecast.event_defined", ev.id); this.save();
+    return clone(ev);
+  }
+  async lockForecast(eventId: string, l: Parameters<DataGateway["lockForecast"]>[1]): Promise<ForecastVersion> {
+    const [v, f] = await this.findEvent(eventId);
+    try {
+      const ver = await lockVersion(f.event, f.versions, { ...l, locked_at: now(), created_by: "demo-user (this browser)" });
+      f.versions.push(ver); this.audit(v, "forecast.locked", ver.version_hash.slice(0, 16)); this.save();
+      return ver;
+    } catch (e) { throw new GatewayError("LEDGER_RULE", (e as Error).message, 422); }
+  }
+  async mutateForecast(): Promise<never> {
+    throw new GatewayError("IMMUTABLE_FORECAST", "Locked forecast versions are append-only. Lock a successor version instead.", 409);
+  }
+  async recordOutcome(eventId: string, o: { status: string; note: string; evidence: string; illustrative: boolean }): Promise<Outcome> {
+    const [v, f] = await this.findEvent(eventId);
+    if (!f.versions.length) throw new GatewayError("INVALID_OUTCOME", "lock a forecast version before recording outcomes", 422);
+    const out: Outcome = { id: uid("o"), event_id: eventId, status: o.status, recorded_at: now(), recorded_by: "demo-user (this browser)", note: o.note, evidence: o.evidence, illustrative: true };
+    f.outcomes.push(out); this.audit(v, "forecast.outcome_recorded", `${out.id} ${out.status}`); this.save();
+    return clone(out);
+  }
+  async snapshotDecision(ventureId: string, manual?: { decision: string; rationale: string }): Promise<DecisionSnapshot> {
+    const v = await this.v(ventureId);
+    const evaluation = evaluateVenture(v, new Date().getUTCFullYear());
+    const { contentHash } = await import("@vdos/domain");
+    const inputs_hash = await contentHash({ claims: v.claims, scenarios: v.scenarios, experiments: v.experiments, rubric_answers: v.rubric_answers, flags: v.flags, review_rounds: v.review_rounds });
+    const m = manual ? { ...manual, at: now(), by: "demo-user (this browser)", note: "User judgment. Not an AI-validated conclusion; the system recommendation is preserved alongside it." } : null;
+    if (m) v.manual_decision = m;
+    const snap: DecisionSnapshot = { id: uid("d"), inputs_hash, recommendation: evaluation.decision.recommendation, manual: m, evaluation };
+    const s = await this.st(); (s.decisions[ventureId] ??= []).push(snap);
+    this.audit(v, m ? "decision.manual_override" : "decision.snapshot", snap.id); this.save();
+    return snap;
+  }
+  async exportDossier(ventureId: string, format: "json" | "md") {
+    const v = await this.v(ventureId);
+    const ev = evaluateVenture(v, new Date().getUTCFullYear());
+    const evidence = await this.evidence();
+    return format === "md" ? dossierMarkdown(v, ev, evidence, "demo (recorded research + local calculations)") : JSON.stringify(dossierJson(v, ev, evidence, "demo"), null, 1);
+  }
+  async reset() {
+    try { globalThis.localStorage?.removeItem(KEY); } catch { /* ignore */ }
+    this.state = null;
+  }
+}

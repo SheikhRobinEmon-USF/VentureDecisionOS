@@ -1,0 +1,84 @@
+"use client";
+import { SectionHeader, Card } from "../ui";
+import { DIMENSIONS } from "@vdos/domain";
+
+export function Methodology() {
+  return (
+    <div className="space-y-6">
+      <SectionHeader eyebrow="Methodology" title="How every number is produced">Deterministic, versioned rules. Coefficients are explainable policy weights, not empirically calibrated probabilities.</SectionHeader>
+      <div className="grid gap-6 lg:grid-cols-2">
+        <Card title="Claim taxonomy">
+          <dl className="space-y-2 text-sm">
+            {[["OBSERVED", "Direct, verified user-provided outcome or reproducible primary observation."], ["OFFICIAL_STATISTIC", "Original statistical publisher with definition, scope and vintage."], ["DOCUMENTED_FACT", "Verifiable fact from a dated primary or secondary source."], ["DERIVED_ESTIMATE", "Deterministic calculation from auditable inputs. Stays a hypothesis if any input is unverified."], ["HYPOTHESIS", "Untested proposition, including AI idea suggestions."], ["CONTRADICTED", "Incompatible with current verified evidence on the same metric, period and geography."], ["UNVERIFIED", "Source missing, inaccessible or inadequate."]].map(([k, d]) => <div key={k}><dt className="font-mono text-xs font-semibold text-amber">{k}</dt><dd className="text-ink-2">{d}</dd></div>)}
+          </dl>
+        </Card>
+        <Card title="Verification rules">
+          <ul className="list-disc space-y-1.5 pl-5 text-sm text-ink-2">
+            <li>The quotation must exist in the immutable snapshot (whitespace-normalized).</li>
+            <li>A numeric value must match a number in the quotation at the stated precision, and needs a unit.</li>
+            <li>The claim period and geography must agree with the snapshot metadata.</li>
+            <li>Causal language (because, drives, leads to) requires causal language in the source.</li>
+            <li>Blocked, failed or missing sources never verify anything. Non-response is not proof of absence.</li>
+          </ul>
+        </Card>
+        <Card title="Economics (engine econ-1.0.0)">
+          <ul className="space-y-1.5 font-mono text-xs text-ink-2">
+            <li>revenue = paying customers x monthly price</li>
+            <li>contribution = revenue - customers x variable cost</li>
+            <li>operating result = contribution - fixed costs - capacity steps</li>
+            <li>break-even customers = ceil(fixed / (price - variable)) if positive</li>
+            <li>LTV = ARPA x contribution margin / monthly churn (rough heuristic)</li>
+            <li>runway = cash / month-1 net burn, only when burning</li>
+            <li>USD = local / (1 USD = X local), nominal dated FX only</li>
+          </ul>
+          <p className="mt-3 text-xs text-muted">Decimal arithmetic, 28 significant digits, half-even rounding to cents each month. Python and TypeScript implementations are checked against shared golden fixtures.</p>
+        </Card>
+        <Card title="Readiness rubric (readiness-1.0.0)">
+          <table className="data-table"><caption>score = sum(weight x level / 4) over dimensions with verified or estimated evidence. Below 60% coverage the score is Not scorable.</caption><thead><tr><th scope="col">Dimension</th><th scope="col" className="num">Weight</th></tr></thead><tbody>{DIMENSIONS.map(([k, l, w]) => <tr key={k}><td>{l}</td><td className="num">{w}</td></tr>)}</tbody></table>
+        </Card>
+        <Card title="Model agreement">
+          <p className="font-mono text-xs text-ink-2">agreement = agreed supported material weight / reviewed supported material weight</p>
+          <p className="mt-1 font-mono text-xs text-ink-2">coverage = reviewed supported material weight / total material weight</p>
+          <p className="mt-3 text-sm text-ink-2">ALIGNED requires two genuinely different model families, coverage of at least 80%, agreement of at least 90% and no critical dissent. A skeptic from a primary reviewer&apos;s family is not counted as a vote. After two rounds, unresolved disagreement is CONTESTED. Agreement is not correctness and not venture success odds.</p>
+        </Card>
+        <Card title="Decision gate (gate-1.0.0)">
+          <ol className="list-decimal space-y-1.5 pl-5 text-sm text-ink-2">
+            <li>Critical legal or safety issue: hold and explain.</li>
+            <li>Material evidence gaps: INSUFFICIENT_EVIDENCE, or EXPERIMENT if a viable test is defined.</li>
+            <li>Fatal verified contradiction: STOP. Negative unit contribution: PIVOT.</li>
+            <li>Open material hypotheses: EXPERIMENT.</li>
+            <li>BUILD only if readiness meets the stage threshold, confidence is not LOW or UNKNOWN, the board is ALIGNED with no critical dissent, and an experiment has a CONFIRMED successful outcome.</li>
+          </ol>
+        </Card>
+        <Card title="Forecasts">
+          <p className="text-sm text-ink-2">Events are observable and date-bounded with a denominator and evidence standard. Versions are hash-chained (SHA-256 over canonical JSON) and append-only; PostgreSQL triggers reject UPDATE and DELETE. Outcomes are separate records. Probabilities are UNCALIBRATED. Brier score and log loss exist only as engineering checks on synthetic fixtures.</p>
+        </Card>
+        <Card title="Data sources">
+          <p className="text-sm text-ink-2">World Bank Indicators API v2 (keyless, CC BY 4.0) for exchange rates, PPP conversion factors, income, population, Internet use and account ownership in the US and Bangladesh. The ICP benchmark cycle is 2021; later PPP years are extrapolations. Other adapters (FRED, Census, BLS, IMF, Bangladesh government data) are optional or not yet configured and are shown as missing rather than guessed.</p>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+export function About() {
+  return (
+    <div className="max-w-3xl space-y-6">
+      <SectionHeader eyebrow="About" title="Venture Decision OS">An evidence-first workbench for founders and product builders evaluating ventures across the United States and Bangladesh.</SectionHeader>
+      <Card title="What is real and what is not">
+        <ul className="list-disc space-y-1.5 pl-5 text-sm text-ink-2">
+          <li>The three sample ventures (ClinicFlow, Shonar Budget, AuditBridge) are fictional. Their internal assumptions are simulated.</li>
+          <li>Official indicators come from a real World Bank API snapshot with its retrieval date, period and SHA-256 digest.</li>
+          <li>Competitors are unnamed mock archetypes without pricing.</li>
+          <li>Review rounds in the demo are authored synthetic fixtures. No model generated them.</li>
+          <li>Forecast outcomes in the demo are illustrative, never observed production evidence.</li>
+          <li>There are no surveys, outreach, payments, accounts or analytics.</li>
+        </ul>
+      </Card>
+      <Card title="Two runtime modes">
+        <p className="text-sm text-ink-2">Local full mode runs Next.js against a FastAPI backend with PostgreSQL, a durable research job worker, SSRF-hardened source ingestion and optional Ollama or opt-in hosted reviewers. The public demo is a static export that runs the same deterministic engines in TypeScript and keeps changes in browser storage.</p>
+      </Card>
+      <p className="text-xs text-muted">Not financial, legal or investment advice. Working product name; not trademark-cleared.</p>
+    </div>
+  );
+}

@@ -1,0 +1,58 @@
+"use client";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter, useSearchParams, usePathname } from "next/navigation";
+import { useEffect, useMemo } from "react";
+import { getGateway } from "@/lib/gateway-factory";
+
+const LAST = "vdos.lastVenture";
+
+export function useVentureList() {
+  return useQuery({ queryKey: ["ventures"], queryFn: () => getGateway().listVentures() });
+}
+
+/** Selected venture comes from ?venture=<id>; falls back to the last one used, then the first. */
+export function useVentureId(): string | null {
+  const params = useSearchParams();
+  const list = useVentureList();
+  const fromUrl = params.get("venture");
+  const id = useMemo(() => {
+    if (fromUrl) return fromUrl;
+    let last: string | null = null;
+    try { last = localStorage.getItem(LAST); } catch { /* ignore */ }
+    const ids = list.data?.map((v) => v.id) ?? [];
+    if (last && ids.includes(last)) return last;
+    return ids[0] ?? null;
+  }, [fromUrl, list.data]);
+  useEffect(() => { if (id) try { localStorage.setItem(LAST, id); } catch { /* ignore */ } }, [id]);
+  return id;
+}
+
+export function useSelectVenture() {
+  const router = useRouter();
+  const path = usePathname();
+  return (id: string) => router.push(`${path}?venture=${encodeURIComponent(id)}`);
+}
+
+export function useVenture(id: string | null) {
+  return useQuery({ queryKey: ["venture", id], queryFn: () => getGateway().getVenture(id!), enabled: Boolean(id) });
+}
+export function useEvaluation(id: string | null) {
+  return useQuery({ queryKey: ["evaluation", id], queryFn: () => getGateway().evaluate(id!), enabled: Boolean(id) });
+}
+export function useEvidence() {
+  return useQuery({ queryKey: ["evidence"], queryFn: () => getGateway().evidence(), staleTime: 60_000 });
+}
+export function useCapabilities() {
+  return useQuery({ queryKey: ["capabilities"], queryFn: () => getGateway().capabilities(), staleTime: 30_000 });
+}
+
+/** Mutation that refreshes the venture aggregate and its evaluation afterwards. */
+export function useVentureMutation<TArgs, TOut>(ventureId: string | null, fn: (args: TArgs) => Promise<TOut>) {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: fn,
+    onSuccess: async () => {
+      await Promise.all([qc.invalidateQueries({ queryKey: ["venture", ventureId] }), qc.invalidateQueries({ queryKey: ["evaluation", ventureId] }), qc.invalidateQueries({ queryKey: ["ventures"] })]);
+    },
+  });
+}
