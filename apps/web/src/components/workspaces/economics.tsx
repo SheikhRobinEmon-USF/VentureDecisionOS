@@ -1,10 +1,12 @@
 "use client";
 import { useQueries, useQuery } from "@tanstack/react-query";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { D, type Evidence, type Venture } from "@vdos/domain";
 import { getGateway } from "@/lib/gateway-factory";
 import { fmtMoney, fmtNum, fmtPct } from "@/lib/format";
 import { WithVenture } from "../page";
+import { Chart } from "../chart";
+import { CountryMap, IndexedBars, MAP_INDICATORS } from "../viz";
 import { Card, DatasetVintageTag, ErrorState, Field, LabelTag, Loading, Notice, SectionHeader, SourceChip, Stat } from "../ui";
 
 const ROWS: { code: string; label: string; dp: number }[] = [
@@ -77,6 +79,7 @@ function FxVsPpp({ obs }: { obs: Evidence[] }) {
               <Stat label="Billing conversion (nominal FX)" value={fmtMoney(calc.billing, "BDT", 2)} sub={`1 USD = ${fmtNum(fxRate, 4)} BDT. This is what a customer is charged.`} tone="amber" />
               <Stat label="PPP price-level equivalent" value={calc.pppEq ? fmtMoney(calc.pppEq, "BDT", 2) : "missing"} sub="Context only. Never used to convert billable cash." />
             </div>
+            <FxPppBars billing={calc.billing} ppp={calc.pppEq} />
             <Notice tone="info" title="Why the two numbers differ">
               PPP compares local purchasing power and price levels ({ppp?.period ?? "n/a"}, {ppp?.indicator ?? "missing"}). The ratio PPP / FX is about <b className="font-mono">{calc.level ? fmtPct(calc.level, 1) : "n/a"}</b>, meaning a basket of household goods costs roughly that share of its US price at market exchange rates. That does not tell you what a Bangladeshi business buyer will pay for software. B2B willingness to pay needs actual buyer evidence.
             </Notice>
@@ -85,6 +88,14 @@ function FxVsPpp({ obs }: { obs: Evidence[] }) {
       </div>
     </div>
   );
+}
+
+const FX_CATS = ["Billing (nominal FX)", "PPP price-level equivalent"];
+const roundFmt = (n: number) => fmtNum(String(Math.round(n)), 0);
+
+function FxPppBars({ billing, ppp }: { billing: string; ppp: string | null }) {
+  const series = useMemo(() => [{ name: "BDT per month", kind: "bar" as const, data: [Number(billing), ppp ? Number(ppp) : null], color: "var(--series-1)" }], [billing, ppp]);
+  return <Chart horizontal height={120} categories={FX_CATS} series={series} yFormatter={roundFmt} label={`Same USD price in BDT: billing ${billing}, PPP equivalent ${ppp ?? "missing"}.`} />;
 }
 
 function UnitEconomics({ v }: { v: Venture }) {
@@ -145,6 +156,7 @@ function Provenance({ v }: { v: Venture }) {
 
 function Inner({ v }: { v: Venture }) {
   const [sel, setSel] = useState<string>(v.countries.length > 1 ? "BOTH" : v.countries[0]);
+  const [mapCode, setMapCode] = useState<string>("IT.NET.USER.ZS");
   const countries = sel === "BOTH" ? ["US", "BD"] : [sel];
   const ind = useQuery({ queryKey: ["indicators", "US,BD"], queryFn: () => getGateway().indicators(["US", "BD"]) });
   return (
@@ -156,6 +168,18 @@ function Inner({ v }: { v: Venture }) {
         {[["BOTH", "US and Bangladesh"], ["US", "United States"], ["BD", "Bangladesh"]].map(([k, l]) => (
           <button key={k} type="button" role="radio" aria-checked={sel === k} onClick={() => setSel(k)} className={`rounded-lg border px-3 py-1.5 text-sm font-semibold ${sel === k ? "border-amber bg-amber-soft text-amber" : "border-line text-muted"}`}>{l}</button>
         ))}
+      </div>
+      <div className="grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
+        <Card title="Where the evidence comes from" eyebrow="Map, World Bank snapshot" actions={
+          <div className="w-56"><label htmlFor="map-ind" className="sr-only">Indicator shown on the map</label><select id="map-ind" className="field py-1.5! text-xs!" value={mapCode} onChange={(e) => setMapCode(e.target.value)}>{MAP_INDICATORS.map((m) => <option key={m.code} value={m.code}>{m.label}</option>)}</select></div>
+        }>
+          {ind.data ? <CountryMap obs={ind.data.observations} code={mapCode} /> : <div className="min-h-[340px]"><Loading /></div>}
+          <p className="mt-2 text-xs text-muted">Only the United States and Bangladesh are in this snapshot; every other country is shown as no data, not zero.</p>
+        </Card>
+        <Card title="Bangladesh relative to the US" eyebrow="Index, US = 100">
+          {ind.data ? <IndexedBars obs={ind.data.observations} /> : <div className="min-h-[230px]"><Loading /></div>}
+          <p className="mt-2 text-xs text-muted">Shares are compared directly; per-capita income uses current USD and PPP international dollars respectively. Same source, same vintage.</p>
+        </Card>
       </div>
       <Card title="Country comparison" eyebrow="Official indicators">
         {ind.isLoading ? <div className="min-h-[34rem]"><Loading /></div> : ind.isError ? <ErrorState error={ind.error} retry={() => ind.refetch()} /> : <><CountryPairComparison obs={ind.data!.observations} countries={countries} v={v} /><p className="mt-2 text-xs text-muted">{ind.data!.note} The ICP benchmark cycle is 2021; later PPP years are World Bank extrapolations.</p></>}

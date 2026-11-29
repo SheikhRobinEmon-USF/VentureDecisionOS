@@ -9,7 +9,7 @@ export function cx(...c: (string | false | null | undefined)[]) { return c.filte
 
 const STATE_STYLE: Record<string, { cls: string; icon: ReactNode; label: string; hint: string }> = {
   VERIFIED: { cls: "bg-verified-soft text-verified", icon: <BadgeCheck size={13} aria-hidden />, label: "Verified", hint: "Quote, number, period and geography checked against an immutable snapshot" },
-  ESTIMATED: { cls: "bg-mineral-soft text-mineral", icon: <Calculator size={13} aria-hidden />, label: "Derived estimate", hint: "Deterministic calculation from verified inputs" },
+  ESTIMATED: { cls: "bg-[color-mix(in_oklch,var(--state-estimated)_20%,transparent)] text-[var(--state-estimated)]", icon: <Calculator size={13} aria-hidden />, label: "Derived estimate", hint: "Deterministic calculation from verified inputs" },
   HYPOTHESIS: { cls: "bg-hypothesis-soft text-hypothesis", icon: <Sparkles size={13} aria-hidden />, label: "Hypothesis", hint: "Untested proposition; not evidence" },
   UNVERIFIED: { cls: "bg-unverified-soft text-unverified", icon: <CircleHelp size={13} aria-hidden />, label: "Unverified", hint: "Source missing, inaccessible or inadequate" },
   CONTRADICTED: { cls: "bg-contradicted-soft text-contradicted", icon: <CircleX size={13} aria-hidden />, label: "Contradicted", hint: "Incompatible with verified evidence" },

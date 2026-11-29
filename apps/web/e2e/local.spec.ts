@@ -74,7 +74,7 @@ test("local golden walkthrough: venture, evidence, research, review, economics, 
   await expect(page.getByText(/Hash chain verified in your browser \(2 versions\)/)).toBeVisible();
   await page.getByText("Record an outcome", { exact: true }).click();
   await page.getByRole("button", { name: "Record outcome" }).click();
-  await expect(page.getByText("Outcome recorded")).toBeVisible();
+  await expect(page.getByText("Outcome recorded", { exact: true }).first()).toBeVisible();
 
   // Decision and export.
   await page.goto(`/decision/?venture=${vid}`);

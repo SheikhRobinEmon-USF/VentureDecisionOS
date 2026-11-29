@@ -1,12 +1,13 @@
 "use client";
 import { GitBranch, RotateCcw, Save } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { runScenario, ScenarioError, SENSITIVITY_DRIVERS, sensitivityFor, sortSensitivity, type ScenarioInputs, type ScenarioResult, type SensitivityEntry, type Venture } from "@vdos/domain";
 import { useVentureMutation } from "@/hooks/data";
 import { getGateway } from "@/lib/gateway-factory";
 import { fmtMoney, fmtNum, fmtPct, human } from "@/lib/format";
 import { Chart } from "../chart";
 import { WithVenture } from "../page";
+import { CashChart, CustomersChart, FlowsChart } from "../viz";
 import { Card, Field, LabelTag, Notice, SectionHeader, Stat } from "../ui";
 
 type NumKey = "price_per_customer_monthly" | "variable_cost_per_customer_monthly" | "fixed_costs_monthly" | "cac_per_new_customer" | "new_customers_per_month" | "new_customer_growth_rate_monthly" | "monthly_churn_rate" | "starting_cash" | "starting_customers";
@@ -59,16 +60,11 @@ function useSensitivity(inputs: ScenarioInputs, baseEndingCash: string): Sensiti
 
 function Results({ r, currency, inputs }: { r: ScenarioResult; currency: string; inputs: ScenarioInputs }) {
   const s = r.summary;
-  const cats = useMemo(() => r.rows.map((x) => `M${x.month}`), [r]);
-  const series = useMemo(() => [
-    { name: "Revenue", kind: "bar" as const, data: r.rows.map((x) => Number(x.revenue)), color: "var(--mineral)" },
-    { name: "Operating result", kind: "bar" as const, data: r.rows.map((x) => Number(x.operating_result)), color: "var(--hypothesis)" },
-    { name: "Cash balance", data: r.rows.map((x) => Number(x.cash_end)), color: "var(--amber)", area: true },
-  ], [r]);
   const computedSens = useSensitivity(inputs, r.summary.ending_cash);
   const sens = useMemo(() => computedSens ?? [], [computedSens]);
-  const sensSeries = useMemo(() => [{ name: "Ending-cash swing for +/-20%", kind: "bar" as const, data: sens.map((x) => Number(x.ending_cash_swing)), color: "var(--amber)" }], [sens]);
-  const fmt = (v: number) => fmtNum(String(Math.round(v)), 0);
+  const sensSeries = useMemo(() => [{ name: "Ending-cash swing for +/-20%", kind: "bar" as const, data: sens.map((x) => Number(x.ending_cash_swing)), color: "var(--series-1)" }], [sens]);
+  const sensCats = useMemo(() => sens.map((x) => human(x.driver).replace(" monthly", "")), [sens]);
+  const fmt = useCallback((v: number) => fmtNum(String(Math.round(v)), 0), []);
   return (
     <div className="space-y-6">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
@@ -81,7 +77,12 @@ function Results({ r, currency, inputs }: { r: ScenarioResult; currency: string;
       {s.cash_out_month ? <Notice tone="bad" title={`Cash runs out in month ${s.cash_out_month}`}>Under these simulated assumptions the balance goes negative. Raise cash, cut burn or change the plan.</Notice> : null}
       {s.scaling_breakpoints.length ? <Notice tone="warn" title="Capacity breakpoints">{s.scaling_breakpoints.map((b) => <p key={b.month}>Month {b.month}: at {fmtNum(b.customers, 1)} customers the step cost rises to {fmtMoney(b.step_costs, currency)} / month ({b.step_units} step{b.step_units > 1 ? "s" : ""}).</p>)}<p className="mt-1 text-xs">Breakpoints come from the stated capacity rule, not from observed data.</p></Notice> : null}
       <Card title={`${r.months}-month projection`} eyebrow={`${currency}, nominal`}>
-        <Chart label={`Monthly revenue, operating result and cash balance over ${r.months} months. The same numbers are in the table below.`} categories={cats} series={series} yFormatter={fmt} />
+        <div className="grid gap-6 lg:grid-cols-2">
+          <div><p className="eyebrow mb-2">Cash balance</p><CashChart rows={r.rows} currency={currency} /></div>
+          <div><p className="eyebrow mb-2">Customers: base, new and churned</p><CustomersChart rows={r.rows} /></div>
+        </div>
+        <p className="eyebrow mt-6 mb-2">Revenue against stacked costs</p>
+        <FlowsChart rows={r.rows} currency={currency} />
         <details className="mt-4">
           <summary className="cursor-pointer text-sm font-semibold text-amber">Monthly table</summary>
           <div className="mt-3 max-h-[28rem] overflow-auto" tabIndex={0} role="region" aria-label="Monthly table, scrollable">
@@ -96,7 +97,7 @@ function Results({ r, currency, inputs }: { r: ScenarioResult; currency: string;
       <Card title="Sensitivity" eyebrow="Each driver at 80% and 120%">
         {!computedSens ? <p role="status" className="mb-3 text-xs text-muted">Computing sensitivity…</p> : null}
         <div className="grid gap-6 lg:grid-cols-2">
-          <Chart horizontal height={260} label="Ending-cash swing by driver; detail in the adjacent table" categories={sens.map((x) => human(x.driver).replace(" monthly", ""))} series={sensSeries} yFormatter={fmt} />
+          <Chart horizontal height={260} label="Ending-cash swing by driver; detail in the adjacent table" categories={sensCats} series={sensSeries} yFormatter={fmt} />
           <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table"><table className="data-table">
             <caption>Ending cash when one driver moves 20% down or up, others fixed.</caption>
             <thead><tr><th scope="col">Driver</th><th scope="col" className="num">at 80%</th><th scope="col" className="num">at 120%</th><th scope="col" className="num">Swing</th></tr></thead>

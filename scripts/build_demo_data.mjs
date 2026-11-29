@@ -16,4 +16,7 @@ mkdirSync(out, { recursive: true });
 writeFileSync(join(out, "seed.json"), raw);
 const manifest = { schema_version: seed.schema_version, generated_at: seed.generated_at, sha256: createHash("sha256").update(raw).digest("hex"), ventures: seed.ventures.map((v) => v.id) };
 writeFileSync(join(out, "manifest.json"), JSON.stringify(manifest, null, 1));
+// World geometry (Natural Earth via world-atlas, ISC) for the Economics Lab map; loaded only on that page.
+mkdirSync(join(root, "apps/web/public/geo"), { recursive: true });
+writeFileSync(join(root, "apps/web/public/geo/countries-110m.json"), readFileSync(join(root, "apps/web/node_modules/world-atlas/countries-110m.json")));
 console.log(`demo-data: ${manifest.ventures.length} ventures, sha256 ${manifest.sha256.slice(0, 12)}`);

@@ -11,6 +11,7 @@ import { getGateway } from "@/lib/gateway-factory";
 import type { ResearchRun } from "@/lib/gateway";
 import { useDrawer } from "@/providers/app-providers";
 import { WithVenture } from "../page";
+import { ClaimMixDonut, ClaimTreemap } from "../viz";
 import { Card, ClaimStatus, EmptyState, Field, LabelTag, Notice, SectionHeader, SourceChip, Stat, cx } from "../ui";
 
 const STATES = ["ALL", "VERIFIED", "ESTIMATED", "HYPOTHESIS", "UNVERIFIED", "CONTRADICTED", "MISSING"];
@@ -169,6 +170,13 @@ function Overview({ v }: { v: Venture }) {
         <Stat label="Hypotheses" value={by("HYPOTHESIS")} />
         <Stat label="Contradicted" value={by("CONTRADICTED")} tone={by("CONTRADICTED") ? "bad" : undefined} />
         <Stat label="Material supported" value={`${supported.length}/${material.length}`} tone="amber" sub="material claims verified or estimated" />
+      </div>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
+        <Card title="Verification mix" eyebrow="Donut"><ClaimMixDonut claims={v.claims} /></Card>
+        <Card title="Where the weight sits" eyebrow="Treemap, area = materiality weight">
+          <ClaimTreemap claims={v.claims} height={260} />
+          <p className="mt-2 text-xs text-muted">Faded tiles are context claims (weight 1, not material). Hover a tile for the claim text; the Claims tab lists every claim.</p>
+        </Card>
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title="What the evidence says" eyebrow="Verified or estimated">

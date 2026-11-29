@@ -8,6 +8,7 @@ import { fmtDate, fmtPct, human } from "@/lib/format";
 import { getGateway } from "@/lib/gateway-factory";
 import { useDrawer } from "@/providers/app-providers";
 import { WithVenture } from "../page";
+import { Meter, VerdictHeatmap } from "../viz";
 import { Card, ClaimStatus, EmptyState, Loading, ModelRunBadge, Notice, Pill, SectionHeader, Stat, cx } from "../ui";
 
 const VERDICT_TONE: Record<string, string> = { SUPPORTED: "text-verified", NOT_SUPPORTED: "text-contradicted", CONTESTED: "text-contradicted", UNCLEAR: "text-unverified" };
@@ -154,6 +155,16 @@ function ReviewInner({ v }: { v: Venture }) {
           {r ? (
             <>
               <Metrics r={r} />
+              <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
+                <Card title="Against the quality bar" eyebrow="Meters">
+                  <div className="space-y-5">
+                    <Meter label="Agreement on supported material claims" value={r.metrics.agreement_ratio} limit={r.metrics.agreement_target} limitLabel={`Amber tick: ${Number(r.metrics.agreement_target) * 100}% target. A quality signal, never forced.`} />
+                    <Meter label="Material coverage" value={r.metrics.coverage_ratio} limit="0.80" limitLabel="Amber tick: 80% minimum coverage before the board can be ALIGNED." />
+                    <p className="text-xs text-muted">High agreement on low coverage means little: in this round the reviewers compared {r.metrics.claims.filter((c) => c.a && c.b).length} of {r.metrics.claims.length} material claims.</p>
+                  </div>
+                </Card>
+                <Card title="Verdict heat map" eyebrow="Material claims by reviewer">{r.metrics.claims.length ? <VerdictHeatmap m={r.metrics} /> : <p className="text-sm text-muted">No material claims in this bundle.</p>}</Card>
+              </div>
               <CriticalDissentPanel r={r} v={v} />
               <Card title="Support matrix" eyebrow="Material claims"><Matrix r={r} v={v} /></Card>
               <Card title="Side by side reviewers" eyebrow="Raw outputs after audit"><Reviewers round={round} r={r} /></Card>

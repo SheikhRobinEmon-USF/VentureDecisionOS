@@ -41,6 +41,28 @@
   --missing-soft: oklch(0.27 0.02 262);
   --focus: oklch(0.82 0.14 76);
   --shadow: 0 1px 0 oklch(1 0 0 / 0.03) inset, 0 18px 40px -24px oklch(0 0 0 / 0.7);
+  /* Chart tokens: validated with the dataviz palette checks against this surface (#121927). */
+  --chart-ink: #efefef;
+  --chart-ink-2: #9c9c9c;
+  --chart-grid: #2a3142;
+  --chart-axis: #475066;
+  --chart-gap: #121927;
+  --state-verified: #0aac23;
+  --state-estimated: #338ced;
+  --state-unverified: #d28e05;
+  --state-hypothesis: #9887ef;
+  --state-contradicted: #eb6263;
+  --state-missing: #7d8390;
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --seq-1: #0f4a96;
+  --seq-2: #1b64be;
+  --seq-3: #257de0;
+  --seq-4: #519ced;
+  --seq-5: #84b9f3;
+  --seq-6: #b6d5f8;
+  --geo-land: #2a3142;
 }
 
 [data-theme="paper"] {
@@ -73,6 +95,27 @@
   --missing-soft: oklch(0.94 0.01 262);
   --focus: oklch(0.5 0.14 62);
   --shadow: 0 1px 0 oklch(0.2 0.02 262 / 0.04), 0 10px 30px -18px oklch(0.2 0.03 262 / 0.25);
+  --chart-ink: #191919;
+  --chart-ink-2: #666666;
+  --chart-grid: #e7e7e7;
+  --chart-axis: #c2c2c2;
+  --chart-gap: #fefdfb;
+  --state-verified: #008a17;
+  --state-estimated: #257de0;
+  --state-unverified: #f2a600;
+  --state-hypothesis: #6a4ce2;
+  --state-contradicted: #ec4647;
+  --state-missing: #8a8f98;
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --seq-1: #cce3fd;
+  --seq-2: #9dc8f7;
+  --seq-3: #6aabf1;
+  --seq-4: #338ced;
+  --seq-5: #2370cd;
+  --seq-6: #0f4a96;
+  --geo-land: #e9e6df;
 }
 
 @theme inline {

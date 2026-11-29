@@ -8,6 +8,7 @@ import { fmtDate, fmtPct, human } from "@/lib/format";
 import { getGateway } from "@/lib/gateway-factory";
 import { useDrawer } from "@/providers/app-providers";
 import { WithVenture } from "../page";
+import { FactorBars, ReadinessRadar } from "../viz";
 import { Card, ClaimStatus, Field, Loading, Notice, Pill, SectionHeader, Stat, cx } from "../ui";
 import { DecisionBadge } from "./decision-parts";
 
@@ -48,6 +49,13 @@ function Rubric({ v, ev, draft, setDraft }: { v: Venture; ev: VentureEvaluation;
         <Stat label="Evidence coverage" value={fmtPct(r.coverage, 0)} sub={`threshold ${fmtPct(r.coverage_threshold, 0)}`} />
         <Stat label="Confidence" value={ev.confidence.level} sub={ev.confidence.value ? `composite ${ev.confidence.value}` : ev.confidence.note} tone={ev.confidence.level === "LOW" || ev.confidence.level === "UNKNOWN" ? "warn" : "mineral"} />
         <Stat label="Success probability" value="not computed" sub="No P0 success probability exists by design" />
+      </div>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
+        <ReadinessRadar r={r} />
+        <div className="space-y-2 text-sm text-ink-2">
+          <p>The dashed outline is the level each dimension was given. The filled shape is what the rubric actually counts: only dimensions backed by verified or estimated evidence.</p>
+          <p>The gap between the two is the evidence still missing. A score appears only once counted dimensions cover {Number(r.coverage_threshold) * 100}% of the weight.</p>
+        </div>
       </div>
       <div role="meter" aria-label="Evidence coverage" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Number(r.coverage) * 100)} className="relative h-2 overflow-hidden rounded-full bg-surface-3">
         <div className="h-full bg-mineral" style={{ width: `${Number(r.coverage) * 100}%` }} />
@@ -177,6 +185,7 @@ function Inner({ v }: { v: Venture }) {
       <Card title="Readiness rubric" eyebrow="Explainable, not predictive"><Rubric v={v} ev={ev} draft={draft} setDraft={setDraft} /></Card>
       <div className="grid gap-6 lg:grid-cols-3">
         <Card title="Evidence confidence" eyebrow={ev.confidence.version}>
+          {ev.confidence.factors.length ? <FactorBars c={ev.confidence} /> : null}
           <table className="data-table"><caption>{ev.confidence.note}</caption><thead><tr><th scope="col">Factor</th><th scope="col" className="num">Weight</th><th scope="col" className="num">Value</th></tr></thead><tbody>{ev.confidence.factors.map((f) => <tr key={f.key}><td>{human(f.key)}</td><td className="num">{f.weight}</td><td className="num">{f.value}</td></tr>)}</tbody></table>
           {!ev.confidence.factors.length ? <p className="text-sm text-muted">UNKNOWN: {ev.confidence.note}</p> : null}
         </Card>

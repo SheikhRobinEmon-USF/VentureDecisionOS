@@ -48,7 +48,10 @@
 Accessibility and best-practice targets are met. The performance target (90) is met on the landing page only. Workspaces render on the client after loading the seed JSON and running the engines; under 4x CPU throttling LCP is about 3.7 s (Simulator 5 s, TBT 720 ms from decimal-heavy sensitivity runs and the chart). Next steps: prerender seeded workspace content at build time, move sensitivity into a Web Worker, and split the seed JSON per venture.
 
 ## Screenshots
-`docs/screenshots/01-landing.png` to `09-mobile-decision.png` (desktop 1440 px at 2x, mobile 390 px).
+`docs/screenshots/01-landing.png` to `09-mobile-decision.png` (desktop 1440 px at 2x, mobile 390 px); `10` to `15` show the chart layer.
+
+## Data visualization (added 2026-11-29)
+Donut, treemap, heat maps, world map, index bars, area, stacked bars, step line, radar and meters across all seven workspaces; palette validated in both themes; no horizontal overflow at 375 px; axe scans clean; 14/14 E2E pass after the change. Lighthouse was not re-measured after adding charts; expect the chart pages to be somewhat heavier (ECharts loads lazily per page).
 
 ## Not done or not verifiable here
 - **Real Ollama review:** Ollama's install and model hosts were unreachable from the build sandbox. Adapters are tested against protocol-faithful mocks. To verify: `ollama pull qwen3:4b`, set `OLLAMA_MARKET_MODEL`, run a review round and `scripts/model_eval.py --ollama qwen3:4b`.

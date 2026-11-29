@@ -11,6 +11,7 @@ import { GatewayError, type IdeaSuggestion, type VentureInput } from "@/lib/gate
 import { useQueryClient } from "@tanstack/react-query";
 import { Card, Field, LabelTag, Notice, SectionHeader } from "../ui";
 import { DecisionBadge } from "./decision-parts";
+import { StateHeatmap } from "../viz";
 
 /** Authored idea prompts. Explicitly hypothetical; none is a validated opportunity. */
 const CATALOG: (VentureInput & { why: string })[] = [
@@ -167,6 +168,11 @@ export function IdeasWorkspace() {
           </table>
         </div>
       </Card>
+      {ventures.every((q) => q.data) && ventures.length ? (
+        <Card title="Evidence profile by venture" eyebrow="Heat map, claim counts by state">
+          <StateHeatmap rows={ventures.map((q) => ({ name: q.data!.name, claims: q.data!.claims }))} />
+        </Card>
+      ) : null}
       <Card title="Authored idea prompts" eyebrow="Hypothetical catalog">
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {CATALOG.map((c) => (

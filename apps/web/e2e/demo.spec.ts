@@ -115,7 +115,7 @@ test("validation: locked forecasts reject edits; successors chain; outcomes are 
   await expect(page.getByText(/Hash chain verified in your browser \(2 versions\)/)).toBeVisible();
   await page.getByText("Record an outcome", { exact: true }).click();
   await page.getByRole("button", { name: "Record outcome" }).click();
-  await expect(page.getByText("Outcome recorded")).toBeVisible();
+  await expect(page.getByText("Outcome recorded", { exact: true }).first()).toBeVisible();
   await expect(page.locator("li", { hasText: "Illustrative entry on fictional data." }).getByText("Simulated")).toBeVisible();
 });
 

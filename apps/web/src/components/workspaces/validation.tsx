@@ -9,6 +9,7 @@ import { fmtDate, human } from "@/lib/format";
 import { getGateway } from "@/lib/gateway-factory";
 import type { EventInput, ExperimentInput, LockInput } from "@/lib/gateway";
 import { WithVenture } from "../page";
+import { ForecastLine } from "../viz";
 import { Card, EmptyState, Field, LabelTag, Notice, Pill, SectionHeader, cx } from "../ui";
 
 const OUTCOME_LEGEND: [string, string][] = [["CONFIRMED", "Verified with the stated evidence standard"], ["SELF_REPORTED", "Reported without independent evidence"], ["DISPUTED", "Conflicting evidence"], ["PENDING", "Deadline not reached"], ["EXPIRED", "Deadline passed, event did not occur"], ["MISSING", "Deadline passed, no follow-up recorded"]];
@@ -141,7 +142,10 @@ function ForecastCard({ v, f }: { v: Venture; f: Forecast }) {
         {([["Outcome definition", f.event.outcome_definition], ["Denominator", f.event.denominator], ["Window", `${f.event.start_date} to ${f.event.deadline} (${f.event.geography})`], ["Evaluator", f.event.evaluator], ["Evidence standard", f.event.evidence_standard]] as const).map(([k, val]) => <div key={k}><dt className="text-xs text-muted">{k}</dt><dd className="text-ink">{val}</dd></div>)}
       </dl>
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
-        <ForecastVersionTimeline f={f} />
+        <div className="space-y-4">
+          {f.versions.length ? <div><p className="eyebrow mb-1">Probability by locked version (uncalibrated)</p><ForecastLine versions={f.versions} /></div> : null}
+          <ForecastVersionTimeline f={f} />
+        </div>
         <div className="space-y-4">
           <div>
             <p className="eyebrow mb-2">Outcomes (separate records)</p>

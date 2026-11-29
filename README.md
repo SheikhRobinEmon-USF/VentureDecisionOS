@@ -6,6 +6,12 @@ An evidence-first venture research workbench. Give it a business idea, a market 
 
 ![Landing](docs/screenshots/01-landing.png)
 
+| Research: verification donut and treemap | Economics: map and US = 100 index |
+| --- | --- |
+| ![Research charts](docs/screenshots/10-charts-research.png) | ![Economics map](docs/screenshots/11-charts-economics-map.png) |
+| **Review: verdict heat map** | **Simulator: cash, customers, stacked costs** |
+| ![Review heat map](docs/screenshots/12-charts-review-heatmap.png) | ![Simulator charts](docs/screenshots/13-charts-simulator.png) |
+
 ## What is real and what is not
 
 | Item | Status |
