@@ -1,10 +1,40 @@
 "use client";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter, useSearchParams, usePathname } from "next/navigation";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, useSyncExternalStore } from "react";
 import { getGateway } from "@/lib/gateway-factory";
 
 const LAST = "vdos.lastVenture";
+const RECENT = "vdos.recentVentures";
+const recentListeners = new Set<() => void>();
+let recentCache: string | null = null;
+
+/** Per-browser "last opened" times, used to order the ventures list like a chat history. */
+function readRecentRaw(): string {
+  if (recentCache !== null) return recentCache;
+  try { recentCache = localStorage.getItem(RECENT) ?? "{}"; } catch { recentCache = "{}"; }
+  return recentCache;
+}
+export function touchVenture(id: string) {
+  let map: Record<string, number> = {};
+  try { map = JSON.parse(readRecentRaw()); } catch { map = {}; }
+  map[id] = Date.now();
+  recentCache = JSON.stringify(map);
+  try { localStorage.setItem(RECENT, recentCache); } catch { /* storage unavailable: ordering lasts for this page */ }
+  recentListeners.forEach((l) => l());
+}
+export function forgetVenture(id: string) {
+  let map: Record<string, number> = {};
+  try { map = JSON.parse(readRecentRaw()); } catch { map = {}; }
+  delete map[id];
+  recentCache = JSON.stringify(map);
+  try { localStorage.setItem(RECENT, recentCache); } catch { /* ignore */ }
+  recentListeners.forEach((l) => l());
+}
+export function useRecentVentures(): Record<string, number> {
+  const raw = useSyncExternalStore((l) => { recentListeners.add(l); return () => recentListeners.delete(l); }, readRecentRaw, () => "{}");
+  return useMemo(() => { try { return JSON.parse(raw) as Record<string, number>; } catch { return {}; } }, [raw]);
+}
 
 export function useVentureList() {
   return useQuery({ queryKey: ["ventures"], queryFn: () => getGateway().listVentures() });
@@ -23,7 +53,11 @@ export function useVentureId(): string | null {
     if (last && ids.includes(last)) return last;
     return ids[0] ?? null;
   }, [fromUrl, list.data]);
-  useEffect(() => { if (id) try { localStorage.setItem(LAST, id); } catch { /* ignore */ } }, [id]);
+  useEffect(() => {
+    if (!id) return;
+    try { localStorage.setItem(LAST, id); } catch { /* ignore */ }
+    touchVenture(id);
+  }, [id]);
   return id;
 }
 

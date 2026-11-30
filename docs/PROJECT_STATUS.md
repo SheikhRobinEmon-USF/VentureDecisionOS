@@ -50,6 +50,9 @@ Accessibility and best-practice targets are met. The performance target (90) is 
 ## Screenshots
 `docs/screenshots/01-landing.png` to `09-mobile-decision.png` (desktop 1440 px at 2x, mobile 390 px); `10` to `15` show the chart layer.
 
+## Multiple ventures (added 2026-11-30)
+Sidebar ventures list with New venture dialog, recent ordering, search, rename and delete, in demo and local modes. E2E: 16/16 pass, including isolation between ventures and PostgreSQL persistence.
+
 ## Data visualization (added 2026-11-29)
 Donut, treemap, heat maps, world map, index bars, area, stacked bars, step line, radar and meters across all seven workspaces; palette validated in both themes; no horizontal overflow at 375 px; axe scans clean; 14/14 E2E pass after the change. Lighthouse was not re-measured after adding charts; expect the chart pages to be somewhat heavier (ECharts loads lazily per page).
 

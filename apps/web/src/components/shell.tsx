@@ -18,6 +18,7 @@ function LazyDrawer() {
   return item ? <CitationDrawer /> : null;
 }
 import { cx } from "./ui";
+import { VentureSidebar } from "./venture-sidebar";
 
 export const WORKSPACES = [
   { href: "/ideas", label: "Idea Discovery", icon: Lightbulb, blurb: "Catalog, new ventures, hypothetical ideas" },
@@ -63,30 +64,62 @@ function VenturePicker() {
   );
 }
 
-function NavLinksWithQuery({ onNavigate }: { onNavigate?: () => void }) {
+type Part = "workspaces" | "footer";
+function NavLinksWithQuery({ onNavigate, part }: { onNavigate?: () => void; part: Part }) {
   const v = useSearchParams().get("venture");
-  return <NavLinksBase onNavigate={onNavigate} q={v ? `?venture=${encodeURIComponent(v)}` : ""} />;
+  return <NavLinksBase onNavigate={onNavigate} part={part} q={v ? `?venture=${encodeURIComponent(v)}` : ""} />;
 }
 
-function NavLinks({ onNavigate }: { onNavigate?: () => void }) {
+function NavLinks({ onNavigate, part }: { onNavigate?: () => void; part: Part }) {
   return (
-    <Suspense fallback={<NavLinksBase onNavigate={onNavigate} q="" />}>
-      <NavLinksWithQuery onNavigate={onNavigate} />
+    <Suspense fallback={<NavLinksBase onNavigate={onNavigate} part={part} q="" />}>
+      <NavLinksWithQuery onNavigate={onNavigate} part={part} />
     </Suspense>
   );
 }
 
-function NavLinksBase({ onNavigate, q }: { onNavigate?: () => void; q: string }) {
+/** Sidebar: workspaces on top, the ventures list (like a chat history) in the middle, settings at the bottom. */
+function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
+  return (
+    <>
+      <NavLinks part="workspaces" onNavigate={onNavigate} />
+      <div className="h-px shrink-0 bg-line" />
+      <Suspense fallback={<div className="flex-1" />}><VentureSidebar onNavigate={onNavigate} /></Suspense>
+      <div className="h-px shrink-0 bg-line" />
+      <NavLinks part="footer" onNavigate={onNavigate} />
+    </>
+  );
+}
+
+function NavLinksBase({ onNavigate, q, part }: { onNavigate?: () => void; q: string; part: Part }) {
   const path = usePathname();
   const active = (href: string) => path === href || path === `${href}/`;
+  if (part === "footer") {
+    return (
+      <nav aria-label="Workspace settings" className="flex shrink-0 flex-col gap-0.5">
+        {[{ href: "/ventures", label: "All ventures", icon: Layers }, { href: "/settings", label: "Settings", icon: Settings }].map((w) => {
+          const Icon = w.icon;
+          return (
+            <Link key={w.href} href={`${w.href}/${q}`} onClick={onNavigate} aria-current={active(w.href) ? "page" : undefined} className={cx("flex items-center gap-3 rounded-xl px-3 py-1.5 text-sm", active(w.href) ? "bg-surface-2 text-ink" : "text-muted hover:text-ink")}>
+              <Icon size={15} aria-hidden />{w.label}
+            </Link>
+          );
+        })}
+        <div className="mt-1 flex gap-3 px-3 text-xs text-muted">
+          <Link href="/methodology/" onClick={onNavigate} className="hover:text-ink">Methodology</Link>
+          <Link href="/about/" onClick={onNavigate} className="hover:text-ink">About</Link>
+        </div>
+      </nav>
+    );
+  }
   return (
-    <nav aria-label="Workspaces" className="flex flex-col gap-1">
+    <nav aria-label="Workspaces" className="flex shrink-0 flex-col gap-0.5">
       {WORKSPACES.map((w, i) => {
         const Icon = w.icon;
         const on = active(w.href);
         return (
           <Link key={w.href} href={`${w.href}/${q}`} onClick={onNavigate} aria-current={on ? "page" : undefined}
-            className={cx("group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors", on ? "bg-surface-2 text-ink" : "text-ink-2 hover:bg-surface hover:text-ink")}>
+            className={cx("group relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors", on ? "bg-surface-2 text-ink" : "text-ink-2 hover:bg-surface hover:text-ink")}>
             <span aria-hidden className={cx("absolute inset-y-2 left-0 w-[3px] rounded-full bg-amber transition-transform duration-200", on ? "scale-y-100" : "scale-y-0")} />
             <span className="font-mono text-[0.65rem] text-faint">{String(i + 1).padStart(2, "0")}</span>
             <Icon size={17} aria-hidden className={on ? "text-amber" : "text-muted group-hover:text-ink-2"} />
@@ -94,19 +127,6 @@ function NavLinksBase({ onNavigate, q }: { onNavigate?: () => void; q: string })
           </Link>
         );
       })}
-      <div className="my-3 h-px bg-line" />
-      {[{ href: "/ventures", label: "All ventures", icon: Layers }, { href: "/settings", label: "Settings", icon: Settings }].map((w) => {
-        const Icon = w.icon;
-        return (
-          <Link key={w.href} href={`${w.href}/${q}`} onClick={onNavigate} aria-current={active(w.href) ? "page" : undefined} className={cx("flex items-center gap-3 rounded-xl px-3 py-2 text-sm", active(w.href) ? "bg-surface-2 text-ink" : "text-muted hover:text-ink")}>
-            <Icon size={16} aria-hidden />{w.label}
-          </Link>
-        );
-      })}
-      <div className="mt-2 flex gap-3 px-3 text-xs text-muted">
-        <Link href="/methodology/" onClick={onNavigate} className="hover:text-ink">Methodology</Link>
-        <Link href="/about/" onClick={onNavigate} className="hover:text-ink">About</Link>
-      </div>
     </nav>
   );
 }
@@ -147,18 +167,18 @@ function Chrome({ children }: { children: ReactNode }) {
       <a href="#main" className="sr-only z-50 rounded bg-amber px-3 py-2 text-amber-ink focus:not-sr-only focus:fixed focus:top-2 focus:left-2">Skip to content</a>
       <div data-print-hide><ModeBanner /></div>
       <div className="flex flex-1">
-        <aside className="sticky top-0 hidden h-dvh w-[264px] shrink-0 flex-col gap-6 border-r border-line bg-bg-2/60 px-3 py-5 backdrop-blur lg:flex" data-print-hide>
+        <aside className="sticky top-0 hidden h-dvh w-[272px] shrink-0 flex-col gap-3 border-r border-line bg-bg-2/60 px-3 py-4 backdrop-blur lg:flex" data-print-hide>
           <Brand />
-          <NavLinks />
+          <SidebarBody />
         </aside>
         <LazyMotion features={() => import("./motion-features").then((r) => r.default)} strict>
         <AnimatePresence>
           {open ? (
             <m.div className="fixed inset-0 z-40 lg:hidden" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
               <button type="button" aria-label="Close navigation" className="absolute inset-0 bg-black/50" onClick={() => setOpen(false)} />
-              <m.aside role="dialog" aria-modal="true" aria-label="Navigation" className="absolute inset-y-0 left-0 flex w-[280px] flex-col gap-6 overflow-y-auto border-r border-line bg-bg px-3 py-5" initial={{ x: -280 }} animate={{ x: 0 }} exit={{ x: -280 }} transition={{ type: "spring", stiffness: 380, damping: 36 }}>
+              <m.aside role="dialog" aria-modal="true" aria-label="Navigation" className="absolute inset-y-0 left-0 flex w-[290px] flex-col gap-3 border-r border-line bg-bg px-3 py-4" initial={{ x: -280 }} animate={{ x: 0 }} exit={{ x: -280 }} transition={{ type: "spring", stiffness: 380, damping: 36 }}>
                 <div className="flex items-center justify-between"><Brand /><button type="button" className="btn px-2!" onClick={() => setOpen(false)} aria-label="Close navigation"><X size={16} /></button></div>
-                <NavLinks onNavigate={() => setOpen(false)} />
+                <SidebarBody onNavigate={() => setOpen(false)} />
               </m.aside>
             </m.div>
           ) : null}

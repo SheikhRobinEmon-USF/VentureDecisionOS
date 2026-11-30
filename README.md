@@ -24,6 +24,10 @@ An evidence-first venture research workbench. Give it a business idea, a market 
 | Forecast outcomes in the demo | Illustrative, never presented as observed evidence. |
 | Success probability | Deliberately not computed. Forecast probabilities are labeled UNCALIBRATED. |
 
+## Work on many ideas at once
+
+The sidebar lists every venture you are working on, most recently opened first, like a chat history. **New venture** starts one from a name, an idea and markets; search, rename and delete are inline. Each venture keeps its own claims, sources, scenarios, reviews, forecasts and decisions, and switching keeps you in the same workspace.
+
 ## Two runtime modes, one UI
 
 - **Local full mode**: Next.js (static export) in the browser talks to FastAPI on `127.0.0.1:8000`, backed by PostgreSQL, a durable research job worker, SSRF-hardened source ingestion, DuckDB analytical read models and optional Ollama or hosted reviewers.

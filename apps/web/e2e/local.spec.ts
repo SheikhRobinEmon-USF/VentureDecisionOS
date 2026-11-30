@@ -84,3 +84,23 @@ test("local golden walkthrough: venture, evidence, research, review, economics, 
   expect(text).toContain("# E2E Venture: research dossier");
   expect(text).toContain("Bangladesh internet use 2024");
 });
+
+test("local: several ventures are independent records in PostgreSQL", async ({ page, request }) => {
+  await page.goto("/research/?venture=clinicflow");
+  for (const [name, idea] of [["Local One", "First idea created from the sidebar in local mode."], ["Local Two", "Second idea created from the sidebar in local mode."]]) {
+    await page.getByRole("button", { name: "New venture" }).click();
+    const d = page.getByRole("dialog", { name: "New venture" });
+    await d.getByLabel("Name", { exact: true }).fill(name);
+    await d.getByLabel("Idea in plain language").fill(idea);
+    await d.getByRole("button", { name: "Create" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(name);
+  }
+  const all = await (await request.get(`${API}/api/v1/ventures`)).json();
+  const names = all.map((v: { name: string }) => v.name);
+  expect(names).toEqual(expect.arrayContaining(["Local One", "Local Two", "ClinicFlow"]));
+  const two = all.find((v: { name: string }) => v.name === "Local Two");
+  await page.getByRole("list", { name: "Your ventures" }).getByRole("button", { name: "Rename Local Two" }).click();
+  await page.getByLabel("New name for Local Two").fill("Local Two Renamed");
+  await page.getByRole("button", { name: "Save name" }).click();
+  await expect.poll(async () => (await (await request.get(`${API}/api/v1/ventures/${two.id}`)).json()).name).toBe("Local Two Renamed");
+});
