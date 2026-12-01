@@ -165,9 +165,6 @@ function Inner({ v }: { v: Venture }) {
   };
   return (
     <div className="space-y-6">
-      <SectionHeader eyebrow="05 Venture Simulator" title="Change an assumption, watch the plan move">
-        A deterministic monthly model with break-even, runway, capacity breakpoints and sensitivity. The live preview runs the parity-tested engine in your browser; saving creates an immutable new version.
-      </SectionHeader>
       <div className="grid gap-6 xl:grid-cols-[22rem_1fr]">
         <aside className="space-y-4 xl:sticky xl:top-20 xl:self-start">
           <Card>
@@ -192,6 +189,15 @@ function Inner({ v }: { v: Venture }) {
         <Compare v={v} />
       </Card>
     </div>
+  );
+}
+
+/** Static heading, rendered into the exported HTML so it paints before the venture data loads. */
+export function SimulatorHeader() {
+  return (
+    <SectionHeader eyebrow="05 Venture Simulator" title="Change an assumption, watch the plan move">
+        A deterministic monthly model with break-even, runway, capacity breakpoints and sensitivity. The live preview runs the parity-tested engine in your browser; saving creates an immutable new version.
+    </SectionHeader>
   );
 }
 

@@ -161,9 +161,6 @@ function Inner({ v }: { v: Venture }) {
   const ind = useQuery({ queryKey: ["indicators", "US,BD"], queryFn: () => getGateway().indicators(["US", "BD"]) });
   return (
     <div className="space-y-6">
-      <SectionHeader eyebrow="04 Economics Lab" title="Two markets, honest units">
-        Nominal cash flows run in local currency and convert with an actual, dated FX rate. PPP explains price levels and is never used to bill anyone.
-      </SectionHeader>
       <div className="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Countries">
         {[["BOTH", "US and Bangladesh"], ["US", "United States"], ["BD", "Bangladesh"]].map(([k, l]) => (
           <button key={k} type="button" role="radio" aria-checked={sel === k} onClick={() => setSel(k)} className={`rounded-lg border px-3 py-1.5 text-sm font-semibold ${sel === k ? "border-amber bg-amber-soft text-amber" : "border-line text-muted"}`}>{l}</button>
@@ -188,6 +185,15 @@ function Inner({ v }: { v: Venture }) {
       <Card title="Unit economics by scenario" eyebrow="Deterministic engine"><UnitEconomics v={v} /></Card>
       <Card title="Provenance of economic inputs" eyebrow="Base scenario"><Provenance v={v} /></Card>
     </div>
+  );
+}
+
+/** Static heading, rendered into the exported HTML so it paints before the venture data loads. */
+export function EconomicsHeader() {
+  return (
+    <SectionHeader eyebrow="04 Economics Lab" title="Two markets, honest units">
+        Nominal cash flows run in local currency and convert with an actual, dated FX rate. PPP explains price levels and is never used to bill anyone.
+    </SectionHeader>
   );
 }
 

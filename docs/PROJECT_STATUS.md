@@ -47,6 +47,16 @@
 
 Accessibility and best-practice targets are met. The performance target (90) is met on the landing page only. Workspaces render on the client after loading the seed JSON and running the engines; under 4x CPU throttling LCP is about 3.7 s (Simulator 5 s, TBT 720 ms from decimal-heavy sensitivity runs and the chart). Next steps: prerender seeded workspace content at build time, move sensitivity into a Web Worker, and split the seed JSON per venture.
 
+## Performance follow-up (2026-12-01)
+The Simulator and Economics Lab headings are now part of the exported HTML instead of waiting for the venture data, so the largest contentful paint is the static heading. Lighthouse 13.6, mobile preset with simulated throttling, local gzip server, two runs each:
+
+| Page | Before | After | LCP before | LCP after |
+| --- | --- | --- | --- | --- |
+| `/simulator/` | 63 to 64 | 78 to 81 | 4.4 to 4.6 s | 0.76 s |
+| `/economics/` | 69 to 70 | 78 to 79 | 3.6 to 3.7 s | 0.76 s |
+
+Total blocking time is still 0.8 to 1.0 s from chart and engine scripts on load; the next step remains moving sensitivity into a Web Worker and splitting the seed JSON per venture. All 13 demo Playwright tests pass after the change.
+
 ## Screenshots
 `docs/screenshots/01-landing.png` to `09-mobile-decision.png` (desktop 1440 px at 2x, mobile 390 px); `10` to `15` show the chart layer.
 
