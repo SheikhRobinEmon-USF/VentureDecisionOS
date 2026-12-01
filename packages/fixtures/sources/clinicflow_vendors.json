@@ -1,0 +1,78 @@
+[
+  {
+    "id": "nexhealth",
+    "name": "NexHealth",
+    "source_id": "source-nexhealth-online-booking",
+    "snapshot_id": null,
+    "publisher": "NexHealth",
+    "title": "NexHealth official online booking page",
+    "url": "https://www.nexhealth.com/features/nexhealth-online-booking",
+    "retrieved_at": "2026-11-30T16:30:47+00:00",
+    "license": "Website terms restrict redistribution",
+    "kind": "OFFICIAL_VENDOR_PAGE",
+    "status": "NOT_COLLECTED",
+    "status_reason": "Public page reviewed. The website terms do not permit republishing its content.",
+    "geography": "US",
+    "text": null,
+    "excerpt": null,
+    "raw_sha256": null,
+    "text_sha256": null,
+    "transformation": [
+      "Manual reading and factual paraphrase. No page excerpt retained."
+    ],
+    "locator": "Patient booking walkthrough, step 2",
+    "claim_text": "NexHealth describes patients booking appointments through the practice website.",
+    "terms_url": "https://www.nexhealth.com/legal/terms-of-service",
+    "terms_locator": "Section 5, Intellectual Property and Use Restrictions",
+    "pricing": {
+      "source_id": "source-nexhealth-pricing",
+      "title": "NexHealth official pricing page",
+      "url": "https://www.nexhealth.com/pricing",
+      "retrieved_at": "2026-11-30T16:30:56+00:00",
+      "license": "Website terms restrict redistribution",
+      "status_reason": "Public page reviewed. The website terms do not permit republishing its content.",
+      "locator": "Product selection and practice quote form",
+      "observation": "The page lists a scheduling package and asks practices to request a quote. It gives no amount for online booking.",
+      "price": "Unknown"
+    },
+    "record_sha256": "060744a6d094d3c49d7875184671d50b3e329539e8b9d450a78b2b2b3b6f3ba9"
+  },
+  {
+    "id": "weave",
+    "name": "Weave",
+    "source_id": "source-weave-online-booking",
+    "snapshot_id": null,
+    "publisher": "Weave",
+    "title": "Weave official online scheduling page",
+    "url": "https://www.getweave.com/weave-scheduling/",
+    "retrieved_at": "2026-11-30T16:30:56+00:00",
+    "license": "Website terms restrict redistribution",
+    "kind": "OFFICIAL_VENDOR_PAGE",
+    "status": "NOT_COLLECTED",
+    "status_reason": "Public page reviewed. The website terms do not permit republishing its content.",
+    "geography": "US",
+    "text": null,
+    "excerpt": null,
+    "raw_sha256": null,
+    "text_sha256": null,
+    "transformation": [
+      "Manual reading and factual paraphrase. No page excerpt retained."
+    ],
+    "locator": "Online Scheduling feature description",
+    "claim_text": "Weave describes patients requesting appointments through the practice website for staff to approve.",
+    "terms_url": "https://www.getweave.com/legal/terms-of-use/",
+    "terms_locator": "Scope of and Restrictions on Use",
+    "pricing": {
+      "source_id": "source-weave-pricing",
+      "title": "Weave official pricing page",
+      "url": "https://www.getweave.com/pricing/",
+      "retrieved_at": "2026-11-30T16:30:56+00:00",
+      "license": "Website terms restrict redistribution",
+      "status_reason": "Public page reviewed. The website terms do not permit republishing its content.",
+      "locator": "Pricing introduction and plan comparison, Online Scheduling row",
+      "observation": "The page advertises a general starting rate of $199 per month. It gives no price for the Online Scheduling workflow.",
+      "price": "Unknown"
+    },
+    "record_sha256": "bcc67b09a27d015567a03d0a57bf31b6341fb9ffe81d444ba5e9c420ca1d6b0e"
+  }
+]

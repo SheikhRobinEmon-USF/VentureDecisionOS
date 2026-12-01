@@ -60,6 +60,12 @@ Total blocking time is still 0.8 to 1.0 s from chart and engine scripts on load;
 ## Screenshots
 `docs/screenshots/01-landing.png` to `09-mobile-decision.png` (desktop 1440 px at 2x, mobile 390 px); `10` to `15` show the chart layer.
 
+## ClinicFlow online booking comparison
+
+Research Dossier now links NexHealth and Weave's official pages from the ClinicFlow competitor rows. Markdown and JSON dossiers carry the same vendor and claim IDs. The observations are unverified because no vendor page excerpts could be republished. The workflow price is Unknown for both vendors. [Source registry](SOURCE_REGISTRY.md)
+
+The offline provenance checks, lint, type checks, PostgreSQL and TypeScript tests, Playwright walkthroughs and GitHub Pages static build passed locally. ClinicFlow's readiness, confidence and Experiment recommendation matched the previous seed. Existing local workspaces can apply the source migration and refresh just the comparison with `make migrate seed`.
+
 ## Multiple ventures (added 2026-11-30)
 Sidebar ventures list with New venture dialog, recent ordering, search, rename and delete, in demo and local modes. E2E: 16/16 pass, including isolation between ventures and PostgreSQL persistence.
 

@@ -48,6 +48,8 @@ sources = Table(
     Column("status_reason", Text),
     Column("label", Text, nullable=False),
     Column("snapshot_id", Text),
+    Column("locator", Text),
+    Column("retrieved_at", DateTime(timezone=True)),
     Column("created_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
 )
 

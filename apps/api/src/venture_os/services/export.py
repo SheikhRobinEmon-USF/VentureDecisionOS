@@ -94,6 +94,43 @@ def to_markdown(venture: dict[str, Any], evaluation: dict[str, Any], evidence: l
         f"- Countries: {', '.join(venture.get('countries') or [])}",
         "",
     ]
+    vendors = [
+        competitor for competitor in venture.get("competitors") or [] if competitor["label"] == "VENDOR_DOCUMENTED"
+    ]
+    if vendors:
+        claims = {claim["id"]: claim for claim in venture["claims"]}
+        sources = {source["id"]: source for source in venture["sources"]}
+        lines += [
+            "## Competitor comparison",
+            "",
+            "Online booking for US dental practices, as described by the vendors.",
+            "",
+            "| Vendor | Online booking | Claim IDs | Source | Price |",
+            "| --- | --- | --- | --- | --- |",
+        ]
+        for vendor in vendors:
+            claim_ids = vendor.get("claim_ids") or []
+            workflow_claims = [claims[claim_id] for claim_id in claim_ids if claim_id in claims]
+            workflow = "<br>".join(f"**{claim['state']}**. {claim['text']}" for claim in workflow_claims) or "Unknown"
+            source_ids = dict.fromkeys(
+                source_id for claim in workflow_claims for source_id in claim.get("source_ids") or []
+            )
+            citations = []
+            for source_id in source_ids:
+                source = sources.get(source_id)
+                if source:
+                    link = f"[{source['publisher']}](<{source['url']}>)" if source.get("url") else source["publisher"]
+                    retrieved = (source.get("retrieved_at") or "")[:10]
+                    citations.append(f"{link} (retrieved {retrieved or 'date unavailable'})")
+            cells = [
+                vendor["name"],
+                workflow,
+                ", ".join(claim_ids) or "None",
+                "<br>".join(citations) or "Unavailable",
+                vendor.get("pricing") or "Unknown",
+            ]
+            lines.append(f"| {' | '.join(_cell(value) for value in cells)} |")
+        lines.append("")
     lines += ["## Claims", "", "| ID | State | Kind | Claim | Evidence |", "| --- | --- | --- | --- | --- |"]
     for cl in venture["claims"]:
         refs = "; ".join(f"{e} ({ev[e]['locator']})" if e in ev else e for e in cl.get("evidence_ids") or [])
@@ -113,7 +150,8 @@ def to_markdown(venture: dict[str, Any], evaluation: dict[str, Any], evidence: l
             f"- Runway: {es['runway_months'] or es['runway_state']}",
         ]
         if es.get("usd"):
-            lines.append(f"- FX: {es['usd']['direction']} ({es['usd']['rate_date']})")
+            rate_date = es["usd"]["rate_date"]
+            lines.append(f"- FX: {es['usd']['direction']}" + (f" ({rate_date})" if rate_date else ""))
     else:
         lines.append(f"- Not computed: {evaluation.get('economics_error') or 'no scenario'}")
     lines += ["", "## Review rounds", ""]

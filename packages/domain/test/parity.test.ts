@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { evaluateVenture, lockVersion, runScenario, ScenarioError, verifyClaim, verifyChain, type SeedData, type ScenarioInputs } from "../src";
+import { dossierMarkdown, evaluateVenture, lockVersion, runScenario, ScenarioError, verifyClaim, verifyChain, type SeedData, type ScenarioInputs } from "../src";
 
 const root = new URL("../../../", import.meta.url);
 const seed = JSON.parse(readFileSync(new URL("packages/fixtures/seed/ventures.json", root), "utf8")) as SeedData;
@@ -8,6 +8,10 @@ const golden = JSON.parse(readFileSync(new URL("tests/parity/golden.json", root)
 const run = (inputs: ScenarioInputs) => { try { return { ok: runScenario(inputs) }; } catch (e) { if (e instanceof ScenarioError) return { error: e.message }; throw e; } };
 
 describe("Python/TypeScript parity on golden fixtures", () => {
+  it("exports the ClinicFlow Markdown dossier identically", () => {
+    const v = seed.ventures.find(({ id }) => id === "clinicflow")!;
+    expect(dossierMarkdown(v, evaluateVenture(v), seed.evidence, "demo")).toBe(golden.clinicflow_markdown);
+  });
   for (const v of seed.ventures) {
     it(`venture evaluation ${v.id}`, () => expect(evaluateVenture(v)).toEqual(golden.ventures[v.id]));
     for (const s of v.scenarios) it(`scenario ${s.id}`, () => expect(run(s.inputs)).toEqual(golden.scenarios[s.id]));

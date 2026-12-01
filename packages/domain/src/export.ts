@@ -31,6 +31,32 @@ export function dossierMarkdown(v: Venture, ev: VentureEvaluation, evidence: Evi
   ];
   if (v.manual_decision) L.push(`User judgment override: **${v.manual_decision.decision}**. ${v.manual_decision.rationale} (not an AI-validated conclusion)`, "");
   L.push("## Venture", "", `- Idea: ${v.idea}`, `- Problem: ${v.problem}`, `- Buyer: ${v.buyer}`, `- Countries: ${(v.countries ?? []).join(", ")}`, "");
+  const vendors = v.competitors?.filter((competitor) => competitor.label === "VENDOR_DOCUMENTED") ?? [];
+  if (vendors.length) {
+    const claims = new Map(v.claims.map((claim) => [claim.id, claim]));
+    const sources = new Map(v.sources.map((source) => [source.id, source]));
+    L.push(
+      "## Competitor comparison", "", "Online booking for US dental practices, as described by the vendors.", "",
+      "| Vendor | Online booking | Claim IDs | Source | Price |", "| --- | --- | --- | --- | --- |",
+    );
+    for (const vendor of vendors) {
+      const claimIds = vendor.claim_ids ?? [];
+      const workflowClaims = claimIds.map((id) => claims.get(id)).filter((claim) => claim !== undefined);
+      const workflow = workflowClaims.map((claim) => `**${claim.state}**. ${claim.text}`).join("<br>") || "Unknown";
+      const sourceIds = new Set(workflowClaims.flatMap((claim) => claim.source_ids ?? []));
+      const citations = [];
+      for (const id of sourceIds) {
+        const source = sources.get(id);
+        if (source) {
+          const link = source.url ? `[${source.publisher}](<${source.url}>)` : source.publisher;
+          citations.push(`${link} (retrieved ${source.retrieved_at?.slice(0, 10) || "date unavailable"})`);
+        }
+      }
+      const cells = [vendor.name, workflow, claimIds.join(", ") || "None", citations.join("<br>") || "Unavailable", vendor.pricing || "Unknown"];
+      L.push(`| ${cells.map(cell).join(" | ")} |`);
+    }
+    L.push("");
+  }
   L.push("## Claims", "", "| ID | State | Kind | Claim | Evidence |", "| --- | --- | --- | --- | --- |");
   for (const cl of v.claims) {
     const refs = (cl.evidence_ids ?? []).map((e) => (byId.has(e) ? `${e} (${byId.get(e)!.locator})` : e)).join("; ");
@@ -42,7 +68,7 @@ export function dossierMarkdown(v: Venture, ev: VentureEvaluation, evidence: Evi
   const es = ev.economics_summary;
   if (es) {
     L.push(`- Unit contribution: ${es.unit_contribution}`, `- Break-even customers: ${es.break_even_customers ?? "undefined"}`, `- Ending cash: ${es.ending_cash}`, `- Runway: ${es.runway_months ?? es.runway_state}`);
-    if (es.usd) L.push(`- FX: ${es.usd.direction} (${es.usd.rate_date})`);
+    if (es.usd) L.push(`- FX: ${es.usd.direction}${es.usd.rate_date ? ` (${es.usd.rate_date})` : ""}`);
   } else L.push(`- Not computed: ${ev.economics_error ?? "no scenario"}`);
   L.push("", "## Review rounds", "");
   for (const rr of ev.review_rounds) {

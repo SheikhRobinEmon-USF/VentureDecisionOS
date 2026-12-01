@@ -10,6 +10,7 @@ sys.path.insert(0, str(ROOT / "apps/api/src"))
 from venture_os.services.dossier import evaluate_venture
 from venture_os.services.economics import ScenarioError, run_scenario
 from venture_os.services.evidence import verify_claim
+from venture_os.services.export import to_markdown
 
 seed = json.loads((ROOT / "packages/fixtures/seed/ventures.json").read_text())
 EDGE = [
@@ -162,6 +163,8 @@ golden = {
     "edge": [{"name": e["name"], "inputs": e["inputs"], "result": run(e["inputs"])} for e in EDGE],
     "verify": [{"claim": c, "result": verify_claim(c, snap)} for c in VERIFY],
 }
+clinicflow = next(v for v in seed["ventures"] if v["id"] == "clinicflow")
+golden["clinicflow_markdown"] = to_markdown(clinicflow, golden["ventures"]["clinicflow"], seed["evidence"], "demo")
 out = ROOT / "tests/parity/golden.json"
 out.write_text(json.dumps(golden, indent=1, ensure_ascii=False) + "\n")
 print("wrote", out)

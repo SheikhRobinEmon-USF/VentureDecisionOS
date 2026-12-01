@@ -1,7 +1,23 @@
 import { expect, test } from "@playwright/test";
+import type { Claim, Source } from "@vdos/domain";
 import { axe, ROUTES, watch } from "./helpers";
 
 const ORIGIN = "http://127.0.0.1:4173";
+const VENDOR_RETRIEVED = "2026-11-30";
+const CLINICFLOW_VENDORS = [
+  {
+    id: "cf-comp-nexhealth",
+    name: "NexHealth",
+    claimId: "cf-nexhealth-online-booking",
+    url: "https://www.nexhealth.com/features/nexhealth-online-booking",
+  },
+  {
+    id: "cf-comp-weave",
+    name: "Weave",
+    claimId: "cf-weave-online-booking",
+    url: "https://www.getweave.com/weave-scheduling/",
+  },
+];
 
 test.beforeEach(async ({ page }) => { await page.addInitScript(() => { if (!sessionStorage.getItem("e2e-init")) { localStorage.clear(); sessionStorage.setItem("e2e-init", "1"); } }); });
 
@@ -39,6 +55,46 @@ test("research: a grounded claim opens its source, period, excerpt and transform
   await expect(dialog).toBeHidden();
   await page.getByRole("button", { name: /Inspect claim cf-c08/ }).click();
   await expect(page.getByRole("dialog").getByText("Not established fact")).toBeVisible();
+});
+
+test("research: ClinicFlow vendor documentation is inspectable and scoped to ClinicFlow", async ({ page }) => {
+  const w = watch(page, ORIGIN);
+  await page.goto("/research/?venture=clinicflow");
+  await expect(page.getByText(/ClinicFlow is a fictional venture/)).toBeVisible();
+  const tab = page.getByRole("tab", { name: "Competitors" });
+  await tab.click();
+  const panel = page.getByRole("tabpanel", { name: "Competitors" });
+  const table = panel.getByRole("table");
+  await expect(table.getByRole("columnheader", { name: "Online booking" })).toBeVisible();
+  await expect(table.getByRole("row")).toHaveCount(CLINICFLOW_VENDORS.length + 1);
+  for (const vendor of CLINICFLOW_VENDORS) {
+    const row = table.getByRole("row").filter({ hasText: vendor.name });
+    await expect(row.getByRole("cell", { name: "Unknown", exact: true })).toBeVisible();
+    await expect(row.getByText(VENDOR_RETRIEVED, { exact: false })).toBeVisible();
+    await expect(row.getByText("Unverified", { exact: true })).toBeVisible();
+    await expect(row.getByText("Verified", { exact: true })).toHaveCount(0);
+    await row.getByRole("button", { name: `Inspect ${vendor.name} online booking evidence` }).click();
+    const dialog = page.getByRole("dialog", { name: "Claim provenance" });
+    await expect(dialog.getByText(vendor.claimId, { exact: true })).toBeVisible();
+    await expect(dialog.getByText(vendor.name, { exact: true })).toBeVisible();
+    await expect(dialog.getByText(/official vendor page/i)).toBeVisible();
+    await expect(dialog.getByText(VENDOR_RETRIEVED, { exact: true })).toBeVisible();
+    await expect(dialog.getByRole("link", { name: vendor.url })).toHaveAttribute("href", vendor.url);
+    await expect(dialog.getByText("Not established fact")).toBeVisible();
+    await expect(dialog.locator("blockquote")).toHaveCount(0);
+    await dialog.getByRole("button", { name: "Close provenance drawer" }).click();
+    await expect(dialog).toBeHidden();
+  }
+  const picker = page.getByRole("combobox", { name: "Venture" });
+  for (const [id, name] of [["auditbridge", "AuditBridge"], ["shonar-budget", "Shonar Budget"]]) {
+    await picker.selectOption(id);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(name);
+    await tab.click();
+    await expect(panel.getByText("Mock archetypes, not real companies", { exact: true })).toBeVisible();
+    await expect(panel.getByText(/NexHealth|Weave/)).toHaveCount(0);
+  }
+  expect(w.errors).toEqual([]);
+  expect(w.foreign).toEqual([]);
 });
 
 test("research: a paraphrased quote is rejected, an exact quote verifies", async ({ page }) => {
@@ -128,10 +184,33 @@ test("decision: gates, not-scorable readiness, labeled override and exports", as
   const text = await (await md.createReadStream()).toArray().then((c) => Buffer.concat(c).toString());
   expect(text).toContain("# ClinicFlow: research dossier");
   expect(text).toContain("UNCALIBRATED");
+  const comparison = text.split("## Competitor comparison\n")[1]?.split("\n## ")[0] ?? "";
+  expect(comparison).toContain("| Vendor | Online booking | Claim IDs | Source | Price |");
+  for (const vendor of CLINICFLOW_VENDORS) {
+    const row = comparison.split("\n").find((line) => line.startsWith(`| ${vendor.name} |`));
+    expect(row).toContain("UNVERIFIED");
+    expect(row).toContain(vendor.claimId);
+    expect(row).toContain(vendor.url);
+    expect(row).toContain(VENDOR_RETRIEVED);
+    expect(row).toMatch(/\| Unknown \|$/);
+  }
   const [js] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "JSON" }).click()]);
   const json = JSON.parse(await (await js.createReadStream()).toArray().then((c) => Buffer.concat(c).toString()));
   expect(json.evaluation.decision.model_prose_used).toBe(false);
   expect(json.evaluation.decision.success_probability).toBeNull();
+  expect(json.competitors).toHaveLength(CLINICFLOW_VENDORS.length);
+  for (const vendor of CLINICFLOW_VENDORS) {
+    expect(json.competitors).toContainEqual(expect.objectContaining({
+      id: vendor.id,
+      name: vendor.name,
+      claim_ids: [vendor.claimId],
+      pricing: "Unknown",
+    }));
+    const claim = json.claims.find((candidate: Claim) => candidate.id === vendor.claimId);
+    expect(claim).toMatchObject({ state: "UNVERIFIED", evidence_ids: [], material: false, critical: false });
+    const source = json.sources.find((candidate: Source) => claim.source_ids.includes(candidate.id) && candidate.url === vendor.url);
+    expect(source).toMatchObject({ publisher: vendor.name, retrieved_at: expect.stringMatching(VENDOR_RETRIEVED) });
+  }
   await page.getByLabel("Your decision").selectOption("BUILD");
   await page.getByLabel("Rationale").fill("Founder conviction");
   await page.getByRole("button", { name: "Record judgment" }).click();
