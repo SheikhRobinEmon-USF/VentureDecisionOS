@@ -1,4 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
+import type { Venture } from "@vdos/domain";
 
 test.beforeEach(async ({ page }) => { await page.addInitScript(() => { if (!sessionStorage.getItem("e2e-init")) { localStorage.clear(); sessionStorage.setItem("e2e-init", "1"); } }); });
 
@@ -58,4 +59,26 @@ test("many ventures side by side: create, switch, isolate, search, rename, delet
   await page.reload();
   await expect(list.getByRole("link", { name: "Clinic Linen" })).toBeVisible();
   await expect(list.getByRole("link", { name: "River Freight" })).toHaveCount(0);
+});
+
+test("the ClinicFlow comparison refresh keeps existing browser work", async ({ page }) => {
+  await page.goto("/research/?venture=clinicflow");
+  await newVenture(page, "Ferry Freight", "Cargo booking for river ferries between district towns.", true);
+  await page.evaluate(() => {
+    const key = "vdos.demo.state.v1";
+    const saved = JSON.parse(localStorage.getItem(key)!) as { seed_sha: string; ventures: Venture[] };
+    saved.seed_sha = "1e482c29eb0fa21a517d2a1c6709da9a7126cdc9f3a1eb9fd6775fd48885f709";
+    const clinicflow = saved.ventures.find((venture) => venture.id === "clinicflow")!;
+    clinicflow.name = "My clinic concept";
+    clinicflow.competitors = [];
+    clinicflow.claims = clinicflow.claims.filter((claim) => claim.label !== "VENDOR_DOCUMENTED");
+    clinicflow.sources = clinicflow.sources.filter((source) => source.label !== "VENDOR_DOCUMENTED");
+    localStorage.setItem(key, JSON.stringify(saved));
+  });
+  await page.goto("/research/?venture=clinicflow");
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("My clinic concept");
+  await expect(page.getByRole("link", { name: "Ferry Freight" })).toBeVisible();
+  await page.getByRole("tab", { name: "Competitors" }).click();
+  await expect(page.getByRole("rowheader", { name: /NexHealth/ })).toBeVisible();
+  await expect(page.getByRole("rowheader", { name: /Weave/ })).toBeVisible();
 });

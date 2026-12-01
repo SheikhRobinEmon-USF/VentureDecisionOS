@@ -118,7 +118,7 @@ function RunResearch({ v }: { v: Venture }) {
   const [err, setErr] = useState<string | null>(null);
   const [urls, setUrls] = useState("");
   const run = useQuery({ queryKey: ["run", runId], queryFn: () => getGateway().researchRun(runId!), enabled: Boolean(runId), refetchInterval: (q) => (q.state.data && ["QUEUED", "RUNNING"].includes(q.state.data.status) ? 1200 : false) });
-  if (APP_MODE === "demo") return <Notice tone="lock" title="Live research runs only in the local app">The demo shows pinned snapshots recorded from the World Bank API. No live search or fetching happens here.</Notice>;
+  if (APP_MODE === "demo") return <Notice tone="lock" title="Live research runs only in the local app">The demo shows recorded research, including World Bank snapshots and curated vendor page references. No live search or fetching happens here.</Notice>;
   const start = async () => {
     setErr(null);
     try {
@@ -218,9 +218,53 @@ function Sources({ v }: { v: Venture }) {
 }
 
 function Competitors({ v }: { v: Venture }) {
+  const { open } = useDrawer();
+  const vendors = v.competitors.filter((c) => c.label === "VENDOR_DOCUMENTED");
+  if (vendors.length) {
+    return (
+      <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable competitor comparison">
+        <table className="data-table">
+          <caption>Online booking for US dental practices, as described in vendor documentation.</caption>
+          <thead><tr><th scope="col">Vendor</th><th scope="col">Online booking</th><th scope="col">Price</th></tr></thead>
+          <tbody>
+            {vendors.map((c) => {
+              const claim = v.claims.find((item) => c.claim_ids.includes(item.id));
+              const source = v.sources.find((item) => claim?.source_ids.includes(item.id));
+              const reviewed = source?.retrieved_at ?? claim?.retrieved_at;
+              return (
+                <tr key={c.id}>
+                  <th scope="row" className="static! align-top">
+                    <p className="mb-1 text-sm font-semibold normal-case tracking-normal text-ink">{c.name}</p>
+                    <LabelTag label={c.label} />
+                  </th>
+                  <td className="min-w-[14rem]">
+                    <ClaimStatus state={claim?.state ?? "MISSING"} />
+                    {claim ? (
+                      <>
+                        <p className="mt-1 text-ink">{claim.text}</p>
+                        {source ? (
+                          <p className="my-1 text-xs text-muted">
+                            Official vendor page · {source.publisher}{reviewed ? ` · Retrieved ${fmtDate(reviewed)}` : ""}
+                          </p>
+                        ) : null}
+                        <button type="button" className="btn px-2! py-1! text-xs!" aria-label={`Inspect ${c.name} online booking evidence`} onClick={() => open({ kind: "claim", id: claim.id, ventureId: v.id })}>
+                          Inspect citation
+                        </button>
+                      </>
+                    ) : <p className="mt-1 text-sm text-muted">No booking claim recorded.</p>}
+                  </td>
+                  <td>{c.pricing}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+    );
+  }
   return (
     <div className="space-y-4">
-      <Notice tone="info" title="Mock archetypes, not real companies">These are unnamed illustrative competitor types. No competitor names or pricing are shown until an official pricing page is snapshotted.</Notice>
+      <Notice tone="info" title="Mock archetypes, not real companies">These examples illustrate possible competitors.</Notice>
       <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
         <table className="data-table">
           <caption>Competitive landscape archetypes</caption>

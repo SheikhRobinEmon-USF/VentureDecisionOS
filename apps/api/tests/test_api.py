@@ -224,6 +224,48 @@ def test_exports(client):
     assert md.status_code == 200 and "# ClinicFlow" in md.text and "UNCALIBRATED" in md.text
     js = client.get("/api/v1/ventures/clinicflow/export?format=json").json()
     assert js["evaluation"]["decision"]["model_prose_used"] is False and js["evidence"]
+    assert "## Competitor comparison" in md.text
+    assert [c["id"] for c in js["competitors"]] == ["cf-comp-nexhealth", "cf-comp-weave"]
+    for vendor in js["competitors"]:
+        assert vendor["pricing"] == "Unknown"
+        (claim_id,) = vendor["claim_ids"]
+        claim = next(c for c in js["claims"] if c["id"] == claim_id)
+        assert claim["state"] == "UNVERIFIED"
+        assert not claim["snapshot_id"] and not claim["evidence_ids"]
+        assert not claim["material"] and not claim["critical"]
+        (source_id,) = claim["source_ids"]
+        source = next(s for s in js["sources"] if s["id"] == source_id)
+        assert source["publisher"] == vendor["name"]
+        assert source["locator"] and source["retrieved_at"].startswith("2026-11-30")
+        assert source["status"] == "NOT_COLLECTED"
+        assert client.get(f"/api/v1/snapshots/{source_id}").status_code == 404
+        row = next(line for line in md.text.splitlines() if line.startswith(f"| {vendor['name']} |"))
+        assert all(value in row for value in ("UNVERIFIED", claim_id, source["url"], "2026-11-30", "| Unknown |"))
+
+
+def test_reseed_adds_comparison_to_existing_clinicflow(engine, seed):
+    import copy
+
+    from venture_os.db import store
+
+    older = copy.deepcopy(seed)
+    clinicflow = next(v for v in older["ventures"] if v["id"] == "clinicflow")
+    clinicflow["name"] = "My clinic concept"
+    clinicflow["competitors"] = []
+    for key in ("claims", "sources"):
+        clinicflow[key] = [item for item in clinicflow[key] if item["label"] != "VENDOR_DOCUMENTED"]
+    with engine.begin() as conn:
+        store.reset_workspace(conn)
+        store.seed_from_fixture(conn, older)
+        before = store.load_venture(conn, "clinicflow")
+        assert store.seed_from_fixture(conn, seed) == []
+        after = store.load_venture(conn, "clinicflow")
+        assert after["name"] == before["name"] == "My clinic concept"
+        assert after["review_rounds"] == before["review_rounds"]
+        assert len(after["claims"]) == len(before["claims"]) + 2
+        assert len(after["competitors"]) == 2
+        assert store.seed_from_fixture(conn, seed) == []
+        assert store.load_venture(conn, "clinicflow") == after
 
 
 def test_ideas_without_model_returns_503(client):

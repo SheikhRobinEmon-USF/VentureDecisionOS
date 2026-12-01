@@ -19,6 +19,7 @@ export interface Evidence {
 export interface Source {
   id: string; publisher: string; title: string; url: string | null; kind: string; license: string | null; status: string;
   status_reason?: string; snapshot_id: string | null; retrieved_at: string | null; label: string; raw_sha256?: string; text_sha256?: string; transformation?: string[];
+  locator?: string;
 }
 
 export interface Verdict { claim_id: string; verdict: string; evidence_ids: string[]; rationale?: string; critical?: boolean }

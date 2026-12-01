@@ -18,7 +18,7 @@ An evidence-first venture research workbench. Give it a business idea, a market 
 | --- | --- |
 | ClinicFlow, Shonar Budget, AuditBridge | Fictional ventures. Internal assumptions are simulated and labeled. |
 | US and Bangladesh indicators (FX, PPP, GDP and GNI per capita, population, Internet use, account ownership) | Real. Pinned World Bank Indicators API snapshot with retrieval time, reporting period and SHA-256 digests. |
-| Competitors | Unnamed mock archetypes. No names, no pricing. |
+| Competitors | ClinicFlow compares NexHealth and Weave on online booking using linked official vendor pages. Booking observations are unverified because the page text could not be retained under the vendors' terms. The workflow price is Unknown for both. Shonar Budget and AuditBridge use mock archetypes. |
 | Review rounds in the seed and public demo | Authored synthetic fixtures. No model produced them; they are labeled that way everywhere. |
 | Live model reviews | Local mode with Ollama (and an optional opt-in hosted family). Not run in the public demo. |
 | Forecast outcomes in the demo | Illustrative, never presented as observed evidence. |
@@ -62,6 +62,8 @@ Open http://localhost:3000. `make bootstrap`, `make dev`, `make api`, `make web`
 
 Without Docker, point `DATABASE_URL` in `.env` at any PostgreSQL 16 you run yourself (role `venture`, database `venture_os`).
 
+For an existing local workspace, run `make migrate seed` to add the ClinicFlow comparison and preserve saved work.
+
 ### Running a real local review with Ollama
 
 ```bash
@@ -102,7 +104,7 @@ apps/api        FastAPI, SQLAlchemy, Alembic, research worker, providers, tests
 apps/web        Next.js 16 App Router UI (static export), Playwright E2E
 packages/domain Deterministic TypeScript engines (economics, evidence, review, decision, forecasts, export)
 packages/contracts  OpenAPI exported from FastAPI and the client endpoint table checked against it
-packages/fixtures   Pinned World Bank snapshot and the seed ventures
+packages/fixtures   Pinned World Bank snapshot, curated vendor source records and the seed ventures
 scripts         seed, golden fixtures, demo build, secret scan, source verification, evaluation
 docs            PRD, guide, architecture, threat model, sources, decisions, status, evaluation, limitations
 ```
@@ -113,6 +115,7 @@ docs            PRD, guide, architecture, threat model, sources, decisions, stat
 - [Project status and measured results](docs/PROJECT_STATUS.md)
 - [Threat model](docs/THREAT_MODEL.md), [source registry](docs/SOURCE_REGISTRY.md)
 - [Model evaluation](docs/MODEL_EVAL.md), [demo limitations](docs/DEMO_LIMITATIONS.md)
+- [Competitor research workflow and paid monitoring option](docs/CONSULTANCY.md)
 
 Not financial, legal or investment advice. "Venture Decision OS" is a working name and is not trademark-cleared.
 

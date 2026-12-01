@@ -116,8 +116,20 @@ def upsert_source(conn: Connection, src: dict[str, Any], venture_id: str | None)
     exists = conn.execute(select(t.sources.c.id).where(t.sources.c.id == src["id"])).first()
     values = {
         k: src.get(k)
-        for k in ("publisher", "title", "url", "kind", "license", "status", "status_reason", "label", "snapshot_id")
+        for k in (
+            "publisher",
+            "title",
+            "url",
+            "kind",
+            "license",
+            "status",
+            "status_reason",
+            "label",
+            "snapshot_id",
+            "locator",
+        )
     }
+    values["retrieved_at"] = datetime.fromisoformat(src["retrieved_at"]) if src.get("retrieved_at") else None
     if exists:
         conn.execute(t.sources.update().where(t.sources.c.id == src["id"]).values(**values))
     else:
@@ -276,7 +288,10 @@ def load_venture(conn: Connection, vid: str) -> dict[str, Any]:
             )
         }
         m = snap_meta.get(s["snapshot_id"]) if s["snapshot_id"] else None
-        d["retrieved_at"] = m["retrieved_at"].isoformat() if m else None
+        retrieved_at = m["retrieved_at"] if m else s["retrieved_at"]
+        d["retrieved_at"] = retrieved_at.isoformat() if retrieved_at else None
+        if s["locator"]:
+            d["locator"] = s["locator"]
         if m:
             d.update(raw_sha256=m["raw_sha256"], text_sha256=m["text_sha256"], transformation=m["transformation"])
         sources.append(d)
@@ -747,6 +762,32 @@ def list_decisions(conn: Connection, vid: str) -> list[dict[str, Any]]:
 
 
 # ------------------------------------------------------------------ seed
+def refresh_seed_comparison(conn: Connection, row: Any, fixture: dict[str, Any]) -> None:
+    competitors = fixture["competitors"]
+    if (
+        row["label"] != "SEEDED_FICTIONAL"
+        or not any(c["label"] == "VENDOR_DOCUMENTED" for c in competitors)
+        or row["data"].get("competitors") == competitors
+    ):
+        return
+    claim_ids = {cid for c in competitors for cid in c["claim_ids"]}
+    claims = [c for c in fixture["claims"] if c["id"] in claim_ids]
+    source_ids = {sid for c in claims for sid in c["source_ids"]}
+    for source in fixture["sources"]:
+        if source["id"] in source_ids and not source.get("snapshot_id"):
+            upsert_source(conn, source, fixture["id"])
+    existing_claims = set(conn.execute(select(t.claims.c.id).where(t.claims.c.id.in_(claim_ids))).scalars())
+    for claim in claims:
+        if claim["id"] not in existing_claims:
+            insert_claim(conn, claim)
+    conn.execute(
+        t.ventures.update()
+        .where(t.ventures.c.id == fixture["id"])
+        .values(data={**row["data"], "competitors": competitors}, revision=row["revision"] + 1)
+    )
+    audit(conn, fixture["id"], "seed", "competitors.refreshed", fixture["id"])
+
+
 def seed_from_fixture(conn: Connection, seed: dict[str, Any]) -> list[str]:
     for snap in seed["snapshots"]:
         src = next(s for v in seed["ventures"] for s in v["sources"] if s["id"] == snap["source_id"])
@@ -754,7 +795,11 @@ def seed_from_fixture(conn: Connection, seed: dict[str, Any]) -> list[str]:
         insert_snapshot(conn, snap, [e for e in seed["evidence"] if e["snapshot_id"] == snap["id"]])
     created = []
     for v in seed["ventures"]:
-        if conn.execute(select(t.ventures.c.id).where(t.ventures.c.id == v["id"])).first():
+        existing = (
+            conn.execute(select(t.ventures).where(t.ventures.c.id == v["id"]).with_for_update()).mappings().first()
+        )
+        if existing:
+            refresh_seed_comparison(conn, existing, v)
             continue
         create_venture(
             conn,

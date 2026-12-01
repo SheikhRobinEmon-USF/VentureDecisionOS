@@ -15,7 +15,7 @@ Each entry: decision, reason, consequence. Conflicts between documents are resol
 11. **Evidence confidence weights** (reliability .25, recency .15, geography .15, directness .20, contradiction handling .10, coverage .15) are illustrative policy weights.
 12. **Agreement thresholds:** 0.90 agreement target, 0.80 minimum coverage, 2 rounds max, then CONTESTED.
 13. **Seed review rounds are authored synthetic fixtures** labeled `AUTHORED_SYNTHETIC`. Live rounds are labeled `RECORDED` (live model) or `FIXTURE_RUN`/`NO_REVIEWERS`.
-14. **Competitors are unnamed archetypes** because competitor pages could not be snapshotted under clear terms.
+14. **Competitors start as unnamed archetypes.** ClinicFlow's online booking comparison replaces its archetypes with two named, attributed vendor observations. Both remain unverified because the vendors' terms restrict republishing page text. See the [source registry](SOURCE_REGISTRY.md).
 15. **World Bank was added to this build environment's network allowlist** to pin real data; `data.worldbank.org` URLs are cited for humans. URL ingestion fails closed where local DNS is unavailable.
 16. **Ollama could not be installed in the build sandbox** (its hosts are not reachable). The adapter is tested against a protocol-faithful mock; a real Ollama run is a manual acceptance step on the owner's machine.
 17. **UI components live in `apps/web`** rather than a separate `packages/ui`: there is one consumer and the design system is a token file plus primitives. `packages/config` was not needed.

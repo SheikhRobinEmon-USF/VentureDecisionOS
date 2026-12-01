@@ -19,8 +19,10 @@ function Row({ k, v }: { k: string; v: React.ReactNode }) {
 function SourceBlock({ s }: { s: Source }) {
   return (
     <dl>
+      {s.kind === "OFFICIAL_VENDOR_PAGE" ? <Row k="Context" v="Official vendor page" /> : null}
       <Row k="Publisher" v={s.publisher} />
       <Row k="Title" v={s.title} />
+      {s.locator ? <Row k="Locator" v={s.locator} /> : null}
       <Row k="Status" v={<span className="font-mono">{s.status}</span>} />
       {s.status_reason ? <Row k="Why" v={s.status_reason} /> : null}
       <Row k="Link" v={s.url ? <a className="inline-flex items-center gap-1 text-amber underline" href={s.url} target="_blank" rel="noreferrer noopener">{s.url}<ExternalLink size={12} aria-hidden /></a> : "none"} />
@@ -39,7 +41,7 @@ function EvidenceBlock({ e, source }: { e: Evidence; source?: Source }) {
       <figure className="rounded-xl border border-line bg-bg-2 p-3">
         <Quote size={14} aria-hidden className="mb-1 text-amber" />
         <blockquote className="font-mono text-[0.8rem] leading-relaxed text-ink">{e.excerpt}</blockquote>
-        <figcaption className="mt-2"><DatasetVintageTag period={e.period} updated={e.source_last_updated} /></figcaption>
+        {source?.kind !== "OFFICIAL_VENDOR_PAGE" ? <figcaption className="mt-2"><DatasetVintageTag period={e.period} updated={e.source_last_updated} /></figcaption> : null}
       </figure>
       <dl>
         <Row k="Evidence ID" v={<span className="font-mono text-xs">{e.id}</span>} />
@@ -47,7 +49,7 @@ function EvidenceBlock({ e, source }: { e: Evidence; source?: Source }) {
         {e.indicator_name ? <Row k="Definition" v={e.indicator_name} /> : null}
         {e.unit ? <Row k="Unit" v={e.unit} /> : null}
         {e.geography ? <Row k="Geography" v={e.geography} /> : null}
-        <Row k="API request" v={e.url ? <a className="break-all text-amber underline" href={e.url} target="_blank" rel="noreferrer noopener">{e.url}</a> : "none"} />
+        {source?.kind !== "OFFICIAL_VENDOR_PAGE" ? <Row k="API request" v={e.url ? <a className="break-all text-amber underline" href={e.url} target="_blank" rel="noreferrer noopener">{e.url}</a> : "none"} /> : null}
         {e.human_url ? <Row k="Source page" v={<a className="inline-flex items-center gap-1 text-amber underline" href={e.human_url} target="_blank" rel="noreferrer noopener">Open on publisher site<ExternalLink size={12} aria-hidden /></a>} /> : null}
       </dl>
       {source ? <div><p className="eyebrow mb-2">Source</p><SourceBlock s={source} /></div> : null}

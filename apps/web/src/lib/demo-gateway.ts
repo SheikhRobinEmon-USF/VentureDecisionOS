@@ -12,6 +12,7 @@ import { asset } from "./config";
 import { GatewayError, type Capabilities, type DataGateway, type DecisionSnapshot } from "./gateway";
 
 const KEY = "vdos.demo.state.v1";
+const PRE_COMPARISON_SEED_SHA = "1e482c29eb0fa21a517d2a1c6709da9a7126cdc9f3a1eb9fd6775fd48885f709";
 interface State { seed_sha: string; ventures: Venture[]; decisions: Record<string, DecisionSnapshot[]> }
 
 const uid = (p: string) => `${p}-local-${(globalThis.crypto?.randomUUID?.() ?? Math.random().toString(16).slice(2)).replace(/-/g, "").slice(0, 10)}`;
@@ -23,6 +24,23 @@ function readStore(): State | null {
 }
 function writeStore(s: State) {
   try { globalThis.localStorage?.setItem(KEY, JSON.stringify(s)); } catch { /* storage may be unavailable; the session keeps working in memory */ }
+}
+
+function refreshClinicFlowComparison(stored: State, seed: SeedData, sha: string): boolean {
+  if (stored.seed_sha !== PRE_COMPARISON_SEED_SHA) return false;
+  const current = stored.ventures.find((v) => v.id === "clinicflow");
+  const fixture = seed.ventures.find((v) => v.id === "clinicflow");
+  const competitors = fixture?.competitors.filter((c) => c.label === "VENDOR_DOCUMENTED");
+  if (!current || !fixture || !competitors?.length) return false;
+
+  const claimIds = new Set(competitors.flatMap((c) => c.claim_ids));
+  const claims = fixture.claims.filter((c) => claimIds.has(c.id));
+  const sourceIds = new Set(claims.flatMap((c) => c.source_ids));
+  current.competitors = clone(competitors);
+  current.claims.push(...clone(claims.filter((c) => !current.claims.some((existing) => existing.id === c.id))));
+  current.sources.push(...clone(fixture.sources.filter((s) => sourceIds.has(s.id) && !current.sources.some((existing) => existing.id === s.id))));
+  stored.seed_sha = sha;
+  return true;
 }
 
 export class DemoGateway implements DataGateway {
@@ -45,6 +63,7 @@ export class DemoGateway implements DataGateway {
     if (this.state) return this.state;
     const { seed, sha } = await this.loadSeed();
     const stored = readStore();
+    if (stored && refreshClinicFlowComparison(stored, seed, sha)) writeStore(stored);
     this.state = stored && stored.seed_sha === sha ? stored : { seed_sha: sha, ventures: clone(seed.ventures), decisions: {} };
     return this.state;
   }

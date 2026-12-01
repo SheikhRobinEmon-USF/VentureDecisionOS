@@ -8,6 +8,7 @@
   "DERIVED": "Deterministic calculation from listed inputs",
   "MISSING": "Source not collected; nothing inferred",
   "MOCK_ARCHETYPE": "Unnamed illustrative competitor type, no real company data",
+  "VENDOR_DOCUMENTED": "Attributed to an official vendor page, with verification state shown separately",
   "AUTHORED_SYNTHETIC": "Hand-authored reviewer trace; no model ran",
   "RECORDED": "Captured output of a real model run (none in the public seed)"
  },
@@ -656,6 +657,58 @@
      "version": 1,
      "retrieved_at": null,
      "snapshot_hash": null
+    },
+    {
+     "id": "cf-nexhealth-online-booking",
+     "venture_id": "clinicflow",
+     "text": "NexHealth describes patients booking appointments through the practice website.",
+     "kind": "DOCUMENTED_FACT",
+     "quote": null,
+     "geography": "US",
+     "source_ids": [
+      "source-nexhealth-online-booking"
+     ],
+     "snapshot_id": null,
+     "evidence_ids": [],
+     "label": "VENDOR_DOCUMENTED",
+     "author": "seed:vendor-page-review",
+     "research_run": null,
+     "material": false,
+     "critical": false,
+     "weight": 0,
+     "state": "UNVERIFIED",
+     "verification_reasons": [
+      "source snapshot status is NOT_COLLECTED; nothing can be verified from it"
+     ],
+     "version": 1,
+     "retrieved_at": "2026-11-30T16:30:47+00:00",
+     "snapshot_hash": null
+    },
+    {
+     "id": "cf-weave-online-booking",
+     "venture_id": "clinicflow",
+     "text": "Weave describes patients requesting appointments through the practice website for staff to approve.",
+     "kind": "DOCUMENTED_FACT",
+     "quote": null,
+     "geography": "US",
+     "source_ids": [
+      "source-weave-online-booking"
+     ],
+     "snapshot_id": null,
+     "evidence_ids": [],
+     "label": "VENDOR_DOCUMENTED",
+     "author": "seed:vendor-page-review",
+     "research_run": null,
+     "material": false,
+     "critical": false,
+     "weight": 0,
+     "state": "UNVERIFIED",
+     "verification_reasons": [
+      "source snapshot status is NOT_COLLECTED; nothing can be verified from it"
+     ],
+     "version": 1,
+     "retrieved_at": "2026-11-30T16:30:56+00:00",
+     "snapshot_hash": null
     }
    ],
    "sources": [
@@ -690,58 +743,60 @@
      "snapshot_id": null,
      "retrieved_at": null,
      "label": "MISSING"
+    },
+    {
+     "publisher": "NexHealth",
+     "title": "NexHealth official online booking page",
+     "url": "https://www.nexhealth.com/features/nexhealth-online-booking",
+     "kind": "OFFICIAL_VENDOR_PAGE",
+     "license": "Website terms restrict redistribution",
+     "status": "NOT_COLLECTED",
+     "status_reason": "Public page reviewed. The website terms do not permit republishing its content.",
+     "snapshot_id": null,
+     "retrieved_at": "2026-11-30T16:30:47+00:00",
+     "locator": "Patient booking walkthrough, step 2",
+     "id": "source-nexhealth-online-booking",
+     "label": "VENDOR_DOCUMENTED"
+    },
+    {
+     "publisher": "Weave",
+     "title": "Weave official online scheduling page",
+     "url": "https://www.getweave.com/weave-scheduling/",
+     "kind": "OFFICIAL_VENDOR_PAGE",
+     "license": "Website terms restrict redistribution",
+     "status": "NOT_COLLECTED",
+     "status_reason": "Public page reviewed. The website terms do not permit republishing its content.",
+     "snapshot_id": null,
+     "retrieved_at": "2026-11-30T16:30:56+00:00",
+     "locator": "Online Scheduling feature description",
+     "id": "source-weave-online-booking",
+     "label": "VENDOR_DOCUMENTED"
     }
    ],
    "competitors": [
     {
-     "id": "clinicflow-comp-1",
-     "name": "Mock archetype A: All-in-one practice-management suite",
-     "label": "MOCK_ARCHETYPE",
-     "positioning": "Broad clinical, billing and scheduling suite sold to practices",
-     "strengths": "Deep incumbent integration",
-     "weaknesses": "Scheduling is one module among many",
-     "pricing": "Not collected. No competitor pricing is shown until an official pricing page is snapshotted.",
-     "claim_ids": []
+     "id": "cf-comp-nexhealth",
+     "name": "NexHealth",
+     "label": "VENDOR_DOCUMENTED",
+     "positioning": "Patient online booking",
+     "strengths": "",
+     "weaknesses": "",
+     "pricing": "Unknown",
+     "claim_ids": [
+      "cf-nexhealth-online-booking"
+     ]
     },
     {
-     "id": "clinicflow-comp-2",
-     "name": "Mock archetype B: Patient-engagement add-on",
-     "label": "MOCK_ARCHETYPE",
-     "positioning": "Reminders and messaging layered on top of existing suites",
-     "strengths": "Fast setup",
-     "weaknesses": "Depends on suite integrations",
-     "pricing": "Not collected. No competitor pricing is shown until an official pricing page is snapshotted.",
-     "claim_ids": []
-    },
-    {
-     "id": "clinicflow-comp-3",
-     "name": "Mock archetype C: Online booking marketplace",
-     "label": "MOCK_ARCHETYPE",
-     "positioning": "Consumer-facing discovery plus booking",
-     "strengths": "Brings new patients",
-     "weaknesses": "Marketplace fees and less clinic control",
-     "pricing": "Not collected. No competitor pricing is shown until an official pricing page is snapshotted.",
-     "claim_ids": []
-    },
-    {
-     "id": "clinicflow-comp-4",
-     "name": "Mock archetype D: Generic scheduling tool",
-     "label": "MOCK_ARCHETYPE",
-     "positioning": "Horizontal appointment scheduling for any service business",
-     "strengths": "Low price",
-     "weaknesses": "No dental workflow specifics",
-     "pricing": "Not collected. No competitor pricing is shown until an official pricing page is snapshotted.",
-     "claim_ids": []
-    },
-    {
-     "id": "clinicflow-comp-5",
-     "name": "Mock archetype E: Outsourced front-desk service",
-     "label": "MOCK_ARCHETYPE",
-     "positioning": "Human call-center scheduling",
-     "strengths": "No software change",
-     "weaknesses": "Ongoing labor cost",
-     "pricing": "Not collected. No competitor pricing is shown until an official pricing page is snapshotted.",
-     "claim_ids": []
+     "id": "cf-comp-weave",
+     "name": "Weave",
+     "label": "VENDOR_DOCUMENTED",
+     "positioning": "Patient online booking",
+     "strengths": "",
+     "weaknesses": "",
+     "pricing": "Unknown",
+     "claim_ids": [
+      "cf-weave-online-booking"
+     ]
     }
    ],
    "segments": [

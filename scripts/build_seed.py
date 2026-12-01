@@ -3,11 +3,11 @@
 Run: uv run --project apps/api python scripts/build_seed.py
 
 Rules this file follows (PRD section 4):
-* Venture organizations, internal assumptions, competitors and reviewer traces are FICTIONAL and labeled.
+* Venture organizations, internal assumptions and reviewer traces are fictional and labeled.
 * The only external statistics are World Bank observations read from the pinned real snapshot
   packages/fixtures/sources/worldbank_wdi_us_bd.json. Claim quotes are lines of that snapshot text.
 * Verification states are computed by venture_os.services.evidence, never typed by hand.
-* Competitors are explicitly labeled mock archetypes with no names and no pricing.
+* ClinicFlow's named competitors are contextual vendor observations. Other competitors are mock archetypes.
 * Reviewer traces are AUTHORED_SYNTHETIC fixtures. No model generated them; they demonstrate the audit.
 """
 
@@ -36,6 +36,35 @@ WDI_SNAPSHOT = {
     "text": WDI["text"],
     "geography": "US,BD",
     "reporting_period": ",".join(sorted({o["period"] for o in WDI["observations"]})),
+    **{k: WDI[k] for k in ("retrieved_at", "raw_sha256", "text_sha256", "publisher", "license", "transformation")},
+}
+VENDORS = json.loads((ROOT / "packages/fixtures/sources/clinicflow_vendors.json").read_text())
+VENDOR_SOURCES = {v["source_id"]: v for v in VENDORS}
+SNAPSHOTS = {
+    SNAP_ID: WDI_SNAPSHOT,
+    **{
+        v["snapshot_id"]: {
+            "id": v["snapshot_id"],
+            "reporting_period": "",
+            **{
+                k: v[k]
+                for k in (
+                    "source_id",
+                    "status",
+                    "text",
+                    "geography",
+                    "retrieved_at",
+                    "raw_sha256",
+                    "text_sha256",
+                    "publisher",
+                    "license",
+                    "transformation",
+                )
+            },
+        }
+        for v in VENDORS
+        if v["snapshot_id"] and v["text"]
+    },
 }
 
 
@@ -188,22 +217,24 @@ def finalize_claims(claims: list[dict]) -> list[dict]:
     REGISTRY.update({c["id"]: c for c in claims})
     by_id = REGISTRY
     for c in claims:
-        snap = WDI_SNAPSHOT if c.get("snapshot_id") == SNAP_ID else None
-        if c["kind"] == "DOCUMENTED_FACT" and not c.get("quote"):
-            snap = {"status": "NOT_COLLECTED", "text": ""}
+        snap = SNAPSHOTS.get(c.get("snapshot_id"))
+        vendor = VENDOR_SOURCES.get(next(iter(c["source_ids"]), None))
+        verification_input = snap
+        if c["kind"] == "DOCUMENTED_FACT" and not c.get("quote") and not c.get("snapshot_id"):
+            verification_input = {"status": vendor["status"] if vendor else "NOT_COLLECTED", "text": ""}
         if c["kind"] == "DERIVED_ESTIMATE":
             for i in c["derivation"]["inputs"]:
                 if i.get("claim_id") and "state" in by_id[i["claim_id"]]:
                     i["state"] = by_id[i["claim_id"]]["state"]
                 elif i.get("claim_id") and "state" not in i:
                     i["state"] = "PENDING"
-        r = verify_claim(c, snap)
+        r = verify_claim(c, verification_input)
         c["state"] = r["state"]
         c["verification_reasons"] = r["reasons"]
         c.setdefault("research_run", "run-seed-0001")
         c.setdefault("version", 1)
-        c["retrieved_at"] = WDI["retrieved_at"] if c.get("snapshot_id") else None
-        c["snapshot_hash"] = WDI["text_sha256"] if c.get("snapshot_id") else None
+        c["retrieved_at"] = (snap or vendor or {}).get("retrieved_at")
+        c["snapshot_hash"] = (snap or {}).get("text_sha256")
     return claims
 
 
@@ -843,41 +874,19 @@ clinicflow = venture(
     ["No patient data in the MVP", "No PHI handling until a compliance review", "Single founder, part-time"],
     c1,
     SRC1,
-    archetypes(
-        V1,
-        [
-            (
-                "All-in-one practice-management suite",
-                "Broad clinical, billing and scheduling suite sold to practices",
-                "Deep incumbent integration",
-                "Scheduling is one module among many",
-            ),
-            (
-                "Patient-engagement add-on",
-                "Reminders and messaging layered on top of existing suites",
-                "Fast setup",
-                "Depends on suite integrations",
-            ),
-            (
-                "Online booking marketplace",
-                "Consumer-facing discovery plus booking",
-                "Brings new patients",
-                "Marketplace fees and less clinic control",
-            ),
-            (
-                "Generic scheduling tool",
-                "Horizontal appointment scheduling for any service business",
-                "Low price",
-                "No dental workflow specifics",
-            ),
-            (
-                "Outsourced front-desk service",
-                "Human call-center scheduling",
-                "No software change",
-                "Ongoing labor cost",
-            ),
-        ],
-    ),
+    [
+        {
+            "id": f"cf-comp-{vendor['id']}",
+            "name": vendor["name"],
+            "label": "VENDOR_DOCUMENTED",
+            "positioning": "Patient online booking",
+            "strengths": "",
+            "weaknesses": "",
+            "pricing": vendor["pricing"]["price"],
+            "claim_ids": [f"cf-{vendor['id']}-online-booking"],
+        }
+        for vendor in VENDORS
+    ],
     [
         {
             "id": "cf-seg-1",
@@ -1544,6 +1553,61 @@ auditbridge = venture(
     ],
 )
 
+# Add the current comparison after the historical synthetic review has been frozen.
+for vendor in VENDORS:
+    source = {
+        k: vendor[k]
+        for k in (
+            "source_id",
+            "publisher",
+            "title",
+            "url",
+            "kind",
+            "license",
+            "status",
+            "status_reason",
+            "snapshot_id",
+            "retrieved_at",
+            "locator",
+        )
+    }
+    source["id"] = source.pop("source_id")
+    source["label"] = "VENDOR_DOCUMENTED"
+    clinicflow["sources"].append(source)
+    claim = {
+        "id": f"cf-{vendor['id']}-online-booking",
+        "venture_id": V1,
+        "text": vendor["claim_text"],
+        "kind": "DOCUMENTED_FACT",
+        "quote": vendor["excerpt"],
+        "geography": vendor["geography"],
+        "source_ids": [source["id"]],
+        "snapshot_id": source["snapshot_id"],
+        "evidence_ids": [],
+        "label": "VENDOR_DOCUMENTED",
+        "author": "seed:vendor-page-review",
+        "research_run": None,
+        "material": False,
+        "critical": False,
+        "weight": 0,
+    }
+    finalize_claims([claim])
+    if claim["state"] == "VERIFIED":
+        evidence_id = f"ev-{claim['id']}"
+        claim["evidence_ids"] = [evidence_id]
+        EVIDENCE.append(
+            {
+                "id": evidence_id,
+                "source_id": source["id"],
+                "snapshot_id": source["snapshot_id"],
+                "locator": source["locator"],
+                "excerpt": vendor["excerpt"],
+                "human_url": source["url"],
+                "geography": vendor["geography"],
+            }
+        )
+    clinicflow["claims"].append(claim)
+
 seed = {
     "schema_version": "seed-1.0.0",
     "generated_at": SEED_TIME,
@@ -1554,20 +1618,11 @@ seed = {
         "DERIVED": "Deterministic calculation from listed inputs",
         "MISSING": "Source not collected; nothing inferred",
         "MOCK_ARCHETYPE": "Unnamed illustrative competitor type, no real company data",
+        "VENDOR_DOCUMENTED": "Attributed to an official vendor page, with verification state shown separately",
         "AUTHORED_SYNTHETIC": "Hand-authored reviewer trace; no model ran",
         "RECORDED": "Captured output of a real model run (none in the public seed)",
     },
-    "snapshots": [
-        {
-            **WDI_SNAPSHOT,
-            "retrieved_at": WDI["retrieved_at"],
-            "raw_sha256": WDI["raw_sha256"],
-            "text_sha256": WDI["text_sha256"],
-            "publisher": WDI["publisher"],
-            "license": WDI["license"],
-            "transformation": WDI["transformation"],
-        }
-    ],
+    "snapshots": list(SNAPSHOTS.values()),
     "evidence": EVIDENCE,
     "contradictions_detected": CONTRADICTIONS,
     "ventures": [clinicflow, shonar, auditbridge],
