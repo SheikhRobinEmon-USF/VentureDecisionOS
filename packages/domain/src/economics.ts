@@ -33,6 +33,7 @@ export interface ScenarioInputs {
   starting_cash: string;
   step_costs?: StepCost[];
   fx?: FxInput | null;
+  assumption_claim_ids?: Partial<Record<AssumptionDriver, string>>;
 }
 
 export class ScenarioError extends Error {}
@@ -227,4 +228,119 @@ export function runScenario(raw: ScenarioInputs, opts: { sensitivity?: boolean }
     result.sensitivity = sortSensitivity(SENSITIVITY_DRIVERS.map((driver) => sensitivityFor(raw, driver, result.summary.ending_cash)));
   }
   return result;
+}
+
+export type AssumptionDriver = (typeof SENSITIVITY_DRIVERS)[number];
+type CashBoundaryPoint = { value: string; minimum_cash: string; month: number };
+export interface AssumptionBreakpoint {
+  driver: AssumptionDriver;
+  baseline: CashBoundaryPoint;
+  viable: CashBoundaryPoint | null;
+  unviable: CashBoundaryPoint | null;
+  relative_distance: string | null;
+  status: "found" | "outside_range" | "search_limit";
+  range: { min: string; max: string; increment: string };
+}
+
+const CASH_IN = "revenue";
+const CASH_OUT = ["variable_costs", "fixed_costs", "acquisition_spend"] as const;
+
+function minimumCash(rows: Row[]) {
+  return rows.reduce((lowest, row) => row.cash_end.lt(lowest.cash_end) ? row : lowest);
+}
+
+export function assumptionBreakpoint(raw: ScenarioInputs, driver: AssumptionDriver): AssumptionBreakpoint {
+  const n = normalizeInputs(raw);
+  const current = n.f[driver];
+  const step = new D(driver === "monthly_churn_rate" || driver === "new_customers_per_month" ? "0.0001" : "0.01");
+  const max = driver === "monthly_churn_rate" ? new D(1) : D.max(current.times(4), driver === "new_customers_per_month" ? 100 : 10_000);
+  // Anchor the grid on the actual input, including values with more digits than the search increment.
+  const first = current.div(step).floor().neg();
+  const last = max.minus(current).div(step).floor();
+  const value = (tick: Dec) => current.plus(tick.times(step));
+  const rows = simulate(n);
+  const baselineViable = minimumCash(rows).cash_end.gte(0);
+  const point = (tick: Dec, result: Row[]): CashBoundaryPoint => {
+    const low = minimumCash(result);
+    return { value: plain(value(tick)), minimum_cash: low.cash_end.toFixed(2), month: low.month };
+  };
+  const result: AssumptionBreakpoint = {
+    driver, baseline: point(ZERO, rows), viable: null, unviable: null, relative_distance: null,
+    status: "outside_range", range: { min: plain(value(first)), max: plain(value(last)), increment: plain(step) },
+  };
+  // Distinct adjacent grid points must be representable in the decimal context.
+  if (max.div(step).gte("1e25") || current.plus(step).eq(current)) {
+    return { ...result, status: "search_limit", range: { ...result.range, min: "0", max: plain(max) } };
+  }
+
+  const samples = new Map<string, Row[]>();
+  function sample(tick: Dec): Row[] {
+    const key = plain(tick);
+    const cached = samples.get(key);
+    if (cached) return cached;
+    const changed = simulate({ ...n, f: { ...n.f, [driver]: value(tick) } });
+    samples.set(key, changed);
+    return changed;
+  }
+
+  // Revenue and each expense are monotone separately when only one input changes.
+  // Bound every month's cash with their endpoint extrema. This can rule out
+  // whole intervals even when demand or churn crosses a capacity cost step.
+  function mayChange(a: Row[], b: Row[]): boolean {
+    let balance = rows[0].cash_start;
+    for (let i = 0; i < a.length; i++) {
+      const income = baselineViable ? D.min(a[i][CASH_IN], b[i][CASH_IN]) : D.max(a[i][CASH_IN], b[i][CASH_IN]);
+      balance = balance.plus(income);
+      for (const field of CASH_OUT) {
+        balance = balance.minus(baselineViable ? D.max(a[i][field], b[i][field]) : D.min(a[i][field], b[i][field]));
+      }
+      if (balance.lt(0)) return baselineViable;
+    }
+    return !baselineViable;
+  }
+
+  // Search nearest first. Undefined means the work limit prevented certifying
+  // an interval, while null means the interval contains no change.
+  function search(near: Dec, far: Dec): Dec | null | undefined {
+    if (samples.size >= 192) return undefined;
+    const a = sample(near);
+    if (minimumCash(a).cash_end.gte(0) !== baselineViable) return near;
+    if (near.eq(far) || !mayChange(a, sample(far))) return null;
+    const direction = far.gt(near) ? 1 : -1;
+    const mid = near.plus(far.minus(near).div(2).trunc());
+    const closer = search(near, mid);
+    return closer === null ? search(mid.plus(direction), far) : closer;
+  }
+
+  const lower = first.lt(0) ? search(new D(-1), first) : null;
+  const limit = lower ? D.min(last, lower.abs()) : last;
+  const upper = limit.gt(0) ? search(new D(1), limit) : null;
+  if (lower === undefined || upper === undefined) return { ...result, status: "search_limit" };
+  const boundary = lower && (!upper || lower.abs().lte(upper)) ? lower : upper;
+  if (!boundary) return result;
+
+  const changed = point(boundary, sample(boundary));
+  const adjacentTick = boundary.isNeg() ? boundary.plus(1) : boundary.minus(1);
+  const adjacent = point(adjacentTick, adjacentTick.isZero() ? rows : sample(adjacentTick));
+  return {
+    ...result, status: "found",
+    viable: baselineViable ? adjacent : changed,
+    unviable: baselineViable ? changed : adjacent,
+    relative_distance: current.isZero() ? null : boundary.abs().times(step).div(current).toFixed(8),
+  };
+}
+
+export function sortAssumptionBreakpoints(entries: AssumptionBreakpoint[]): AssumptionBreakpoint[] {
+  return [...entries].sort((a, b) => {
+    if (a.relative_distance !== null && b.relative_distance !== null) {
+      return new D(a.relative_distance).cmp(b.relative_distance);
+    }
+    if (a.relative_distance !== null) return -1;
+    if (b.relative_distance !== null) return 1;
+    return Number(b.status === "found") - Number(a.status === "found");
+  });
+}
+
+export function assumptionBreakpoints(raw: ScenarioInputs): AssumptionBreakpoint[] {
+  return sortAssumptionBreakpoints(SENSITIVITY_DRIVERS.map((driver) => assumptionBreakpoint(raw, driver)));
 }

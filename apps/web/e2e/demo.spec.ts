@@ -149,6 +149,29 @@ test("simulator: inputs move the plan deterministically; versions save, persist 
   await expect(page.getByLabel("Scenario version")).not.toContainText("Base v2");
 });
 
+test("simulator ranks cash boundaries and saves an evidence link with a scenario version", async ({ page }) => {
+  await page.goto("/simulator/?venture=clinicflow");
+  const region = page.getByRole("region", { name: "Assumption breakpoints, scrollable" });
+  const scenario = page.getByLabel("Scenario version");
+  await scenario.selectOption({ label: "Base v1 (USD)" });
+  const rows = region.getByRole("row");
+  await expect(rows).toHaveCount(7);
+  await expect(rows.nth(1)).toContainText("Price per customer");
+  await expect(rows.nth(1)).toContainText("USD 222.45");
+  const claim = region.getByLabel("Claim for Price per customer", { exact: true });
+  await claim.selectOption("cf-c06");
+  await region.getByRole("button", { name: "Inspect Price per customer claim" }).click();
+  await expect(page.getByRole("dialog")).toContainText("Clinics would pay USD 149");
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Save as v2" }).click();
+  await expect(scenario).toHaveValue(/s-local-/);
+  await page.reload();
+  await scenario.selectOption({ label: "Base v2 (USD)" });
+  await expect(claim).toHaveValue("cf-c06");
+  await page.getByLabel("Price per customer / month exact value").fill("150");
+  await expect(claim).toHaveValue("");
+});
+
 test("economics: FX converts billing, PPP is context only", async ({ page }) => {
   await page.goto("/economics/?venture=auditbridge");
   await expect(page.getByText("Billing conversion (nominal FX)")).toBeVisible();

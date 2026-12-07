@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { dossierMarkdown, evaluateVenture, lockVersion, runScenario, ScenarioError, verifyClaim, verifyChain, type SeedData, type ScenarioInputs } from "../src";
+import { assumptionBreakpoints, dossierMarkdown, evaluateVenture, lockVersion, runScenario, ScenarioError, verifyClaim, verifyChain, type SeedData, type ScenarioInputs } from "../src";
 
 const root = new URL("../../../", import.meta.url);
 const seed = JSON.parse(readFileSync(new URL("packages/fixtures/seed/ventures.json", root), "utf8")) as SeedData;
@@ -20,6 +20,21 @@ describe("Python/TypeScript parity on golden fixtures", () => {
       const re = await lockVersion(f.event, [], { locked_at: v1.locked_at, created_by: v1.created_by, evidence_snapshot_id: v1.evidence_snapshot_id, assumptions: v1.assumptions, probability: v1.probability, confidence_label: v1.confidence_label, rationale: v1.rationale });
       expect(re.version_hash).toBe(v1.version_hash);
       expect((await verifyChain(f.versions)).valid).toBe(true);
+    });
+  }
+  for (const [id, expected] of Object.entries(golden.assumption_breakpoints)) {
+    it(`assumption breakpoints ${id} match Python and reproduce the cash boundary`, () => {
+      const inputs = seed.ventures.flatMap((v) => v.scenarios).find((s) => s.id === id)!.inputs;
+      const rows = assumptionBreakpoints(inputs);
+      expect(rows).toEqual(expected);
+      for (const { driver, viable, unviable } of rows) {
+        if (!viable || !unviable) continue;
+        for (const [point, expectedViability] of [[viable, true], [unviable, false]] as const) {
+          const projection = runScenario({ ...inputs, [driver]: point.value }, { sensitivity: false });
+          expect(projection.summary.cash_out_month === null).toBe(expectedViability);
+          expect(projection.rows[point.month - 1].cash_end).toBe(point.minimum_cash);
+        }
+      }
     });
   }
   for (const e of golden.edge) it(`edge case: ${e.name}`, () => expect(run(e.inputs)).toEqual(e.result));

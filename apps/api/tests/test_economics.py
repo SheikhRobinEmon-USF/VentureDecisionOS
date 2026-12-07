@@ -4,7 +4,7 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from venture_os.services.economics import ScenarioError, run_scenario
+from venture_os.services.economics import ScenarioError, assumption_breakpoints, run_scenario
 
 BASE = {
     "currency": "USD",
@@ -103,3 +103,30 @@ def test_cash_identity_and_determinism(price, vc, churn, new):
     assert Decimal(a["summary"]["ending_cash"]) == Decimal(BASE["starting_cash"]) + total
     for r in a["rows"]:
         assert Decimal(r["customers_end"]) >= 0
+
+
+def test_demand_breakpoint_inside_a_nonmonotone_capacity_range():
+    # Each month demand replaces everyone who churned. Only the range
+    # near one subscriber covers fixed costs before the support hire.
+    inputs = {
+        **BASE,
+        "months": 6,
+        "new_customers_per_month": "0",
+        "monthly_churn_rate": "1",
+        "price_per_customer_monthly": "1",
+        "variable_cost_per_customer_monthly": "0",
+        "fixed_costs_monthly": "1",
+        "cac_per_new_customer": "0",
+        "starting_cash": "0",
+        "step_costs": [{"every_customers": "1", "monthly_cost": "10"}],
+    }
+    demand = next(row for row in assumption_breakpoints(inputs) if row["driver"] == "new_customers_per_month")
+    assert demand["status"] == "found"
+    assert demand["viable"] == {"value": "0.995", "minimum_cash": "0.00", "month": 1}
+    assert demand["unviable"]["value"] == "0.9949"
+    for side, viable in (("viable", True), ("unviable", False)):
+        result = run_scenario({**inputs, "new_customers_per_month": demand[side]["value"]}, sensitivity=False)
+        assert (result["summary"]["cash_out_month"] is None) == viable
+    assert (
+        run_scenario({**inputs, "new_customers_per_month": "100"}, sensitivity=False)["summary"]["cash_out_month"] == 1
+    )

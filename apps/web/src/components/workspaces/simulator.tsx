@@ -1,7 +1,7 @@
 "use client";
 import { GitBranch, RotateCcw, Save } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { runScenario, ScenarioError, SENSITIVITY_DRIVERS, sensitivityFor, sortSensitivity, type ScenarioInputs, type ScenarioResult, type SensitivityEntry, type Venture } from "@vdos/domain";
+import { runScenario, ScenarioError, SENSITIVITY_DRIVERS, sensitivityFor, sortSensitivity, type AssumptionDriver, type ScenarioInputs, type ScenarioResult, type SensitivityEntry, type Venture } from "@vdos/domain";
 import { useVentureMutation } from "@/hooks/data";
 import { getGateway } from "@/lib/gateway-factory";
 import { fmtMoney, fmtNum, fmtPct, human } from "@/lib/format";
@@ -9,6 +9,7 @@ import { Chart } from "../chart";
 import { WithVenture } from "../page";
 import { CashChart, CustomersChart, FlowsChart } from "../viz";
 import { Card, Field, LabelTag, Notice, SectionHeader, Stat } from "../ui";
+import { AssumptionBreakpoints } from "./assumption-breakpoints";
 
 type NumKey = "price_per_customer_monthly" | "variable_cost_per_customer_monthly" | "fixed_costs_monthly" | "cac_per_new_customer" | "new_customers_per_month" | "new_customer_growth_rate_monthly" | "monthly_churn_rate" | "starting_cash" | "starting_customers";
 const SLIDERS: { key: NumKey; label: string; max: (i: ScenarioInputs) => number; step: number; pct?: boolean; money?: boolean }[] = [
@@ -153,7 +154,19 @@ function Inner({ v }: { v: Venture }) {
   }, [draft]);
   if (!v.scenarios.length) return <Notice tone="info" title="No scenarios yet">Save a scenario through the API or Economics Lab to start simulating this venture.</Notice>;
   if (!selected || !draft) return <p role="status" className="p-6 text-sm text-muted">Loading scenario version…</p>;
-  const set = (key: NumKey, value: string) => setDraft((d) => (d ? { ...d, [key]: value.trim() } : d));
+  const set = (key: NumKey, value: string) => setDraft((d) => {
+    if (!d || d[key] === value.trim()) return d;
+    const refs = { ...d.assumption_claim_ids };
+    delete refs[key as AssumptionDriver];
+    return { ...d, [key]: value.trim(), assumption_claim_ids: Object.keys(refs).length ? refs : undefined };
+  });
+  const link = (driver: AssumptionDriver, claimId: string) => setDraft((d) => {
+    if (!d) return d;
+    const refs = { ...d.assumption_claim_ids };
+    if (claimId) refs[driver] = claimId;
+    else delete refs[driver];
+    return { ...d, assumption_claim_ids: Object.keys(refs).length ? refs : undefined };
+  });
   const dirty = JSON.stringify(draft) !== JSON.stringify(selected.inputs);
   const onSave = async () => {
     setSaveMsg(null);
@@ -182,7 +195,12 @@ function Inner({ v }: { v: Venture }) {
           </Card>
         </aside>
         <div aria-live="polite">
-          {computed && "error" in computed ? <Notice tone="bad" title="Invalid inputs">{computed.error}. Nothing is computed until the inputs are valid.</Notice> : computed?.r ? <Results r={computed.r} currency={draft.currency} inputs={draft} /> : null}
+          {computed && "error" in computed ? <Notice tone="bad" title="Invalid inputs">{computed.error}. Nothing is computed until the inputs are valid.</Notice> : computed?.r ? (
+            <div className="space-y-6">
+              <AssumptionBreakpoints inputs={draft} venture={v} onLink={link} />
+              <Results r={computed.r} currency={draft.currency} inputs={draft} />
+            </div>
+          ) : null}
         </div>
       </div>
       <Card title="Compare versions" eyebrow={<span className="inline-flex items-center gap-1"><GitBranch size={12} aria-hidden />Immutable history</span>}>

@@ -18,7 +18,7 @@ from ...schemas.review import IdeaSuggestions
 from ...services import export as export_svc
 from ...services.canonical import content_hash
 from ...services.dossier import evaluate_venture
-from ...services.economics import ScenarioError, run_scenario
+from ...services.economics import ScenarioError, assumption_breakpoints, run_scenario
 from ...services.forecasts import LedgerError
 from ...services.review_runner import run_round
 from ...workers import research_worker as worker
@@ -231,9 +231,12 @@ def indicators(countries: str = Query("US,BD")) -> dict[str, Any]:
 
 
 @router.post("/economics/compute")
-def compute(body: dict[str, Any]) -> dict[str, Any]:
+def compute(body: dict[str, Any], include_breakpoints: bool = False) -> dict[str, Any]:
     try:
-        return run_scenario(body)
+        result = run_scenario(body)
+        if include_breakpoints:
+            result["assumption_breakpoints"] = assumption_breakpoints(body)
+        return result
     except ScenarioError as exc:
         raise HTTPException(422, detail={"code": "INVALID_SCENARIO", "message": str(exc)}) from exc
 
