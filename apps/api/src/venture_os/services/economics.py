@@ -7,7 +7,7 @@ checked against golden fixtures in tests/parity. Do not change one without the o
 
 from __future__ import annotations
 
-from decimal import ROUND_CEILING, ROUND_HALF_EVEN, Decimal, localcontext
+from decimal import ROUND_CEILING, ROUND_HALF_EVEN, Decimal, DecimalException, localcontext
 from typing import Any
 
 ENGINE_VERSION = "econ-1.0.0"
@@ -310,3 +310,115 @@ def run_scenario(raw: dict[str, Any], *, sensitivity: bool = True) -> dict[str, 
             sens.sort(key=lambda e: (-Decimal(e["ending_cash_swing"]), e["driver"]))
             result["sensitivity"] = sens
         return result
+
+
+def _assumption_breakpoint(n: dict[str, Any], rows: list[dict[str, Decimal]], driver: str) -> dict[str, Any]:
+    current = n[driver]
+    step = QTY if driver in ("monthly_churn_rate", "new_customers_per_month") else MONEY
+    maximum = (
+        Decimal(1)
+        if driver == "monthly_churn_rate"
+        else max(current * 4, 100 if driver == "new_customers_per_month" else 10_000)
+    )
+    too_wide = maximum / step >= Decimal("1e25") or current + step == current
+    first = -int(current // step) if not too_wide else 0
+    last = int((maximum - current) // step) if not too_wide else 0
+
+    def value(tick: int) -> Decimal:
+        return current + tick * step
+
+    def plain(number: Decimal) -> str:
+        whole, dot, fraction = format(number, "f").partition(".")
+        remainder = fraction.rstrip("0")
+        return whole + (dot + remainder if remainder else "")
+
+    def minimum(result: list[dict[str, Decimal]]) -> dict[str, Decimal]:
+        return min(result, key=lambda row: row["cash_end"])
+
+    def point(tick: int, result: list[dict[str, Decimal]]) -> dict[str, Any]:
+        low = minimum(result)
+        return {"value": plain(value(tick)), "minimum_cash": format(low["cash_end"], ".2f"), "month": int(low["month"])}
+
+    baseline_viable = minimum(rows)["cash_end"] >= 0
+    out = {
+        "driver": driver,
+        "baseline": point(0, rows),
+        "viable": None,
+        "unviable": None,
+        "relative_distance": None,
+        "status": "outside_range",
+        "range": {"min": plain(value(first)), "max": plain(value(last)), "increment": plain(step)},
+    }
+    if too_wide:
+        out["range"] = {"min": "0", "max": plain(maximum), "increment": plain(step)}
+        return {**out, "status": "search_limit"}
+
+    samples: dict[int, list[dict[str, Decimal]]] = {}
+
+    def sample(tick: int) -> list[dict[str, Decimal]]:
+        if tick not in samples:
+            samples[tick] = _simulate({**n, driver: value(tick)})
+        return samples[tick]
+
+    def may_change(a: list[dict[str, Decimal]], b: list[dict[str, Decimal]]) -> bool:
+        # Bound cash using the endpoint extrema of each individually monotone component.
+        balance = rows[0]["cash_start"]
+        income, expense = (min, max) if baseline_viable else (max, min)
+        for left, right in zip(a, b, strict=True):
+            balance += income(left["revenue"], right["revenue"])
+            for field in ("variable_costs", "fixed_costs", "acquisition_spend"):
+                balance -= expense(left[field], right[field])
+            if balance < 0:
+                return baseline_viable
+        return not baseline_viable
+
+    def search(near: int, far: int) -> int | None:
+        if len(samples) >= 192:
+            raise OverflowError("breakpoint search limit")
+        a = sample(near)
+        if (minimum(a)["cash_end"] >= 0) != baseline_viable:
+            return near
+        if near == far or not may_change(a, sample(far)):
+            return None
+        direction = 1 if far > near else -1
+        mid = near + direction * (abs(far - near) // 2)
+        closer = search(near, mid)
+        return closer if closer is not None else search(mid + direction, far)
+
+    try:
+        lower = search(-1, first) if first < 0 else None
+        limit = min(last, abs(lower)) if lower is not None else last
+        upper = search(1, limit) if limit > 0 else None
+    except (OverflowError, DecimalException):
+        return {**out, "status": "search_limit"}
+    boundary = lower if lower is not None and (upper is None or abs(lower) <= upper) else upper
+    if boundary is None:
+        return out
+
+    changed = point(boundary, sample(boundary))
+    adjacent_tick = boundary + (1 if boundary < 0 else -1)
+    adjacent = point(adjacent_tick, sample(adjacent_tick) if adjacent_tick else rows)
+    return {
+        **out,
+        "status": "found",
+        "viable": adjacent if baseline_viable else changed,
+        "unviable": changed if baseline_viable else adjacent,
+        "relative_distance": format(abs(boundary) * step / current, ".8f") if current else None,
+    }
+
+
+def assumption_breakpoints(raw: dict[str, Any]) -> list[dict[str, Any]]:
+    with localcontext() as ctx:
+        ctx.prec = 28
+        ctx.rounding = ROUND_HALF_EVEN
+        n = normalize_inputs(raw)
+        rows = _simulate(n)
+        entries = [_assumption_breakpoint(n, rows, driver) for driver in SENSITIVITY_DRIVERS]
+        return sorted(
+            entries,
+            key=lambda row: (
+                row["relative_distance"] is None,
+                Decimal(row["relative_distance"] or "0"),
+                row["status"] != "found",
+            ),
+        )

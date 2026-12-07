@@ -6956,6 +6956,576 @@
    }
   }
  },
+ "assumption_breakpoints": {
+  "cf-s-base": [
+   {
+    "driver": "price_per_customer_monthly",
+    "baseline": {
+     "value": "149",
+     "minimum_cash": "-79720.99",
+     "month": 24
+    },
+    "viable": {
+     "value": "222.45",
+     "minimum_cash": "1.15",
+     "month": 11
+    },
+    "unviable": {
+     "value": "222.44",
+     "minimum_cash": "-2.34",
+     "month": 11
+    },
+    "relative_distance": "0.49295302",
+    "status": "found",
+    "range": {
+     "min": "0",
+     "max": "10000",
+     "increment": "0.01"
+    }
+   },
+   {
+    "driver": "cac_per_new_customer",
+    "baseline": {
+     "value": "900",
+     "minimum_cash": "-79720.99",
+     "month": 24
+    },
+    "viable": {
+     "value": "413.55",
+     "minimum_cash": "1.21",
+     "month": 18
+    },
+    "unviable": {
+     "value": "413.56",
+     "minimum_cash": "-0.08",
+     "month": 18
+    },
+    "relative_distance": "0.54050000",
+    "status": "found",
+    "range": {
+     "min": "0",
+     "max": "10000",
+     "increment": "0.01"
+    }
+   },
+   {
+    "driver": "fixed_costs_monthly",
+    "baseline": {
+     "value": "6500",
+     "minimum_cash": "-79720.99",
+     "month": 24
+    },
+    "viable": {
+     "value": "2955.48",
+     "minimum_cash": "0.05",
+     "month": 20
+    },
+    "unviable": {
+     "value": "2955.49",
+     "minimum_cash": "-0.15",
+     "month": 20
+    },
+    "relative_distance": "0.54531077",
+    "status": "found",
+    "range": {
+     "min": "0",
+     "max": "26000",
+     "increment": "0.01"
+    }
+   },
+   {
+    "driver": "variable_cost_per_customer_monthly",
+    "baseline": {
+     "value": "16",
+     "minimum_cash": "-79720.99",
+     "month": 24
+    },
+    "viable": null,
+    "unviable": null,
+    "relative_distance": null,
+    "status": "outside_range",
+    "range": {
+     "min": "0",
+     "max": "10000",
+     "increment": "0.01"
+    }
+   },
+   {
+    "driver": "monthly_churn_rate",
+    "baseline": {
+     "value": "0.025",
+     "minimum_cash": "-79720.99",
+     "month": 24
+    },
+    "viable": null,
+    "unviable": null,
+    "relative_distance": null,
+    "status": "outside_range",
+    "range": {
+     "min": "0",
+     "max": "1",
+     "increment": "0.0001"
+    }
+   },
+   {
+    "driver": "new_customers_per_month",
+    "baseline": {
+     "value": "5",
+     "minimum_cash": "-79720.99",
+     "month": 24
+    },
+    "viable": null,
+    "unviable": null,
+    "relative_distance": null,
+    "status": "outside_range",
+    "range": {
+     "min": "0",
+     "max": "100",
+     "increment": "0.0001"
+    }
+   }
+  ],
+  "sb-s-base": [
+   {
+    "driver": "price_per_customer_monthly",
+    "baseline": {
+     "value": "99",
+     "minimum_cash": "1302561.90",
+     "month": 17
+    },
+    "viable": {
+     "value": "79.77",
+     "minimum_cash": "213.78",
+     "month": 24
+    },
+    "unviable": {
+     "value": "79.76",
+     "minimum_cash": "-635.04",
+     "month": 24
+    },
+    "relative_distance": "0.19434343",
+    "status": "found",
+    "range": {
+     "min": "0",
+     "max": "10000",
+     "increment": "0.01"
+    }
+   },
+   {
+    "driver": "fixed_costs_monthly",
+    "baseline": {
+     "value": "180000",
+     "minimum_cash": "1302561.90",
+     "month": 17
+    },
+    "viable": {
+     "value": "246354.76",
+     "minimum_cash": "0.20",
+     "month": 22
+    },
+    "unviable": {
+     "value": "246354.77",
+     "minimum_cash": "-0.02",
+     "month": 22
+    },
+    "relative_distance": "0.36863761",
+    "status": "found",
+    "range": {
+     "min": "0",
+     "max": "720000",
+     "increment": "0.01"
+    }
+   },
+   {
+    "driver": "new_customers_per_month",
+    "baseline": {
+     "value": "300",
+     "minimum_cash": "1302561.90",
+     "month": 17
+    },
+    "viable": {
+     "value": "112.9584",
+     "minimum_cash": "0.57",
+     "month": 24
+    },
+    "unviable": {
+     "value": "112.9583",
+     "minimum_cash": "-1.09",
+     "month": 24
+    },
+    "relative_distance": "0.62347233",
+    "status": "found",
+    "range": {
+     "min": "0",
+     "max": "1200",
+     "increment": "0.0001"
+    }
+   },
+   {
+    "driver": "cac_per_new_customer",
+    "baseline": {
+     "value": "180",
+     "minimum_cash": "1302561.90",
+     "month": 17
+    },
+    "viable": {
+     "value": "302.27",
+     "minimum_cash": "92.51",
+     "month": 24
+    },
+    "unviable": {
+     "value": "302.28",
+     "minimum_cash": "-41.01",
+     "month": 24
+    },
+    "relative_distance": "0.67933333",
+    "status": "found",
+    "range": {
+     "min": "0",
+     "max": "10000",
+     "increment": "0.01"
+    }
+   },
+   {
+    "driver": "variable_cost_per_customer_monthly",
+    "baseline": {
+     "value": "20",
+     "minimum_cash": "1302561.90",
+     "month": 17
+    },
+    "viable": {
+     "value": "39.23",
+     "minimum_cash": "213.74",
+     "month": 24
+    },
+    "unviable": {
+     "value": "39.24",
+     "minimum_cash": "-635.05",
+     "month": 24
+    },
+    "relative_distance": "0.96200000",
+    "status": "found",
+    "range": {
+     "min": "0",
+     "max": "10000",
+     "increment": "0.01"
+    }
+   },
+   {
+    "driver": "monthly_churn_rate",
+    "baseline": {
+     "value": "0.08",
+     "minimum_cash": "1302561.90",
+     "month": 17
+    },
+    "viable": {
+     "value": "0.1706",
+     "minimum_cash": "539.32",
+     "month": 24
+    },
+    "unviable": {
+     "value": "0.1707",
+     "minimum_cash": "-1153.58",
+     "month": 24
+    },
+    "relative_distance": "1.13375000",
+    "status": "found",
+    "range": {
+     "min": "0",
+     "max": "1",
+     "increment": "0.0001"
+    }
+   }
+  ],
+  "ab-s-base": [
+   {
+    "driver": "price_per_customer_monthly",
+    "baseline": {
+     "value": "490",
+     "minimum_cash": "-6418.99",
+     "month": 10
+    },
+    "viable": {
+     "value": "510.62",
+     "minimum_cash": "1.65",
+     "month": 9
+    },
+    "unviable": {
+     "value": "510.61",
+     "minimum_cash": "-1.20",
+     "month": 9
+    },
+    "relative_distance": "0.04208163",
+    "status": "found",
+    "range": {
+     "min": "0",
+     "max": "10000",
+     "increment": "0.01"
+    }
+   },
+   {
+    "driver": "cac_per_new_customer",
+    "baseline": {
+     "value": "1800",
+     "minimum_cash": "-6418.99",
+     "month": 10
+    },
+    "viable": {
+     "value": "1707.15",
+     "minimum_cash": "0.53",
+     "month": 9
+    },
+    "unviable": {
+     "value": "1707.16",
+     "minimum_cash": "-0.11",
+     "month": 9
+    },
+    "relative_distance": "0.05158333",
+    "status": "found",
+    "range": {
+     "min": "0",
+     "max": "10000",
+     "increment": "0.01"
+    }
+   },
+   {
+    "driver": "fixed_costs_monthly",
+    "baseline": {
+     "value": "9000",
+     "minimum_cash": "-6418.99",
+     "month": 10
+    },
+    "viable": {
+     "value": "8344.98",
+     "minimum_cash": "0.03",
+     "month": 9
+    },
+    "unviable": {
+     "value": "8344.99",
+     "minimum_cash": "-0.06",
+     "month": 9
+    },
+    "relative_distance": "0.07278000",
+    "status": "found",
+    "range": {
+     "min": "0",
+     "max": "36000",
+     "increment": "0.01"
+    }
+   },
+   {
+    "driver": "variable_cost_per_customer_monthly",
+    "baseline": {
+     "value": "55",
+     "minimum_cash": "-6418.99",
+     "month": 10
+    },
+    "viable": {
+     "value": "34.38",
+     "minimum_cash": "1.64",
+     "month": 9
+    },
+    "unviable": {
+     "value": "34.39",
+     "minimum_cash": "-1.21",
+     "month": 9
+    },
+    "relative_distance": "0.37490909",
+    "status": "found",
+    "range": {
+     "min": "0",
+     "max": "10000",
+     "increment": "0.01"
+    }
+   },
+   {
+    "driver": "monthly_churn_rate",
+    "baseline": {
+     "value": "0.02",
+     "minimum_cash": "-6418.99",
+     "month": 10
+    },
+    "viable": {
+     "value": "0.0018",
+     "minimum_cash": "1.04",
+     "month": 9
+    },
+    "unviable": {
+     "value": "0.0019",
+     "minimum_cash": "-32.33",
+     "month": 9
+    },
+    "relative_distance": "0.91000000",
+    "status": "found",
+    "range": {
+     "min": "0",
+     "max": "1",
+     "increment": "0.0001"
+    }
+   },
+   {
+    "driver": "new_customers_per_month",
+    "baseline": {
+     "value": "6",
+     "minimum_cash": "-6418.99",
+     "month": 10
+    },
+    "viable": null,
+    "unviable": null,
+    "relative_distance": null,
+    "status": "outside_range",
+    "range": {
+     "min": "0",
+     "max": "100",
+     "increment": "0.0001"
+    }
+   }
+  ],
+  "ab-s-bd": [
+   {
+    "driver": "price_per_customer_monthly",
+    "baseline": {
+     "value": "59741.21",
+     "minimum_cash": "5238594.86",
+     "month": 6
+    },
+    "viable": {
+     "value": "38335.48",
+     "minimum_cash": "4.55",
+     "month": 12
+    },
+    "unviable": {
+     "value": "38335.47",
+     "minimum_cash": "-0.54",
+     "month": 12
+    },
+    "relative_distance": "0.35830777",
+    "status": "found",
+    "range": {
+     "min": "0",
+     "max": "238964.84",
+     "increment": "0.01"
+    }
+   },
+   {
+    "driver": "cac_per_new_customer",
+    "baseline": {
+     "value": "219457.51",
+     "minimum_cash": "5238594.86",
+     "month": 6
+    },
+    "viable": {
+     "value": "324433.76",
+     "minimum_cash": "0.34",
+     "month": 9
+    },
+    "unviable": {
+     "value": "324433.77",
+     "minimum_cash": "-0.29",
+     "month": 9
+    },
+    "relative_distance": "0.47834435",
+    "status": "found",
+    "range": {
+     "min": "0",
+     "max": "877830.04",
+     "increment": "0.01"
+    }
+   },
+   {
+    "driver": "new_customers_per_month",
+    "baseline": {
+     "value": "6",
+     "minimum_cash": "5238594.86",
+     "month": 6
+    },
+    "viable": {
+     "value": "0.0978",
+     "minimum_cash": "800.95",
+     "month": 24
+    },
+    "unviable": {
+     "value": "0.0977",
+     "minimum_cash": "-72.84",
+     "month": 24
+    },
+    "relative_distance": "0.98371667",
+    "status": "found",
+    "range": {
+     "min": "0",
+     "max": "100",
+     "increment": "0.0001"
+    }
+   },
+   {
+    "driver": "fixed_costs_monthly",
+    "baseline": {
+     "value": "450000",
+     "minimum_cash": "5238594.86",
+     "month": 6
+    },
+    "viable": {
+     "value": "1185115.49",
+     "minimum_cash": "0.07",
+     "month": 8
+    },
+    "unviable": {
+     "value": "1185115.5",
+     "minimum_cash": "-0.01",
+     "month": 8
+    },
+    "relative_distance": "1.63359000",
+    "status": "found",
+    "range": {
+     "min": "0",
+     "max": "1800000",
+     "increment": "0.01"
+    }
+   },
+   {
+    "driver": "monthly_churn_rate",
+    "baseline": {
+     "value": "0.02",
+     "minimum_cash": "5238594.86",
+     "month": 6
+    },
+    "viable": {
+     "value": "0.1726",
+     "minimum_cash": "15565.48",
+     "month": 22
+    },
+    "unviable": {
+     "value": "0.1727",
+     "minimum_cash": "-1607.42",
+     "month": 22
+    },
+    "relative_distance": "7.63500000",
+    "status": "found",
+    "range": {
+     "min": "0",
+     "max": "1",
+     "increment": "0.0001"
+    }
+   },
+   {
+    "driver": "variable_cost_per_customer_monthly",
+    "baseline": {
+     "value": "6705.65",
+     "minimum_cash": "5238594.86",
+     "month": 6
+    },
+    "viable": null,
+    "unviable": null,
+    "relative_distance": null,
+    "status": "outside_range",
+    "range": {
+     "min": "0",
+     "max": "26822.6",
+     "increment": "0.01"
+    }
+   }
+  ]
+ },
  "edge": [
   {
    "name": "negative unit contribution",

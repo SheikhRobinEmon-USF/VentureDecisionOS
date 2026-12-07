@@ -66,6 +66,10 @@ Research Dossier now links NexHealth and Weave's official pages from the ClinicF
 
 The offline provenance checks, lint, type checks, PostgreSQL and TypeScript tests, Playwright walkthroughs and GitHub Pages static build passed locally. ClinicFlow's readiness, confidence and Experiment recommendation matched the previous seed. Existing local workspaces can apply the source migration and refresh just the comparison with `make migrate seed`.
 
+## Assumption Breakpoint Analysis
+
+The Simulator ranks six editable assumptions by the smallest relative change that flips cash viability. Adjacent values show the limiting cash balance and month. Users can attach a venture claim, inspect its provenance, and save the link with an immutable scenario version. Golden tests substitute the boundary values into the engine in both currencies. The capacity-step regression covers a viable interval between unviable endpoints.
+
 ## Multiple ventures (added 2026-11-30)
 Sidebar ventures list with New venture dialog, recent ordering, search, rename and delete, in demo and local modes. E2E: 16/16 pass, including isolation between ventures and PostgreSQL persistence.
 

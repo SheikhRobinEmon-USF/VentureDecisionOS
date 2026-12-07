@@ -35,6 +35,12 @@ The sidebar lists every venture you are working on, most recently opened first, 
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
+## Assumption Breakpoint Analysis
+
+The Simulator finds the closest cash-viability boundary for price, variable cost, fixed costs, customer acquisition cost, new customers and churn. It keeps the other inputs fixed and reports adjacent values where the lowest month-end cash balance changes sign. Use **Claim evidence** to attach a venture claim and save the association in a new scenario version. Editing that input clears its association so you can review the claim against the new value.
+
+Money moves in local-currency cents. Expected customers and the churn fraction move in increments of 0.0001. The search extends down toward zero and up to the greater of four times the current input or 10,000 for monetary inputs and 100 for new customers. Churn is bounded at 100%. The Simulator reports when no boundary is found in the searched range or the search reaches its work limit. Local API clients can opt in with `POST /api/v1/economics/compute?include_breakpoints=true`.
+
 ## Quick start (local full mode)
 
 Prerequisites: Node.js 22+, pnpm 10, Python 3.12+, [uv](https://docs.astral.sh/uv/), PostgreSQL 16 (Docker Desktop or a local install). Ollama is optional.

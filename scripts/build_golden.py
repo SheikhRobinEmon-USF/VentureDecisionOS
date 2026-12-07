@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "apps/api/src"))
 
 from venture_os.services.dossier import evaluate_venture
-from venture_os.services.economics import ScenarioError, run_scenario
+from venture_os.services.economics import ScenarioError, assumption_breakpoints, run_scenario
 from venture_os.services.evidence import verify_claim
 from venture_os.services.export import to_markdown
 
@@ -160,6 +160,12 @@ VERIFY = [
 golden = {
     "ventures": {v["id"]: evaluate_venture(v) for v in seed["ventures"]},
     "scenarios": {s["id"]: run(s["inputs"]) for v in seed["ventures"] for s in v["scenarios"]},
+    "assumption_breakpoints": {
+        scenario["id"]: assumption_breakpoints(scenario["inputs"])
+        for venture in seed["ventures"]
+        for scenario in venture["scenarios"]
+        if scenario["name"].startswith("Base")
+    },
     "edge": [{"name": e["name"], "inputs": e["inputs"], "result": run(e["inputs"])} for e in EDGE],
     "verify": [{"claim": c, "result": verify_claim(c, snap)} for c in VERIFY],
 }

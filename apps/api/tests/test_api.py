@@ -21,6 +21,18 @@ def test_seeded_ventures_and_evaluation(client):
     assert ev["decision"]["success_probability"] is None
 
 
+def test_compute_can_include_assumption_breakpoints(client, seed):
+    inputs = next(s["inputs"] for s in seed["ventures"][0]["scenarios"] if s["id"] == "cf-s-base")
+    path = "/api/v1/economics/compute"
+    assert "assumption_breakpoints" not in client.post(path, json=inputs).json()
+    response = client.post(path, params={"include_breakpoints": True}, json=inputs)
+    assert response.status_code == 200
+    first = response.json()["assumption_breakpoints"][0]
+    assert first["driver"] == "price_per_customer_monthly"
+    assert first["viable"]["value"] == "222.45"
+    assert first["unviable"]["value"] == "222.44"
+
+
 def test_create_edit_venture_with_revision_conflict(client):
     v = client.post(
         "/api/v1/ventures", json={"name": "Test Co", "idea": "A tool that does a testable thing", "countries": ["US"]}
