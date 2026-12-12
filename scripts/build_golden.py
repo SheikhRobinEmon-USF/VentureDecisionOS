@@ -13,6 +13,8 @@ from venture_os.services.evidence import verify_claim
 from venture_os.services.export import to_markdown
 
 seed = json.loads((ROOT / "packages/fixtures/seed/ventures.json").read_text())
+capture_dates = {s["id"]: s["retrieved_at"] for s in seed["snapshots"]}
+dated_evidence = [{**e, "retrieved_at": capture_dates.get(e["snapshot_id"])} for e in seed["evidence"]]
 EDGE = [
     {
         "name": "negative unit contribution",
@@ -158,7 +160,7 @@ VERIFY = [
     {"text": "x", "kind": "HYPOTHESIS"},
 ]
 golden = {
-    "ventures": {v["id"]: evaluate_venture(v) for v in seed["ventures"]},
+    "ventures": {v["id"]: evaluate_venture(v, evidence=dated_evidence) for v in seed["ventures"]},
     "scenarios": {s["id"]: run(s["inputs"]) for v in seed["ventures"] for s in v["scenarios"]},
     "assumption_breakpoints": {
         scenario["id"]: assumption_breakpoints(scenario["inputs"])

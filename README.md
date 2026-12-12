@@ -41,6 +41,12 @@ The Simulator finds the closest cash-viability boundary for price, variable cost
 
 Money moves in local-currency cents. Expected customers and the churn fraction move in increments of 0.0001. The search extends down toward zero and up to the greater of four times the current input or 10,000 for monetary inputs and 100 for new customers. Churn is bounded at 100%. The Simulator reports when no boundary is found in the searched range or the search reaches its work limit. Local API clients can opt in with `POST /api/v1/economics/compute?include_breakpoints=true`.
 
+## Evidence Expiration Monitor
+
+Open **Research Dossier → Evidence expiration** to inspect review deadlines and the claims and assumptions that depend on each record. The policy uses the cited snapshot's capture date, with 90 days for official vendor pages, 365 days for official datasets, and 180 days for other evidence. A deadline is due soon within 30 days and expired on its review date. Missing or unusable capture dates are Unknown. A replacement snapshot starts a new deadline for claims that cite it.
+
+The **Decision Room** flags current and saved decisions whose supporting evidence has expired. It reports the share of tracked saved decisions with current supporting evidence. Earlier decisions without recorded freshness data appear separately. Original claims, recommendations, and forecast hashes are preserved. Markdown and JSON dossiers include the current expiration assessment. The demo checks its pinned evidence locally.
+
 ## Quick start (local full mode)
 
 Prerequisites: Node.js 22+, pnpm 10, Python 3.12+, [uv](https://docs.astral.sh/uv/), PostgreSQL 16 (Docker Desktop or a local install). Ollama is optional.

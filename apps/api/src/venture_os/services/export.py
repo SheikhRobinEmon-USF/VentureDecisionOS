@@ -135,6 +135,29 @@ def to_markdown(venture: dict[str, Any], evaluation: dict[str, Any], evidence: l
     for cl in venture["claims"]:
         refs = "; ".join(f"{e} ({ev[e]['locator']})" if e in ev else e for e in cl.get("evidence_ids") or [])
         lines.append(f"| {cl['id']} | {cl['state']} | {cl['kind']} | {_cell(cl['text'])} | {_cell(refs) or 'none'} |")
+    freshness = evaluation["evidence_freshness"]
+    lines += [
+        "",
+        "## Evidence expiration",
+        "",
+        f"As of {freshness['as_of']} UTC. Decision evidence: {freshness['decision_status']}.",
+        "",
+        "| Evidence | Dependent claims | Status | Captured | Review by | Assumptions |",
+        "| --- | --- | --- | --- | --- | --- |",
+    ]
+    for row in freshness["rows"]:
+        assumptions = [
+            f"{a['scenario_id']}: {a['label']}" if a["scenario_id"] else a["label"] for a in row["assumptions"]
+        ]
+        fields = (
+            row["evidence_id"] or row["snapshot_id"] or "Unavailable",
+            ", ".join(row["claim_ids"]),
+            row["status"],
+            row["captured_on"] or "Unknown",
+            row["expires_on"] or "Unknown",
+            ", ".join(assumptions) or "—",
+        )
+        lines.append("| " + " | ".join(_cell(field) for field in fields) + " |")
     lines += ["", "## Sources", ""]
     for s in venture["sources"]:
         lines.append(

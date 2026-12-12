@@ -70,6 +70,10 @@ The offline provenance checks, lint, type checks, PostgreSQL and TypeScript test
 
 The Simulator ranks six editable assumptions by the smallest relative change that flips cash viability. Adjacent values show the limiting cash balance and month. Users can attach a venture claim, inspect its provenance, and save the link with an immutable scenario version. Golden tests substitute the boundary values into the engine in both currencies. The capacity-step regression covers a viable interval between unviable endpoints.
 
+## Evidence Expiration Monitor
+
+The Research Dossier groups evidence by record and follows dependencies to claims, market sizing inputs, and linked scenario assumptions. The Decision Room evaluates review deadlines against both the current decision and evidence tracked in saved decisions. Days are based on the immutable cited snapshot. Expiration is advisory and leaves the original verification states and forecast hashes intact.
+
 ## Multiple ventures (added 2026-11-30)
 Sidebar ventures list with New venture dialog, recent ordering, search, rename and delete, in demo and local modes. E2E: 16/16 pass, including isolation between ventures and PostgreSQL persistence.
 

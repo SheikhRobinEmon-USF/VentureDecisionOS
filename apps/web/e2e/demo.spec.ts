@@ -97,6 +97,29 @@ test("research: ClinicFlow vendor documentation is inspectable and scoped to Cli
   expect(w.foreign).toEqual([]);
 });
 
+test("evidence expiration flags a saved decision and preserves forecast history", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2027-11-28T15:00:00Z"));
+  await page.goto("/decision/?venture=clinicflow");
+  await page.getByRole("button", { name: "Save decision snapshot" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Decision snapshot saved" })).toBeVisible();
+  await expect(page.getByText(/of 1 tracked saved decisions/)).toBeVisible();
+
+  await page.clock.setFixedTime(new Date("2027-11-29T15:00:00Z"));
+  await page.reload();
+  await expect(page.getByText("1 expired record supporting the current decision.")).toBeVisible();
+  await expect(page.getByText(/Revalidation required.*cf-c02/)).toBeVisible();
+  await page.getByRole("link", { name: "Review evidence deadlines" }).click();
+  const panel = page.getByRole("tabpanel", { name: "Evidence expiration" });
+  const row = panel.getByRole("row").filter({ hasText: "ev-wdi-IT.NET.USER.ZS-US" });
+  await expect(row.getByText("Expired", { exact: true })).toBeVisible();
+  await row.getByRole("button", { name: "cf-c02", exact: true }).click();
+  await expect(page.getByRole("dialog", { name: "Claim provenance" })).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await page.goto("/validation/?venture=clinicflow");
+  await expect(page.getByText(/Hash chain verified in your browser/)).toBeVisible();
+});
+
 test("research: a paraphrased quote is rejected, an exact quote verifies", async ({ page }) => {
   await page.goto("/research/?venture=auditbridge");
   await page.getByRole("tab", { name: "Add evidence" }).click();

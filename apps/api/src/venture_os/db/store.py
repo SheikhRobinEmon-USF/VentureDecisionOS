@@ -152,6 +152,17 @@ def evidence_for(conn: Connection, ids: list[str]) -> list[dict[str, Any]]:
     return list(rows)
 
 
+def evidence_capture_dates(conn: Connection, ids: list[str]) -> list[dict[str, Any]]:
+    if not ids:
+        return []
+    statement = (
+        select(t.evidence.c.data, t.source_snapshots.c.retrieved_at)
+        .join(t.source_snapshots, t.evidence.c.snapshot_id == t.source_snapshots.c.id)
+        .where(t.evidence.c.id.in_(ids))
+    )
+    return [{**data, "retrieved_at": stamp.astimezone(UTC).isoformat()} for data, stamp in conn.execute(statement)]
+
+
 def all_evidence(conn: Connection) -> list[dict[str, Any]]:
     return list(conn.execute(select(t.evidence.c.data).order_by(t.evidence.c.id)).scalars().all())
 
@@ -758,6 +769,18 @@ def list_decisions(conn: Connection, vid: str) -> list[dict[str, Any]]:
         for r in conn.execute(
             select(t.decisions).where(t.decisions.c.venture_id == vid).order_by(t.decisions.c.created_at)
         ).mappings()
+    ]
+
+
+def decision_freshness_inputs(conn: Connection, vid: str) -> list[dict[str, Any]]:
+    statement = (
+        select(t.decisions.c.id, t.decisions.c.recommendation, t.decisions.c.data)
+        .where(t.decisions.c.venture_id == vid)
+        .order_by(t.decisions.c.created_at, t.decisions.c.id)
+    )
+    return [
+        {"id": id_, "recommendation": recommendation, "report": data.get("evidence_freshness")}
+        for id_, recommendation, data in conn.execute(statement)
     ]
 
 

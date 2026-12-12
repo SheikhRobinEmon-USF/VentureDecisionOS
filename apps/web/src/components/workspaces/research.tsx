@@ -1,5 +1,6 @@
 "use client";
 import { useQuery } from "@tanstack/react-query";
+import { useSearchParams } from "next/navigation";
 import { Play, Plus, Square } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { Tab, TabList, TabPanel, Tabs } from "react-aria-components";
@@ -13,6 +14,8 @@ import { useDrawer } from "@/providers/app-providers";
 import { WithVenture } from "../page";
 import { ClaimMixDonut, ClaimTreemap } from "../viz";
 import { Card, ClaimStatus, EmptyState, Field, LabelTag, Notice, SectionHeader, SourceChip, Stat, cx } from "../ui";
+
+import { EvidenceExpiration } from "./evidence-expiration";
 
 const STATES = ["ALL", "VERIFIED", "ESTIMATED", "HYPOTHESIS", "UNVERIFIED", "CONTRADICTED", "MISSING"];
 
@@ -325,6 +328,7 @@ function MarketModel({ v }: { v: Venture }) {
 }
 
 export function ResearchWorkspace() {
+  const initialTab = useSearchParams().get("tab") === "expiration" ? "expiration" : "overview";
   return (
     <WithVenture>
       {(v) => (
@@ -332,11 +336,12 @@ export function ResearchWorkspace() {
           <SectionHeader eyebrow="02 Research Dossier" title={`${v.name}: what is known, and how we know it`}>
             {v.idea} <span className="mt-2 flex flex-wrap items-center gap-2"><LabelTag label={v.label} /><span className="text-xs text-muted">{v.fictional_note}</span></span>
           </SectionHeader>
-          <Tabs defaultSelectedKey="overview">
-            <TabBar tabs={[["overview", "Overview"], ["claims", "Claims & evidence"], ["sources", "Sources"], ["competitors", "Competitors"], ["swot", "SWOT & segments"], ["market", "Market model"], ["add", "Add evidence"]]} />
+          <Tabs key={initialTab} defaultSelectedKey={initialTab}>
+            <TabBar tabs={[["overview", "Overview"], ["claims", "Claims & evidence"], ["sources", "Sources"], ["expiration", "Evidence expiration"], ["competitors", "Competitors"], ["swot", "SWOT & segments"], ["market", "Market model"], ["add", "Add evidence"]]} />
             <TabPanel id="overview"><Overview v={v} /></TabPanel>
             <TabPanel id="claims"><Card><ClaimsTable v={v} /></Card></TabPanel>
             <TabPanel id="sources"><Card><Sources v={v} /></Card></TabPanel>
+            <TabPanel id="expiration"><Card title="Evidence Expiration Monitor"><EvidenceExpiration venture={v} /></Card></TabPanel>
             <TabPanel id="competitors"><Card><Competitors v={v} /></Card></TabPanel>
             <TabPanel id="swot"><Swot v={v} /></TabPanel>
             <TabPanel id="market"><Card><MarketModel v={v} /></Card></TabPanel>

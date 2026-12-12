@@ -1,19 +1,22 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { assumptionBreakpoints, dossierMarkdown, evaluateVenture, lockVersion, runScenario, ScenarioError, verifyClaim, verifyChain, type SeedData, type ScenarioInputs } from "../src";
+import { assumptionBreakpoints, decisionFreshnessHistory, dossierMarkdown, evaluateVenture, evidenceFreshness, lockVersion, runScenario, ScenarioError, verifyClaim, verifyChain, type SeedData, type ScenarioInputs } from "../src";
 
 const root = new URL("../../../", import.meta.url);
 const seed = JSON.parse(readFileSync(new URL("packages/fixtures/seed/ventures.json", root), "utf8")) as SeedData;
+const captureDates = new Map(seed.snapshots.map((s) => [s.id, s.retrieved_at]));
+const datedEvidence = seed.evidence.map((item) => ({ ...item, retrieved_at: captureDates.get(item.snapshot_id) }));
+const evalSeed = (v: SeedData["ventures"][number]) => evaluateVenture(v, 2026, "2026-11-30", datedEvidence);
 const golden = JSON.parse(readFileSync(new URL("tests/parity/golden.json", root), "utf8"));
 const run = (inputs: ScenarioInputs) => { try { return { ok: runScenario(inputs) }; } catch (e) { if (e instanceof ScenarioError) return { error: e.message }; throw e; } };
 
 describe("Python/TypeScript parity on golden fixtures", () => {
   it("exports the ClinicFlow Markdown dossier identically", () => {
     const v = seed.ventures.find(({ id }) => id === "clinicflow")!;
-    expect(dossierMarkdown(v, evaluateVenture(v), seed.evidence, "demo")).toBe(golden.clinicflow_markdown);
+    expect(dossierMarkdown(v, evalSeed(v), seed.evidence, "demo")).toBe(golden.clinicflow_markdown);
   });
   for (const v of seed.ventures) {
-    it(`venture evaluation ${v.id}`, () => expect(evaluateVenture(v)).toEqual(golden.ventures[v.id]));
+    it(`venture evaluation ${v.id}`, () => expect(evalSeed(v)).toEqual(golden.ventures[v.id]));
     for (const s of v.scenarios) it(`scenario ${s.id}`, () => expect(run(s.inputs)).toEqual(golden.scenarios[s.id]));
     it(`forecast hash chain ${v.id}`, async () => {
       const f = v.forecasts[0]; const v1 = f.versions[0];
@@ -39,6 +42,37 @@ describe("Python/TypeScript parity on golden fixtures", () => {
   }
   for (const e of golden.edge) it(`edge case: ${e.name}`, () => expect(run(e.inputs)).toEqual(e.result));
   for (const [i, c] of golden.verify.entries()) it(`claim verification #${i}`, () => expect(verifyClaim(c.claim, seed.snapshots[0])).toEqual(c.result));
+});
+
+describe("evidence expiration", () => {
+  it("preserves the captured deadline, groups dependents, and leaves forecast hashes intact", async () => {
+    const venture = structuredClone(seed.ventures[0]);
+    const claim = venture.claims.find((item) => item.id === "cf-c02")!;
+    const evidence = datedEvidence.find((item) => item.id === claim.evidence_ids[0])!;
+    venture.claims.push({ ...claim, id: "synthetic-dependent", critical: true });
+    const scenario = venture.scenarios.find((item) => item.name === "Base")!;
+    scenario.inputs.assumption_claim_ids = { new_customers_per_month: "synthetic-dependent" };
+    // A publisher was refreshed later, after these claims were frozen.
+    const source = venture.sources.find((s) => s.id === evidence.source_id)!;
+    source.snapshot_id = "newer-snapshot";
+    source.retrieved_at = "2027-11-28T00:00:00Z";
+    const before = JSON.stringify(venture.forecasts);
+    const due = evidenceFreshness(venture, "2027-10-30", datedEvidence);
+    const expiring = due.rows.find((row) => row.evidence_id === evidence.id);
+    expect(expiring).toMatchObject({ status: "DUE_SOON", days_remaining: 30, expires_on: "2027-11-29" });
+    const expired = evidenceFreshness(venture, "2027-11-29", datedEvidence);
+    expect(expired.decision_status).toBe("REVALIDATION_REQUIRED");
+    const row = expired.rows.find((item) => item.evidence_id === evidence.id);
+    expect(row).toMatchObject({
+      status: "EXPIRED", days_remaining: 0, claim_ids: ["cf-c02", "synthetic-dependent"],
+      assumptions: [{ claim_id: "synthetic-dependent", label: "new_customers_per_month", scenario_id: scenario.id }],
+    });
+    expect(decisionFreshnessHistory([{ id: "archived", recommendation: "EXPERIMENT", report: due }], "2027-11-29").decisions[0])
+      .toMatchObject({ status: "REVALIDATION_REQUIRED", expired_claim_ids: ["cf-c02", "synthetic-dependent"] });
+    expect(evidenceFreshness(venture, "2027-11-29", []).rows.find((item) => item.evidence_id === evidence.id)?.status).toBe("UNKNOWN");
+    expect(JSON.stringify(venture.forecasts)).toBe(before);
+    expect((await verifyChain(venture.forecasts[0].versions)).valid).toBe(true);
+  });
 });
 
 describe("forecast ledger", () => {

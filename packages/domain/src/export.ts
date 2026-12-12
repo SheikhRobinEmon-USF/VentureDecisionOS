@@ -62,6 +62,13 @@ export function dossierMarkdown(v: Venture, ev: VentureEvaluation, evidence: Evi
     const refs = (cl.evidence_ids ?? []).map((e) => (byId.has(e) ? `${e} (${byId.get(e)!.locator})` : e)).join("; ");
     L.push(`| ${cl.id} | ${cl.state} | ${cl.kind} | ${cell(cl.text)} | ${cell(refs) || "none"} |`);
   }
+  const freshness = ev.evidence_freshness;
+  L.push("", "## Evidence expiration", "", `As of ${freshness.as_of} UTC. Decision evidence: ${freshness.decision_status}.`, "");
+  L.push("| Evidence | Dependent claims | Status | Captured | Review by | Assumptions |", "| --- | --- | --- | --- | --- | --- |");
+  for (const row of freshness.rows) {
+    const assumptions = row.assumptions.map((a) => a.scenario_id ? `${a.scenario_id}: ${a.label}` : a.label);
+    L.push(`| ${[row.evidence_id ?? row.snapshot_id ?? "Unavailable", row.claim_ids.join(", "), row.status, row.captured_on ?? "Unknown", row.expires_on ?? "Unknown", assumptions.join(", ") || "—"].map(cell).join(" | ")} |`);
+  }
   L.push("", "## Sources", "");
   for (const s of v.sources) L.push(`- **${s.publisher}**: ${s.title}. Status ${s.status}. ${s.url ?? "no URL"}. Retrieved ${s.retrieved_at ?? "never"}. License: ${s.license ?? "unknown"}.`);
   L.push("", "## Economics (base scenario)", "");

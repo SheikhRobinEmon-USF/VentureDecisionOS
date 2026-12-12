@@ -5,7 +5,7 @@
  * parity-tested against the Python backend. User changes persist only in this browser (localStorage).
  */
 import {
-  dossierJson, dossierMarkdown, evaluateVenture, lockVersion, runScenario, ScenarioError, verifyClaim,
+  decisionFreshnessHistory, dossierJson, dossierMarkdown, evaluateVenture, lockVersion, runScenario, ScenarioError, verifyClaim,
   type Claim, type Evidence, type Experiment, type Forecast, type ForecastVersion, type Outcome, type Scenario, type ScenarioInputs, type SeedData, type Venture,
 } from "@vdos/domain";
 import { asset } from "./config";
@@ -87,7 +87,20 @@ export class DemoGateway implements DataGateway {
     return (await this.st()).ventures.map((v) => ({ id: v.id, name: v.name, label: v.label, idea: v.idea, industry: v.industry, countries: v.countries, stage: v.stage }));
   }
   async getVenture(id: string) { return clone(await this.v(id)); }
-  async evaluate(id: string) { return evaluateVenture(await this.v(id), new Date().getUTCFullYear()); }
+  private async evaluateRecord(v: Venture) {
+    const today = new Date();
+    const { seed } = await this.loadSeed();
+    const timestamps = new Map(seed.snapshots.map((snapshot) => [snapshot.id, snapshot.retrieved_at]));
+    const evidence = seed.evidence.map((item) => ({ ...item, retrieved_at: timestamps.get(item.snapshot_id) }));
+    return evaluateVenture(v, today.getUTCFullYear(), today.toISOString().slice(0, 10), evidence);
+  }
+  async evaluate(id: string) {
+    const report = await this.evaluateRecord(await this.v(id));
+    const history = ((await this.st()).decisions[id] ?? []).map((item) => ({
+      id: item.id, recommendation: item.recommendation, report: item.evaluation.evidence_freshness,
+    }));
+    return { ...report, decision_freshness_history: decisionFreshnessHistory(history, report.evidence_freshness.as_of) };
+  }
 
   async createVenture(input: Parameters<DataGateway["createVenture"]>[0]) {
     const s = await this.st();
@@ -199,7 +212,7 @@ export class DemoGateway implements DataGateway {
   }
   async snapshotDecision(ventureId: string, manual?: { decision: string; rationale: string }): Promise<DecisionSnapshot> {
     const v = await this.v(ventureId);
-    const evaluation = evaluateVenture(v, new Date().getUTCFullYear());
+    const evaluation = await this.evaluateRecord(v);
     const { contentHash } = await import("@vdos/domain");
     const inputs_hash = await contentHash({ claims: v.claims, scenarios: v.scenarios, experiments: v.experiments, rubric_answers: v.rubric_answers, flags: v.flags, review_rounds: v.review_rounds });
     const m = manual ? { ...manual, at: now(), by: "demo-user (this browser)", note: "User judgment. Not an AI-validated conclusion; the system recommendation is preserved alongside it." } : null;
@@ -211,7 +224,7 @@ export class DemoGateway implements DataGateway {
   }
   async exportDossier(ventureId: string, format: "json" | "md") {
     const v = await this.v(ventureId);
-    const ev = evaluateVenture(v, new Date().getUTCFullYear());
+    const ev = await this.evaluateRecord(v);
     const evidence = await this.evidence();
     return format === "md" ? dossierMarkdown(v, ev, evidence, "demo (recorded research + local calculations)") : JSON.stringify(dossierJson(v, ev, evidence, "demo"), null, 1);
   }

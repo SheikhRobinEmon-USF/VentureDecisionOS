@@ -12,7 +12,7 @@ export interface Claim {
 }
 
 export interface Evidence {
-  id: string; source_id: string; snapshot_id: string; locator: string; excerpt: string; url?: string; human_url?: string;
+  id: string; source_id: string; snapshot_id: string; locator: string; excerpt: string; url?: string; human_url?: string; retrieved_at?: string;
   period?: string; geography?: string; value?: string | null; unit?: string; indicator?: string; indicator_name?: string; category?: string; source_last_updated?: string;
 }
 

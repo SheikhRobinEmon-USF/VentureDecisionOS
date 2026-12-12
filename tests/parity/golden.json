@@ -2,6 +2,104 @@
  "ventures": {
   "clinicflow": {
    "venture_id": "clinicflow",
+   "evidence_freshness": {
+    "policy": "evidence-freshness-1.0.0",
+    "as_of": "2026-11-30",
+    "warning_days": 30,
+    "decision_status": "UNKNOWN",
+    "rows": [
+     {
+      "evidence_id": null,
+      "snapshot_id": null,
+      "claim_ids": [
+       "cf-c08"
+      ],
+      "assumptions": [
+       {
+        "claim_id": "cf-c08",
+        "label": "Eligible clinics",
+        "scenario_id": null
+       }
+      ],
+      "supports_decision": true,
+      "status": "UNKNOWN",
+      "captured_on": null,
+      "expires_on": null,
+      "max_age_days": 180,
+      "days_remaining": null
+     },
+     {
+      "evidence_id": null,
+      "snapshot_id": null,
+      "claim_ids": [
+       "cf-nexhealth-online-booking"
+      ],
+      "assumptions": [],
+      "supports_decision": false,
+      "status": "UNKNOWN",
+      "captured_on": null,
+      "expires_on": null,
+      "max_age_days": 90,
+      "days_remaining": null
+     },
+     {
+      "evidence_id": null,
+      "snapshot_id": null,
+      "claim_ids": [
+       "cf-weave-online-booking"
+      ],
+      "assumptions": [],
+      "supports_decision": false,
+      "status": "UNKNOWN",
+      "captured_on": null,
+      "expires_on": null,
+      "max_age_days": 90,
+      "days_remaining": null
+     },
+     {
+      "evidence_id": "ev-wdi-IT.NET.USER.ZS-US",
+      "snapshot_id": "snap-wdi-e3e268cc769b",
+      "claim_ids": [
+       "cf-c02"
+      ],
+      "assumptions": [],
+      "supports_decision": true,
+      "status": "CURRENT",
+      "captured_on": "2026-11-29",
+      "expires_on": "2027-11-29",
+      "max_age_days": 365,
+      "days_remaining": 364
+     },
+     {
+      "evidence_id": "ev-wdi-NY.GDP.PCAP.CD-US",
+      "snapshot_id": "snap-wdi-e3e268cc769b",
+      "claim_ids": [
+       "cf-c03"
+      ],
+      "assumptions": [],
+      "supports_decision": false,
+      "status": "CURRENT",
+      "captured_on": "2026-11-29",
+      "expires_on": "2027-11-29",
+      "max_age_days": 365,
+      "days_remaining": 364
+     },
+     {
+      "evidence_id": "ev-wdi-SP.POP.TOTL-US",
+      "snapshot_id": "snap-wdi-e3e268cc769b",
+      "claim_ids": [
+       "cf-c01"
+      ],
+      "assumptions": [],
+      "supports_decision": false,
+      "status": "CURRENT",
+      "captured_on": "2026-11-29",
+      "expires_on": "2027-11-29",
+      "max_age_days": 365,
+      "days_remaining": 364
+     }
+    ]
+   },
    "readiness": {
     "rubric_version": "readiness-1.0.0",
     "dimensions": [
@@ -409,6 +507,91 @@
   },
   "shonar-budget": {
    "venture_id": "shonar-budget",
+   "evidence_freshness": {
+    "policy": "evidence-freshness-1.0.0",
+    "as_of": "2026-11-30",
+    "warning_days": 30,
+    "decision_status": "CURRENT",
+    "rows": [
+     {
+      "evidence_id": "ev-wdi-FX.OWN.TOTL.ZS-BD",
+      "snapshot_id": "snap-wdi-e3e268cc769b",
+      "claim_ids": [
+       "sb-c01"
+      ],
+      "assumptions": [
+       {
+        "claim_id": "sb-c01",
+        "label": "Account ownership (% of 15+)",
+        "scenario_id": null
+       }
+      ],
+      "supports_decision": true,
+      "status": "CURRENT",
+      "captured_on": "2026-11-29",
+      "expires_on": "2027-11-29",
+      "max_age_days": 365,
+      "days_remaining": 364
+     },
+     {
+      "evidence_id": "ev-wdi-IT.NET.USER.ZS-BD",
+      "snapshot_id": "snap-wdi-e3e268cc769b",
+      "claim_ids": [
+       "sb-c02"
+      ],
+      "assumptions": [],
+      "supports_decision": true,
+      "status": "CURRENT",
+      "captured_on": "2026-11-29",
+      "expires_on": "2027-11-29",
+      "max_age_days": 365,
+      "days_remaining": 364
+     },
+     {
+      "evidence_id": "ev-wdi-PA.NUS.FCRF-BD",
+      "snapshot_id": "snap-wdi-e3e268cc769b",
+      "claim_ids": [
+       "sb-c04",
+       "sb-c11"
+      ],
+      "assumptions": [],
+      "supports_decision": true,
+      "status": "CURRENT",
+      "captured_on": "2026-11-29",
+      "expires_on": "2027-11-29",
+      "max_age_days": 365,
+      "days_remaining": 364
+     },
+     {
+      "evidence_id": "ev-wdi-PA.NUS.PRVT.PP-BD",
+      "snapshot_id": "snap-wdi-e3e268cc769b",
+      "claim_ids": [
+       "sb-c05"
+      ],
+      "assumptions": [],
+      "supports_decision": false,
+      "status": "CURRENT",
+      "captured_on": "2026-11-29",
+      "expires_on": "2027-11-29",
+      "max_age_days": 365,
+      "days_remaining": 364
+     },
+     {
+      "evidence_id": "ev-wdi-SP.POP.TOTL-BD",
+      "snapshot_id": "snap-wdi-e3e268cc769b",
+      "claim_ids": [
+       "sb-c03"
+      ],
+      "assumptions": [],
+      "supports_decision": false,
+      "status": "CURRENT",
+      "captured_on": "2026-11-29",
+      "expires_on": "2027-11-29",
+      "max_age_days": 365,
+      "days_remaining": 364
+     }
+    ]
+   },
    "readiness": {
     "rubric_version": "readiness-1.0.0",
     "dimensions": [
@@ -801,6 +984,99 @@
   },
   "auditbridge": {
    "venture_id": "auditbridge",
+   "evidence_freshness": {
+    "policy": "evidence-freshness-1.0.0",
+    "as_of": "2026-11-30",
+    "warning_days": 30,
+    "decision_status": "UNKNOWN",
+    "rows": [
+     {
+      "evidence_id": null,
+      "snapshot_id": null,
+      "claim_ids": [
+       "ab-c09"
+      ],
+      "assumptions": [],
+      "supports_decision": true,
+      "status": "UNKNOWN",
+      "captured_on": null,
+      "expires_on": null,
+      "max_age_days": 180,
+      "days_remaining": null
+     },
+     {
+      "evidence_id": "ev-wdi-IT.NET.USER.ZS-BD",
+      "snapshot_id": "snap-wdi-e3e268cc769b",
+      "claim_ids": [
+       "ab-c05"
+      ],
+      "assumptions": [],
+      "supports_decision": true,
+      "status": "CURRENT",
+      "captured_on": "2026-11-29",
+      "expires_on": "2027-11-29",
+      "max_age_days": 365,
+      "days_remaining": 364
+     },
+     {
+      "evidence_id": "ev-wdi-PA.NUS.FCRF-BD",
+      "snapshot_id": "snap-wdi-e3e268cc769b",
+      "claim_ids": [
+       "ab-c01",
+       "ab-c12"
+      ],
+      "assumptions": [],
+      "supports_decision": true,
+      "status": "CURRENT",
+      "captured_on": "2026-11-29",
+      "expires_on": "2027-11-29",
+      "max_age_days": 365,
+      "days_remaining": 364
+     },
+     {
+      "evidence_id": "ev-wdi-NY.GNP.PCAP.PP.CD-BD",
+      "snapshot_id": "snap-wdi-e3e268cc769b",
+      "claim_ids": [
+       "ab-c03"
+      ],
+      "assumptions": [],
+      "supports_decision": false,
+      "status": "CURRENT",
+      "captured_on": "2026-11-29",
+      "expires_on": "2027-11-29",
+      "max_age_days": 365,
+      "days_remaining": 364
+     },
+     {
+      "evidence_id": "ev-wdi-NY.GNP.PCAP.PP.CD-US",
+      "snapshot_id": "snap-wdi-e3e268cc769b",
+      "claim_ids": [
+       "ab-c04"
+      ],
+      "assumptions": [],
+      "supports_decision": false,
+      "status": "CURRENT",
+      "captured_on": "2026-11-29",
+      "expires_on": "2027-11-29",
+      "max_age_days": 365,
+      "days_remaining": 364
+     },
+     {
+      "evidence_id": "ev-wdi-PA.NUS.PPP-BD",
+      "snapshot_id": "snap-wdi-e3e268cc769b",
+      "claim_ids": [
+       "ab-c02"
+      ],
+      "assumptions": [],
+      "supports_decision": false,
+      "status": "CURRENT",
+      "captured_on": "2026-11-29",
+      "expires_on": "2027-11-29",
+      "max_age_days": 365,
+      "days_remaining": 364
+     }
+    ]
+   },
    "readiness": {
     "rubric_version": "readiness-1.0.0",
     "dimensions": [
@@ -8618,5 +8894,5 @@
    }
   }
  ],
- "clinicflow_markdown": "# ClinicFlow: research dossier\n\n> Generated by Venture Decision OS. Scores are deterministic rubric outputs, not predictions. Evidence confidence uses illustrative policy weights. Forecast probabilities are UNCALIBRATED. This is not financial, legal or investment advice.\n> Mode: demo. Label: SEEDED_FICTIONAL. ClinicFlow is a fictional venture. Internal assumptions are simulated unless a claim shows a source.\n\n## Recommendation\n\n**EXPERIMENT** (gate gate-1.0.0)\n\n- MATERIAL_GAPS: 1 material claims are missing or unverified; readiness coverage 0.1500.\n\nReadiness: Not scorable (coverage 0.1500, threshold 0.60). Evidence confidence: MEDIUM (0.6956).\n\n## Venture\n\n- Idea: Focused appointment scheduling and no-show reduction for independent US dental clinics.\n- Problem: Front desks juggle phone scheduling, reminders and reschedules alongside a practice-management suite.\n- Buyer: Independent dental clinic owner or office manager\n- Countries: US\n\n## Competitor comparison\n\nOnline booking for US dental practices, as described by the vendors.\n\n| Vendor | Online booking | Claim IDs | Source | Price |\n| --- | --- | --- | --- | --- |\n| NexHealth | **UNVERIFIED**. NexHealth describes patients booking appointments through the practice website. | cf-nexhealth-online-booking | [NexHealth](<https://www.nexhealth.com/features/nexhealth-online-booking>) (retrieved 2026-11-30) | Unknown |\n| Weave | **UNVERIFIED**. Weave describes patients requesting appointments through the practice website for staff to approve. | cf-weave-online-booking | [Weave](<https://www.getweave.com/weave-scheduling/>) (retrieved 2026-11-30) | Unknown |\n\n## Claims\n\n| ID | State | Kind | Claim | Evidence |\n| --- | --- | --- | --- | --- |\n| cf-c01 | VERIFIED | OFFICIAL_STATISTIC | The United States had a total population of about 341.8 million in 2025. | ev-wdi-SP.POP.TOTL-US (indicator=SP.POP.TOTL;country=USA;date=2025) |\n| cf-c02 | VERIFIED | OFFICIAL_STATISTIC | About 94.7% of the US population used the Internet in 2024. | ev-wdi-IT.NET.USER.ZS-US (indicator=IT.NET.USER.ZS;country=USA;date=2024) |\n| cf-c03 | VERIFIED | OFFICIAL_STATISTIC | US GDP per capita was about USD 90,027 (current US$) in 2025. | ev-wdi-NY.GDP.PCAP.CD-US (indicator=NY.GDP.PCAP.CD;country=USA;date=2025) |\n| cf-c04 | HYPOTHESIS | HYPOTHESIS | Independent dental clinics lose meaningful front-desk time to phone scheduling and rescheduling. | none |\n| cf-c05 | HYPOTHESIS | HYPOTHESIS | A focused scheduling tool can coexist with incumbent practice-management suites instead of replacing them. | none |\n| cf-c06 | HYPOTHESIS | HYPOTHESIS | Clinics would pay USD 149 per location per month for no-show reduction (simulated price). | none |\n| cf-c07 | HYPOTHESIS | HYPOTHESIS | Customer acquisition cost of USD 900 per clinic through specialist channels (simulated). | none |\n| cf-c08 | UNVERIFIED | DOCUMENTED_FACT | There are roughly 200,000 dental practices in the US. | none |\n| cf-c09 | HYPOTHESIS | HYPOTHESIS | Monthly logo churn of 2.5% is achievable for a focused workflow tool (simulated). | none |\n| cf-c10 | CONTRADICTED | CONTRADICTED | Outdated internal planning memo: assume the US population is about 300 million. | none |\n| cf-c11 | HYPOTHESIS | DERIVED_ESTIMATE | Illustrative serviceable revenue pool = eligible clinics x USD 149 x 12 x 5% adoption. Remains a hypothesis because its inputs are unverified. | none |\n| cf-nexhealth-online-booking | UNVERIFIED | DOCUMENTED_FACT | NexHealth describes patients booking appointments through the practice website. | none |\n| cf-weave-online-booking | UNVERIFIED | DOCUMENTED_FACT | Weave describes patients requesting appointments through the practice website for staff to approve. | none |\n\n## Sources\n\n- **World Bank, World Development Indicators**: World Development Indicators via Indicators API v2. Status OK. https://data.worldbank.org/. Retrieved 2026-11-29T18:48:53+00:00. License: CC BY 4.0 (World Bank Open Data terms of use).\n- **U.S. Census Bureau (County Business Patterns, NAICS 621210)**: Offices of dentists establishment counts. Status NOT_COLLECTED. https://www.census.gov/programs-surveys/cbp.html. Retrieved never. License: Public domain (U.S. Government work).\n- **NexHealth**: NexHealth official online booking page. Status NOT_COLLECTED. https://www.nexhealth.com/features/nexhealth-online-booking. Retrieved 2026-11-30T16:30:47+00:00. License: Website terms restrict redistribution.\n- **Weave**: Weave official online scheduling page. Status NOT_COLLECTED. https://www.getweave.com/weave-scheduling/. Retrieved 2026-11-30T16:30:56+00:00. License: Website terms restrict redistribution.\n\n## Economics (base scenario)\n\n- Unit contribution: 133.00\n- Break-even customers: 49\n- Ending cash: -79720.99\n- Runway: 5.8\n- FX: 1 USD = 1 USD\n\n## Review rounds\n\n- clinicflow-review-r1: INSUFFICIENT_COVERAGE, agreement 1.0000, coverage 0.0526, families synthetic-family-a, synthetic-family-b, critical unresolved 0\n\n## Forecasts (UNCALIBRATED)\n\n- Paid pilot acceptance: >= 10 accepted paid pilot offers by 2027-04-04. Versions: 1. Outcomes: none recorded.\n\n## Methodology\n\n- Rubric readiness-1.0.0, confidence confidence-1.0.0, gate gate-1.0.0.\n- Weights are explainable policy choices, not calibrated probabilities. No success probability is computed.\n"
+ "clinicflow_markdown": "# ClinicFlow: research dossier\n\n> Generated by Venture Decision OS. Scores are deterministic rubric outputs, not predictions. Evidence confidence uses illustrative policy weights. Forecast probabilities are UNCALIBRATED. This is not financial, legal or investment advice.\n> Mode: demo. Label: SEEDED_FICTIONAL. ClinicFlow is a fictional venture. Internal assumptions are simulated unless a claim shows a source.\n\n## Recommendation\n\n**EXPERIMENT** (gate gate-1.0.0)\n\n- MATERIAL_GAPS: 1 material claims are missing or unverified; readiness coverage 0.1500.\n\nReadiness: Not scorable (coverage 0.1500, threshold 0.60). Evidence confidence: MEDIUM (0.6956).\n\n## Venture\n\n- Idea: Focused appointment scheduling and no-show reduction for independent US dental clinics.\n- Problem: Front desks juggle phone scheduling, reminders and reschedules alongside a practice-management suite.\n- Buyer: Independent dental clinic owner or office manager\n- Countries: US\n\n## Competitor comparison\n\nOnline booking for US dental practices, as described by the vendors.\n\n| Vendor | Online booking | Claim IDs | Source | Price |\n| --- | --- | --- | --- | --- |\n| NexHealth | **UNVERIFIED**. NexHealth describes patients booking appointments through the practice website. | cf-nexhealth-online-booking | [NexHealth](<https://www.nexhealth.com/features/nexhealth-online-booking>) (retrieved 2026-11-30) | Unknown |\n| Weave | **UNVERIFIED**. Weave describes patients requesting appointments through the practice website for staff to approve. | cf-weave-online-booking | [Weave](<https://www.getweave.com/weave-scheduling/>) (retrieved 2026-11-30) | Unknown |\n\n## Claims\n\n| ID | State | Kind | Claim | Evidence |\n| --- | --- | --- | --- | --- |\n| cf-c01 | VERIFIED | OFFICIAL_STATISTIC | The United States had a total population of about 341.8 million in 2025. | ev-wdi-SP.POP.TOTL-US (indicator=SP.POP.TOTL;country=USA;date=2025) |\n| cf-c02 | VERIFIED | OFFICIAL_STATISTIC | About 94.7% of the US population used the Internet in 2024. | ev-wdi-IT.NET.USER.ZS-US (indicator=IT.NET.USER.ZS;country=USA;date=2024) |\n| cf-c03 | VERIFIED | OFFICIAL_STATISTIC | US GDP per capita was about USD 90,027 (current US$) in 2025. | ev-wdi-NY.GDP.PCAP.CD-US (indicator=NY.GDP.PCAP.CD;country=USA;date=2025) |\n| cf-c04 | HYPOTHESIS | HYPOTHESIS | Independent dental clinics lose meaningful front-desk time to phone scheduling and rescheduling. | none |\n| cf-c05 | HYPOTHESIS | HYPOTHESIS | A focused scheduling tool can coexist with incumbent practice-management suites instead of replacing them. | none |\n| cf-c06 | HYPOTHESIS | HYPOTHESIS | Clinics would pay USD 149 per location per month for no-show reduction (simulated price). | none |\n| cf-c07 | HYPOTHESIS | HYPOTHESIS | Customer acquisition cost of USD 900 per clinic through specialist channels (simulated). | none |\n| cf-c08 | UNVERIFIED | DOCUMENTED_FACT | There are roughly 200,000 dental practices in the US. | none |\n| cf-c09 | HYPOTHESIS | HYPOTHESIS | Monthly logo churn of 2.5% is achievable for a focused workflow tool (simulated). | none |\n| cf-c10 | CONTRADICTED | CONTRADICTED | Outdated internal planning memo: assume the US population is about 300 million. | none |\n| cf-c11 | HYPOTHESIS | DERIVED_ESTIMATE | Illustrative serviceable revenue pool = eligible clinics x USD 149 x 12 x 5% adoption. Remains a hypothesis because its inputs are unverified. | none |\n| cf-nexhealth-online-booking | UNVERIFIED | DOCUMENTED_FACT | NexHealth describes patients booking appointments through the practice website. | none |\n| cf-weave-online-booking | UNVERIFIED | DOCUMENTED_FACT | Weave describes patients requesting appointments through the practice website for staff to approve. | none |\n\n## Evidence expiration\n\nAs of 2026-11-30 UTC. Decision evidence: UNKNOWN.\n\n| Evidence | Dependent claims | Status | Captured | Review by | Assumptions |\n| --- | --- | --- | --- | --- | --- |\n| Unavailable | cf-c08 | UNKNOWN | Unknown | Unknown | Eligible clinics |\n| Unavailable | cf-nexhealth-online-booking | UNKNOWN | Unknown | Unknown | — |\n| Unavailable | cf-weave-online-booking | UNKNOWN | Unknown | Unknown | — |\n| ev-wdi-IT.NET.USER.ZS-US | cf-c02 | CURRENT | 2026-11-29 | 2027-11-29 | — |\n| ev-wdi-NY.GDP.PCAP.CD-US | cf-c03 | CURRENT | 2026-11-29 | 2027-11-29 | — |\n| ev-wdi-SP.POP.TOTL-US | cf-c01 | CURRENT | 2026-11-29 | 2027-11-29 | — |\n\n## Sources\n\n- **World Bank, World Development Indicators**: World Development Indicators via Indicators API v2. Status OK. https://data.worldbank.org/. Retrieved 2026-11-29T18:48:53+00:00. License: CC BY 4.0 (World Bank Open Data terms of use).\n- **U.S. Census Bureau (County Business Patterns, NAICS 621210)**: Offices of dentists establishment counts. Status NOT_COLLECTED. https://www.census.gov/programs-surveys/cbp.html. Retrieved never. License: Public domain (U.S. Government work).\n- **NexHealth**: NexHealth official online booking page. Status NOT_COLLECTED. https://www.nexhealth.com/features/nexhealth-online-booking. Retrieved 2026-11-30T16:30:47+00:00. License: Website terms restrict redistribution.\n- **Weave**: Weave official online scheduling page. Status NOT_COLLECTED. https://www.getweave.com/weave-scheduling/. Retrieved 2026-11-30T16:30:56+00:00. License: Website terms restrict redistribution.\n\n## Economics (base scenario)\n\n- Unit contribution: 133.00\n- Break-even customers: 49\n- Ending cash: -79720.99\n- Runway: 5.8\n- FX: 1 USD = 1 USD\n\n## Review rounds\n\n- clinicflow-review-r1: INSUFFICIENT_COVERAGE, agreement 1.0000, coverage 0.0526, families synthetic-family-a, synthetic-family-b, critical unresolved 0\n\n## Forecasts (UNCALIBRATED)\n\n- Paid pilot acceptance: >= 10 accepted paid pilot offers by 2027-04-04. Versions: 1. Outcomes: none recorded.\n\n## Methodology\n\n- Rubric readiness-1.0.0, confidence confidence-1.0.0, gate gate-1.0.0.\n- Weights are explainable policy choices, not calibrated probabilities. No success probability is computed.\n"
 }
