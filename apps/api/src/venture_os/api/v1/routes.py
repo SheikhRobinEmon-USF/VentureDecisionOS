@@ -19,6 +19,7 @@ from ...services import export as export_svc
 from ...services.canonical import content_hash
 from ...services.dossier import evaluate_venture
 from ...services.economics import ScenarioError, assumption_breakpoints, run_scenario
+from ...services.evidence_freshness import decision_freshness_history
 from ...services.forecasts import LedgerError
 from ...services.review_runner import run_round
 from ...workers import research_worker as worker
@@ -138,9 +139,21 @@ def delete_venture(vid: str) -> Response:
     return Response(status_code=204)
 
 
+def _evaluate_today(venture: dict[str, Any], include_history: bool = False) -> dict[str, Any]:
+    today = datetime.now(UTC).date()
+    ids = sorted({id_ for c in venture["claims"] for id_ in c.get("evidence_ids") or []})
+    with _engine().begin() as conn:
+        evidence = store.evidence_capture_dates(conn, ids)
+        history = store.decision_freshness_inputs(conn, venture["id"]) if include_history else []
+    result = evaluate_venture(venture, as_of_year=today.year, as_of_day=today, evidence=evidence)
+    if include_history:
+        result["decision_freshness_history"] = decision_freshness_history(history, today.isoformat())
+    return result
+
+
 @router.get("/ventures/{vid}/evaluation")
 def evaluation(vid: str) -> dict[str, Any]:
-    return evaluate_venture(_venture(vid), as_of_year=datetime.now(UTC).year)
+    return _evaluate_today(_venture(vid), include_history=True)
 
 
 # ---------------------------------------------------------------- evidence
@@ -368,7 +381,7 @@ def record_outcome(event_id: str, body: s.OutcomeCreate) -> dict[str, Any]:
 @router.post("/ventures/{vid}/decisions", status_code=201)
 def snapshot_decision(vid: str, body: s.ManualDecision | None = None) -> dict[str, Any]:
     venture = _venture(vid)
-    ev = evaluate_venture(venture, as_of_year=datetime.now(UTC).year)
+    ev = _evaluate_today(venture)
     inputs_hash = content_hash(
         {k: venture[k] for k in ("claims", "scenarios", "experiments", "rubric_answers", "flags", "review_rounds")}
     )
@@ -396,7 +409,7 @@ def export(vid: str, format: str = Query("json", pattern="^(json|md)$")) -> Resp
     venture = _venture(vid)
     with _engine().begin() as conn:
         evidence = store.all_evidence(conn)
-    ev = evaluate_venture(venture, as_of_year=datetime.now(UTC).year)
+    ev = _evaluate_today(venture)
     if format == "md":
         return Response(
             export_svc.to_markdown(venture, ev, evidence, mode="local"),

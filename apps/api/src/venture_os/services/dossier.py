@@ -2,10 +2,12 @@
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Any
 
 from .decision import decide, evidence_confidence, score_readiness
 from .economics import ScenarioError, run_scenario
+from .evidence_freshness import evidence_freshness
 from .review import audit_reviewer_output, compute_agreement
 
 
@@ -30,7 +32,12 @@ def base_scenario(venture: dict[str, Any]) -> dict[str, Any] | None:
     return next((s for s in scenarios if s["name"] == "Base"), scenarios[0] if scenarios else None)
 
 
-def evaluate_venture(venture: dict[str, Any], as_of_year: int = 2026) -> dict[str, Any]:
+def evaluate_venture(
+    venture: dict[str, Any],
+    as_of_year: int = 2026,
+    as_of_day: date | None = None,
+    evidence: list[dict[str, Any]] | None = None,
+) -> dict[str, Any]:
     claims = venture["claims"]
     by_id = {c["id"]: c for c in claims}
     rounds = [evaluate_round(r) for r in venture.get("review_rounds") or []]
@@ -62,6 +69,7 @@ def evaluate_venture(venture: dict[str, Any], as_of_year: int = 2026) -> dict[st
     )
     return {
         "venture_id": venture["id"],
+        "evidence_freshness": evidence_freshness(venture, as_of_day or date(as_of_year, 11, 30), evidence),
         "readiness": readiness,
         "confidence": confidence,
         "review_rounds": rounds,

@@ -231,6 +231,55 @@ def test_decision_snapshot_and_manual_override(client):
     assert v["manual_decision"]["decision"] == "BUILD"
 
 
+def test_expiration_revalidates_saved_decisions_and_preserves_forecasts(client, monkeypatch):
+    from datetime import UTC, datetime
+
+    from venture_os.api.v1 import routes
+    from venture_os.services.forecasts import verify_chain
+
+    class Clock(datetime):
+        day = datetime(2027, 11, 28, tzinfo=UTC)
+
+        @classmethod
+        def now(cls, tz=None):
+            return cls.day.astimezone(tz)
+
+    monkeypatch.setattr(routes, "datetime", Clock)
+    root = "/api/v1/ventures/clinicflow"
+    before = client.get(root).json()["forecasts"]
+    saved = client.post(f"{root}/decisions")
+    assert saved.status_code == 201
+    saved = saved.json()
+    prior = saved["evaluation"]["evidence_freshness"]
+    assert any(row["status"] == "DUE_SOON" and row["days_remaining"] == 1 for row in prior["rows"])
+
+    Clock.day = datetime(2027, 11, 29, tzinfo=UTC)
+    result = client.get(f"{root}/evaluation").json()
+    freshness = result["evidence_freshness"]
+    assert freshness["decision_status"] == "REVALIDATION_REQUIRED"
+    expired = {row["evidence_id"]: row["claim_ids"] for row in freshness["rows"] if row["status"] == "EXPIRED"}
+    assert expired == {
+        "ev-wdi-IT.NET.USER.ZS-US": ["cf-c02"],
+        "ev-wdi-NY.GDP.PCAP.CD-US": ["cf-c03"],
+        "ev-wdi-SP.POP.TOTL-US": ["cf-c01"],
+    }
+    history = result["decision_freshness_history"]
+    assert (history["tracked"], history["current"], history["legacy"]) == (1, 0, 0)
+    assert history["decisions"] == [
+        {
+            "id": saved["id"],
+            "recommendation": saved["recommendation"],
+            "status": "REVALIDATION_REQUIRED",
+            "expired_claim_ids": ["cf-c02"],
+        }
+    ]
+    assert client.get(f"{root}/decisions").json()[0]["recommendation"] == saved["recommendation"]
+    after = client.get(root).json()["forecasts"]
+    assert before == after
+    assert all(verify_chain(item["event"], item["versions"])["valid"] for item in after)
+    assert "## Evidence expiration" in client.get(f"{root}/export?format=md").text
+
+
 def test_exports(client):
     md = client.get("/api/v1/ventures/clinicflow/export?format=md")
     assert md.status_code == 200 and "# ClinicFlow" in md.text and "UNCALIBRATED" in md.text

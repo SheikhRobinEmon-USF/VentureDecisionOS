@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { CircleCheck, CircleDot, Circle, Download, FileJson, FileText, Printer, Save, UserRound } from "lucide-react";
 import { useMemo, useState, type FormEvent } from "react";
 import { evaluateVenture, type RubricAnswer, type Venture, type VentureEvaluation } from "@vdos/domain";
@@ -156,6 +157,10 @@ function Inner({ v }: { v: Venture }) {
   const ev = whatIf ?? saved.data;
   const d = ev.decision;
   const gaps = v.claims.filter((c) => c.material && !["VERIFIED", "ESTIMATED"].includes(c.state));
+  const freshness = saved.data.evidence_freshness;
+  const history = saved.data.decision_freshness_history;
+  const expired = freshness.rows.filter((row) => row.status === "EXPIRED" && row.supports_decision);
+  const affected = history?.decisions.filter((item) => item.status === "REVALIDATION_REQUIRED") ?? [];
   const review = ev.review_rounds[ev.review_rounds.length - 1]?.metrics;
   return (
     <div className="space-y-6">
@@ -182,6 +187,17 @@ function Inner({ v }: { v: Venture }) {
         </Card>
         <Card title="Decision gates" eyebrow="Precedence"><DecisionGateList ev={ev} /></Card>
       </div>
+      <Card title="Evidence revalidation">
+        <div className="space-y-2 text-sm">
+          <p><Pill tone={expired.length ? "bad" : "neutral"}>{human(freshness.decision_status)}</Pill> <span>{expired.length} expired {expired.length === 1 ? "record" : "records"} supporting the current decision.</span></p>
+          {history && history.tracked > 0 ? <p>{history.current} of {history.tracked} tracked saved decisions supported by current evidence ({fmtPct(String(history.current / history.tracked), 0)}).</p> : <p>No saved decisions with tracked evidence.</p>}
+          {history?.legacy ? <p className="text-muted">{history.legacy} earlier saved decisions have no recorded freshness assessment.</p> : null}
+          {affected.length ? <ul className="space-y-1">
+            {affected.map((item) => <li key={item.id}><span className="font-mono">{item.id}</span> · {human(item.recommendation)} · Revalidation required ({item.expired_claim_ids.join(", ")})</li>)}
+          </ul> : null}
+          <Link className="text-amber underline" href={{ pathname: "/research/", query: { venture: v.id, tab: "expiration" } }}>Review evidence deadlines</Link>
+        </div>
+      </Card>
       <Card title="Readiness rubric" eyebrow="Explainable, not predictive"><Rubric v={v} ev={ev} draft={draft} setDraft={setDraft} /></Card>
       <div className="grid gap-6 lg:grid-cols-3">
         <Card title="Evidence confidence" eyebrow={ev.confidence.version}>
