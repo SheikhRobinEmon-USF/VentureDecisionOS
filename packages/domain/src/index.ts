@@ -9,3 +9,4 @@ export * from "./dossier";
 export * from "./types";
 export * from "./export";
 export * from "./evidence-freshness";
+export * from "./research-budget";

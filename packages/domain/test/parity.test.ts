@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { assumptionBreakpoints, decisionFreshnessHistory, dossierMarkdown, evaluateVenture, evidenceFreshness, lockVersion, runScenario, ScenarioError, verifyClaim, verifyChain, type SeedData, type ScenarioInputs } from "../src";
+import { BudgetError, planResearchBudget, type BudgetRequest, type PlannerContext, assumptionBreakpoints, decisionFreshnessHistory, dossierMarkdown, evaluateVenture, evidenceFreshness, lockVersion, runScenario, ScenarioError, verifyClaim, verifyChain, type SeedData, type ScenarioInputs } from "../src";
 
 const root = new URL("../../../", import.meta.url);
 const seed = JSON.parse(readFileSync(new URL("packages/fixtures/seed/ventures.json", root), "utf8")) as SeedData;
@@ -101,5 +101,15 @@ describe("economics invariants", () => {
   it("USD scenario reports unit direction", () => {
     const r = runScenario(seed.ventures[1].scenarios[1].inputs, { sensitivity: false });
     expect(r.summary.usd?.direction).toMatch(/^1 USD = 121\.92\d* BDT$/);
+  });
+});
+
+describe("research budget planner parity", () => {
+  const budget = JSON.parse(readFileSync(new URL("tests/fixtures/research_budget_fixtures.json", root), "utf8")) as { context: PlannerContext; cases: { name: string; request: BudgetRequest }[]; errors: { name: string; request: BudgetRequest }[] };
+  const plan = (r: BudgetRequest) => { try { return { ok: planResearchBudget(r, budget.context) }; } catch (e) { if (e instanceof BudgetError) return { error: e.message }; throw e; } };
+  for (const c of [...budget.cases, ...budget.errors]) it(`plan: ${c.name}`, () => expect(plan(c.request)).toEqual(golden.research_budget[c.name]));
+  it("is independent of candidate order", () => {
+    const c = budget.cases[3];
+    expect(plan({ ...c.request, candidates: [...c.request.candidates].reverse() })).toEqual(golden.research_budget[c.name]);
   });
 });

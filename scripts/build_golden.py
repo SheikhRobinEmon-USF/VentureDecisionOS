@@ -11,6 +11,7 @@ from venture_os.services.dossier import evaluate_venture
 from venture_os.services.economics import ScenarioError, assumption_breakpoints, run_scenario
 from venture_os.services.evidence import verify_claim
 from venture_os.services.export import to_markdown
+from venture_os.services.research_budget import BudgetError, plan_research_budget
 
 seed = json.loads((ROOT / "packages/fixtures/seed/ventures.json").read_text())
 capture_dates = {s["id"]: s["retrieved_at"] for s in seed["snapshots"]}
@@ -159,7 +160,18 @@ VERIFY = [
     },
     {"text": "x", "kind": "HYPOTHESIS"},
 ]
+BUDGET = json.loads((ROOT / "tests/fixtures/research_budget_fixtures.json").read_text())
+
+
+def plan(request):
+    try:
+        return {"ok": plan_research_budget(request, BUDGET["context"])}
+    except BudgetError as exc:
+        return {"error": str(exc)}
+
+
 golden = {
+    "research_budget": {c["name"]: plan(c["request"]) for c in BUDGET["cases"] + BUDGET["errors"]},
     "ventures": {v["id"]: evaluate_venture(v, evidence=dated_evidence) for v in seed["ventures"]},
     "scenarios": {s["id"]: run(s["inputs"]) for v in seed["ventures"] for s in v["scenarios"]},
     "assumption_breakpoints": {

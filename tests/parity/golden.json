@@ -1,4 +1,1806 @@
 {
+ "research_budget": {
+  "everything fits": {
+   "ok": {
+    "planner_version": "research-budget-1.0.0",
+    "method": "exhaustive",
+    "currency": "USD",
+    "venture_ids": [
+     "va",
+     "vb"
+    ],
+    "limits": {
+     "cost": "1000.00",
+     "effort_hours": "100.00"
+    },
+    "totals": {
+     "cost": "300.00",
+     "effort_hours": "30.00",
+     "value_score": "90.00",
+     "ventures_covered": 2
+    },
+    "remaining": {
+     "cost": "700.00",
+     "effort_hours": "70.00"
+    },
+    "selected": [
+     {
+      "id": "t1",
+      "venture_id": "va",
+      "venture_name": "Synthetic Venture A",
+      "claim_id": "a1",
+      "claim_text": "Synthetic assumption a1",
+      "claim_state": "HYPOTHESIS",
+      "critical": true,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t1",
+      "cost": "100.00",
+      "effort_hours": "10.00",
+      "value_score": "50.00",
+      "code": "SELECTED",
+      "reasons": []
+     },
+     {
+      "id": "t2",
+      "venture_id": "vb",
+      "venture_name": "Synthetic Venture B",
+      "claim_id": "b1",
+      "claim_text": "Synthetic assumption b1",
+      "claim_state": "HYPOTHESIS",
+      "critical": true,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t2",
+      "cost": "200.00",
+      "effort_hours": "20.00",
+      "value_score": "40.00",
+      "code": "SELECTED",
+      "reasons": []
+     }
+    ],
+    "excluded": [],
+    "coverage": {
+     "key_assumptions": 5,
+     "covered": 2,
+     "ratio": "0.4000",
+     "items": [
+      {
+       "venture_id": "va",
+       "venture_name": "Synthetic Venture A",
+       "claim_id": "a1",
+       "text": "Synthetic assumption a1",
+       "covered_by": "t1"
+      },
+      {
+       "venture_id": "va",
+       "venture_name": "Synthetic Venture A",
+       "claim_id": "a2",
+       "text": "Synthetic assumption a2",
+       "covered_by": null
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b1",
+       "text": "Synthetic assumption b1",
+       "covered_by": "t2"
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b2",
+       "text": "Synthetic assumption b2",
+       "covered_by": null
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b3",
+       "text": "Synthetic assumption b3",
+       "covered_by": null
+      }
+     ]
+    },
+    "per_venture": [
+     {
+      "venture_id": "va",
+      "venture_name": "Synthetic Venture A",
+      "selected": 1,
+      "cost": "100.00",
+      "effort_hours": "10.00",
+      "value_score": "50.00",
+      "latest_decision_id": "d-a-1"
+     },
+     {
+      "venture_id": "vb",
+      "venture_name": "Synthetic Venture B",
+      "selected": 1,
+      "cost": "200.00",
+      "effort_hours": "20.00",
+      "value_score": "40.00",
+      "latest_decision_id": null
+     }
+    ],
+    "combinations": {
+     "eligible_tests": 2,
+     "feasible_evaluated": 4,
+     "searched": 4
+    },
+    "tie_break": [
+     "higher total score",
+     "lower total cost",
+     "lower total effort",
+     "more ventures covered",
+     "alphabetical test ids"
+    ],
+    "note": "Value scores are user-supplied relative priorities, not calibrated returns or success probabilities."
+   }
+  },
+  "cost limit binds": {
+   "ok": {
+    "planner_version": "research-budget-1.0.0",
+    "method": "exhaustive",
+    "currency": "USD",
+    "venture_ids": [
+     "va",
+     "vb"
+    ],
+    "limits": {
+     "cost": "1000.00",
+     "effort_hours": "100.00"
+    },
+    "totals": {
+     "cost": "1000.00",
+     "effort_hours": "20.00",
+     "value_score": "105.00",
+     "ventures_covered": 2
+    },
+    "remaining": {
+     "cost": "0.00",
+     "effort_hours": "80.00"
+    },
+    "selected": [
+     {
+      "id": "t1",
+      "venture_id": "va",
+      "venture_name": "Synthetic Venture A",
+      "claim_id": "a1",
+      "claim_text": "Synthetic assumption a1",
+      "claim_state": "HYPOTHESIS",
+      "critical": true,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t1",
+      "cost": "600.00",
+      "effort_hours": "10.00",
+      "value_score": "60.00",
+      "code": "SELECTED",
+      "reasons": []
+     },
+     {
+      "id": "t3",
+      "venture_id": "vb",
+      "venture_name": "Synthetic Venture B",
+      "claim_id": "b3",
+      "claim_text": "Synthetic assumption b3",
+      "claim_state": "MISSING",
+      "critical": true,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t3",
+      "cost": "400.00",
+      "effort_hours": "10.00",
+      "value_score": "45.00",
+      "code": "SELECTED",
+      "reasons": []
+     }
+    ],
+    "excluded": [
+     {
+      "id": "t2",
+      "venture_id": "vb",
+      "venture_name": "Synthetic Venture B",
+      "claim_id": "b1",
+      "claim_text": "Synthetic assumption b1",
+      "claim_state": "HYPOTHESIS",
+      "critical": true,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t2",
+      "cost": "500.00",
+      "effort_hours": "10.00",
+      "value_score": "50.00",
+      "code": "NOT_IN_BEST_COMBINATION",
+      "reasons": [
+       "adding it to the selection would need 500.00 USD more budget"
+      ]
+     }
+    ],
+    "coverage": {
+     "key_assumptions": 5,
+     "covered": 2,
+     "ratio": "0.4000",
+     "items": [
+      {
+       "venture_id": "va",
+       "venture_name": "Synthetic Venture A",
+       "claim_id": "a1",
+       "text": "Synthetic assumption a1",
+       "covered_by": "t1"
+      },
+      {
+       "venture_id": "va",
+       "venture_name": "Synthetic Venture A",
+       "claim_id": "a2",
+       "text": "Synthetic assumption a2",
+       "covered_by": null
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b1",
+       "text": "Synthetic assumption b1",
+       "covered_by": null
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b2",
+       "text": "Synthetic assumption b2",
+       "covered_by": null
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b3",
+       "text": "Synthetic assumption b3",
+       "covered_by": "t3"
+      }
+     ]
+    },
+    "per_venture": [
+     {
+      "venture_id": "va",
+      "venture_name": "Synthetic Venture A",
+      "selected": 1,
+      "cost": "600.00",
+      "effort_hours": "10.00",
+      "value_score": "60.00",
+      "latest_decision_id": "d-a-1"
+     },
+     {
+      "venture_id": "vb",
+      "venture_name": "Synthetic Venture B",
+      "selected": 1,
+      "cost": "400.00",
+      "effort_hours": "10.00",
+      "value_score": "45.00",
+      "latest_decision_id": null
+     }
+    ],
+    "combinations": {
+     "eligible_tests": 3,
+     "feasible_evaluated": 6,
+     "searched": 8
+    },
+    "tie_break": [
+     "higher total score",
+     "lower total cost",
+     "lower total effort",
+     "more ventures covered",
+     "alphabetical test ids"
+    ],
+    "note": "Value scores are user-supplied relative priorities, not calibrated returns or success probabilities."
+   }
+  },
+  "effort limit binds": {
+   "ok": {
+    "planner_version": "research-budget-1.0.0",
+    "method": "exhaustive",
+    "currency": "USD",
+    "venture_ids": [
+     "va",
+     "vb"
+    ],
+    "limits": {
+     "cost": "1000.00",
+     "effort_hours": "60.00"
+    },
+    "totals": {
+     "cost": "20.00",
+     "effort_hours": "60.00",
+     "value_score": "80.00",
+     "ventures_covered": 2
+    },
+    "remaining": {
+     "cost": "980.00",
+     "effort_hours": "0.00"
+    },
+    "selected": [
+     {
+      "id": "t2",
+      "venture_id": "va",
+      "venture_name": "Synthetic Venture A",
+      "claim_id": "a2",
+      "claim_text": "Synthetic assumption a2",
+      "claim_state": "UNVERIFIED",
+      "critical": true,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t2",
+      "cost": "10.00",
+      "effort_hours": "30.00",
+      "value_score": "40.00",
+      "code": "SELECTED",
+      "reasons": []
+     },
+     {
+      "id": "t3",
+      "venture_id": "vb",
+      "venture_name": "Synthetic Venture B",
+      "claim_id": "b1",
+      "claim_text": "Synthetic assumption b1",
+      "claim_state": "HYPOTHESIS",
+      "critical": true,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t3",
+      "cost": "10.00",
+      "effort_hours": "30.00",
+      "value_score": "40.00",
+      "code": "SELECTED",
+      "reasons": []
+     }
+    ],
+    "excluded": [
+     {
+      "id": "t1",
+      "venture_id": "va",
+      "venture_name": "Synthetic Venture A",
+      "claim_id": "a1",
+      "claim_text": "Synthetic assumption a1",
+      "claim_state": "HYPOTHESIS",
+      "critical": true,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t1",
+      "cost": "10.00",
+      "effort_hours": "40.00",
+      "value_score": "70.00",
+      "code": "NOT_IN_BEST_COMBINATION",
+      "reasons": [
+       "adding it to the selection would need 40.00 more hours"
+      ]
+     }
+    ],
+    "coverage": {
+     "key_assumptions": 5,
+     "covered": 2,
+     "ratio": "0.4000",
+     "items": [
+      {
+       "venture_id": "va",
+       "venture_name": "Synthetic Venture A",
+       "claim_id": "a1",
+       "text": "Synthetic assumption a1",
+       "covered_by": null
+      },
+      {
+       "venture_id": "va",
+       "venture_name": "Synthetic Venture A",
+       "claim_id": "a2",
+       "text": "Synthetic assumption a2",
+       "covered_by": "t2"
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b1",
+       "text": "Synthetic assumption b1",
+       "covered_by": "t3"
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b2",
+       "text": "Synthetic assumption b2",
+       "covered_by": null
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b3",
+       "text": "Synthetic assumption b3",
+       "covered_by": null
+      }
+     ]
+    },
+    "per_venture": [
+     {
+      "venture_id": "va",
+      "venture_name": "Synthetic Venture A",
+      "selected": 1,
+      "cost": "10.00",
+      "effort_hours": "30.00",
+      "value_score": "40.00",
+      "latest_decision_id": "d-a-1"
+     },
+     {
+      "venture_id": "vb",
+      "venture_name": "Synthetic Venture B",
+      "selected": 1,
+      "cost": "10.00",
+      "effort_hours": "30.00",
+      "value_score": "40.00",
+      "latest_decision_id": null
+     }
+    ],
+    "combinations": {
+     "eligible_tests": 3,
+     "feasible_evaluated": 5,
+     "searched": 8
+    },
+    "tie_break": [
+     "higher total score",
+     "lower total cost",
+     "lower total effort",
+     "more ventures covered",
+     "alphabetical test ids"
+    ],
+    "note": "Value scores are user-supplied relative priorities, not calibrated returns or success probabilities."
+   }
+  },
+  "duplicate assumption is counted once": {
+   "ok": {
+    "planner_version": "research-budget-1.0.0",
+    "method": "exhaustive",
+    "currency": "USD",
+    "venture_ids": [
+     "va",
+     "vb"
+    ],
+    "limits": {
+     "cost": "1000.00",
+     "effort_hours": "100.00"
+    },
+    "totals": {
+     "cost": "200.00",
+     "effort_hours": "20.00",
+     "value_score": "90.00",
+     "ventures_covered": 2
+    },
+    "remaining": {
+     "cost": "800.00",
+     "effort_hours": "80.00"
+    },
+    "selected": [
+     {
+      "id": "t1",
+      "venture_id": "va",
+      "venture_name": "Synthetic Venture A",
+      "claim_id": "a1",
+      "claim_text": "Synthetic assumption a1",
+      "claim_state": "HYPOTHESIS",
+      "critical": true,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t1",
+      "cost": "100.00",
+      "effort_hours": "10.00",
+      "value_score": "60.00",
+      "code": "SELECTED",
+      "reasons": []
+     },
+     {
+      "id": "t3",
+      "venture_id": "vb",
+      "venture_name": "Synthetic Venture B",
+      "claim_id": "b1",
+      "claim_text": "Synthetic assumption b1",
+      "claim_state": "HYPOTHESIS",
+      "critical": true,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t3",
+      "cost": "100.00",
+      "effort_hours": "10.00",
+      "value_score": "30.00",
+      "code": "SELECTED",
+      "reasons": []
+     }
+    ],
+    "excluded": [
+     {
+      "id": "t2",
+      "venture_id": "va",
+      "venture_name": "Synthetic Venture A",
+      "claim_id": "a1",
+      "claim_text": "Synthetic assumption a1",
+      "claim_state": "HYPOTHESIS",
+      "critical": true,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t2",
+      "cost": "50.00",
+      "effort_hours": "5.00",
+      "value_score": "55.00",
+      "code": "DUPLICATE_ASSUMPTION",
+      "reasons": [
+       "assumption already covered by selected test t1"
+      ]
+     }
+    ],
+    "coverage": {
+     "key_assumptions": 5,
+     "covered": 2,
+     "ratio": "0.4000",
+     "items": [
+      {
+       "venture_id": "va",
+       "venture_name": "Synthetic Venture A",
+       "claim_id": "a1",
+       "text": "Synthetic assumption a1",
+       "covered_by": "t1"
+      },
+      {
+       "venture_id": "va",
+       "venture_name": "Synthetic Venture A",
+       "claim_id": "a2",
+       "text": "Synthetic assumption a2",
+       "covered_by": null
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b1",
+       "text": "Synthetic assumption b1",
+       "covered_by": "t3"
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b2",
+       "text": "Synthetic assumption b2",
+       "covered_by": null
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b3",
+       "text": "Synthetic assumption b3",
+       "covered_by": null
+      }
+     ]
+    },
+    "per_venture": [
+     {
+      "venture_id": "va",
+      "venture_name": "Synthetic Venture A",
+      "selected": 1,
+      "cost": "100.00",
+      "effort_hours": "10.00",
+      "value_score": "60.00",
+      "latest_decision_id": "d-a-1"
+     },
+     {
+      "venture_id": "vb",
+      "venture_name": "Synthetic Venture B",
+      "selected": 1,
+      "cost": "100.00",
+      "effort_hours": "10.00",
+      "value_score": "30.00",
+      "latest_decision_id": null
+     }
+    ],
+    "combinations": {
+     "eligible_tests": 3,
+     "feasible_evaluated": 6,
+     "searched": 8
+    },
+    "tie_break": [
+     "higher total score",
+     "lower total cost",
+     "lower total effort",
+     "more ventures covered",
+     "alphabetical test ids"
+    ],
+    "note": "Value scores are user-supplied relative priorities, not calibrated returns or success probabilities."
+   }
+  },
+  "equal score: lower cost wins": {
+   "ok": {
+    "planner_version": "research-budget-1.0.0",
+    "method": "exhaustive",
+    "currency": "USD",
+    "venture_ids": [
+     "va",
+     "vb"
+    ],
+    "limits": {
+     "cost": "300.00",
+     "effort_hours": "100.00"
+    },
+    "totals": {
+     "cost": "200.00",
+     "effort_hours": "10.00",
+     "value_score": "50.00",
+     "ventures_covered": 1
+    },
+    "remaining": {
+     "cost": "100.00",
+     "effort_hours": "90.00"
+    },
+    "selected": [
+     {
+      "id": "t2",
+      "venture_id": "vb",
+      "venture_name": "Synthetic Venture B",
+      "claim_id": "b1",
+      "claim_text": "Synthetic assumption b1",
+      "claim_state": "HYPOTHESIS",
+      "critical": true,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t2",
+      "cost": "200.00",
+      "effort_hours": "10.00",
+      "value_score": "50.00",
+      "code": "SELECTED",
+      "reasons": []
+     }
+    ],
+    "excluded": [
+     {
+      "id": "t1",
+      "venture_id": "va",
+      "venture_name": "Synthetic Venture A",
+      "claim_id": "a1",
+      "claim_text": "Synthetic assumption a1",
+      "claim_state": "HYPOTHESIS",
+      "critical": true,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t1",
+      "cost": "300.00",
+      "effort_hours": "10.00",
+      "value_score": "50.00",
+      "code": "NOT_IN_BEST_COMBINATION",
+      "reasons": [
+       "adding it to the selection would need 200.00 USD more budget"
+      ]
+     }
+    ],
+    "coverage": {
+     "key_assumptions": 5,
+     "covered": 1,
+     "ratio": "0.2000",
+     "items": [
+      {
+       "venture_id": "va",
+       "venture_name": "Synthetic Venture A",
+       "claim_id": "a1",
+       "text": "Synthetic assumption a1",
+       "covered_by": null
+      },
+      {
+       "venture_id": "va",
+       "venture_name": "Synthetic Venture A",
+       "claim_id": "a2",
+       "text": "Synthetic assumption a2",
+       "covered_by": null
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b1",
+       "text": "Synthetic assumption b1",
+       "covered_by": "t2"
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b2",
+       "text": "Synthetic assumption b2",
+       "covered_by": null
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b3",
+       "text": "Synthetic assumption b3",
+       "covered_by": null
+      }
+     ]
+    },
+    "per_venture": [
+     {
+      "venture_id": "va",
+      "venture_name": "Synthetic Venture A",
+      "selected": 0,
+      "cost": "0.00",
+      "effort_hours": "0.00",
+      "value_score": "0.00",
+      "latest_decision_id": "d-a-1"
+     },
+     {
+      "venture_id": "vb",
+      "venture_name": "Synthetic Venture B",
+      "selected": 1,
+      "cost": "200.00",
+      "effort_hours": "10.00",
+      "value_score": "50.00",
+      "latest_decision_id": null
+     }
+    ],
+    "combinations": {
+     "eligible_tests": 2,
+     "feasible_evaluated": 3,
+     "searched": 4
+    },
+    "tie_break": [
+     "higher total score",
+     "lower total cost",
+     "lower total effort",
+     "more ventures covered",
+     "alphabetical test ids"
+    ],
+    "note": "Value scores are user-supplied relative priorities, not calibrated returns or success probabilities."
+   }
+  },
+  "equal score and cost: lower effort wins": {
+   "ok": {
+    "planner_version": "research-budget-1.0.0",
+    "method": "exhaustive",
+    "currency": "USD",
+    "venture_ids": [
+     "va",
+     "vb"
+    ],
+    "limits": {
+     "cost": "150.00",
+     "effort_hours": "100.00"
+    },
+    "totals": {
+     "cost": "100.00",
+     "effort_hours": "10.00",
+     "value_score": "50.00",
+     "ventures_covered": 1
+    },
+    "remaining": {
+     "cost": "50.00",
+     "effort_hours": "90.00"
+    },
+    "selected": [
+     {
+      "id": "t2",
+      "venture_id": "vb",
+      "venture_name": "Synthetic Venture B",
+      "claim_id": "b1",
+      "claim_text": "Synthetic assumption b1",
+      "claim_state": "HYPOTHESIS",
+      "critical": true,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t2",
+      "cost": "100.00",
+      "effort_hours": "10.00",
+      "value_score": "50.00",
+      "code": "SELECTED",
+      "reasons": []
+     }
+    ],
+    "excluded": [
+     {
+      "id": "t1",
+      "venture_id": "va",
+      "venture_name": "Synthetic Venture A",
+      "claim_id": "a1",
+      "claim_text": "Synthetic assumption a1",
+      "claim_state": "HYPOTHESIS",
+      "critical": true,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t1",
+      "cost": "100.00",
+      "effort_hours": "20.00",
+      "value_score": "50.00",
+      "code": "NOT_IN_BEST_COMBINATION",
+      "reasons": [
+       "adding it to the selection would need 50.00 USD more budget"
+      ]
+     }
+    ],
+    "coverage": {
+     "key_assumptions": 5,
+     "covered": 1,
+     "ratio": "0.2000",
+     "items": [
+      {
+       "venture_id": "va",
+       "venture_name": "Synthetic Venture A",
+       "claim_id": "a1",
+       "text": "Synthetic assumption a1",
+       "covered_by": null
+      },
+      {
+       "venture_id": "va",
+       "venture_name": "Synthetic Venture A",
+       "claim_id": "a2",
+       "text": "Synthetic assumption a2",
+       "covered_by": null
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b1",
+       "text": "Synthetic assumption b1",
+       "covered_by": "t2"
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b2",
+       "text": "Synthetic assumption b2",
+       "covered_by": null
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b3",
+       "text": "Synthetic assumption b3",
+       "covered_by": null
+      }
+     ]
+    },
+    "per_venture": [
+     {
+      "venture_id": "va",
+      "venture_name": "Synthetic Venture A",
+      "selected": 0,
+      "cost": "0.00",
+      "effort_hours": "0.00",
+      "value_score": "0.00",
+      "latest_decision_id": "d-a-1"
+     },
+     {
+      "venture_id": "vb",
+      "venture_name": "Synthetic Venture B",
+      "selected": 1,
+      "cost": "100.00",
+      "effort_hours": "10.00",
+      "value_score": "50.00",
+      "latest_decision_id": null
+     }
+    ],
+    "combinations": {
+     "eligible_tests": 2,
+     "feasible_evaluated": 3,
+     "searched": 4
+    },
+    "tie_break": [
+     "higher total score",
+     "lower total cost",
+     "lower total effort",
+     "more ventures covered",
+     "alphabetical test ids"
+    ],
+    "note": "Value scores are user-supplied relative priorities, not calibrated returns or success probabilities."
+   }
+  },
+  "full tie: more ventures, then alphabetical ids": {
+   "ok": {
+    "planner_version": "research-budget-1.0.0",
+    "method": "exhaustive",
+    "currency": "USD",
+    "venture_ids": [
+     "va",
+     "vb"
+    ],
+    "limits": {
+     "cost": "200.00",
+     "effort_hours": "100.00"
+    },
+    "totals": {
+     "cost": "200.00",
+     "effort_hours": "20.00",
+     "value_score": "60.00",
+     "ventures_covered": 2
+    },
+    "remaining": {
+     "cost": "0.00",
+     "effort_hours": "80.00"
+    },
+    "selected": [
+     {
+      "id": "t1",
+      "venture_id": "va",
+      "venture_name": "Synthetic Venture A",
+      "claim_id": "a1",
+      "claim_text": "Synthetic assumption a1",
+      "claim_state": "HYPOTHESIS",
+      "critical": true,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t1",
+      "cost": "100.00",
+      "effort_hours": "10.00",
+      "value_score": "30.00",
+      "code": "SELECTED",
+      "reasons": []
+     },
+     {
+      "id": "t3",
+      "venture_id": "vb",
+      "venture_name": "Synthetic Venture B",
+      "claim_id": "b1",
+      "claim_text": "Synthetic assumption b1",
+      "claim_state": "HYPOTHESIS",
+      "critical": true,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t3",
+      "cost": "100.00",
+      "effort_hours": "10.00",
+      "value_score": "30.00",
+      "code": "SELECTED",
+      "reasons": []
+     }
+    ],
+    "excluded": [
+     {
+      "id": "t2",
+      "venture_id": "va",
+      "venture_name": "Synthetic Venture A",
+      "claim_id": "a2",
+      "claim_text": "Synthetic assumption a2",
+      "claim_state": "UNVERIFIED",
+      "critical": true,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t2",
+      "cost": "100.00",
+      "effort_hours": "10.00",
+      "value_score": "30.00",
+      "code": "NOT_IN_BEST_COMBINATION",
+      "reasons": [
+       "adding it to the selection would need 100.00 USD more budget"
+      ]
+     }
+    ],
+    "coverage": {
+     "key_assumptions": 5,
+     "covered": 2,
+     "ratio": "0.4000",
+     "items": [
+      {
+       "venture_id": "va",
+       "venture_name": "Synthetic Venture A",
+       "claim_id": "a1",
+       "text": "Synthetic assumption a1",
+       "covered_by": "t1"
+      },
+      {
+       "venture_id": "va",
+       "venture_name": "Synthetic Venture A",
+       "claim_id": "a2",
+       "text": "Synthetic assumption a2",
+       "covered_by": null
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b1",
+       "text": "Synthetic assumption b1",
+       "covered_by": "t3"
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b2",
+       "text": "Synthetic assumption b2",
+       "covered_by": null
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b3",
+       "text": "Synthetic assumption b3",
+       "covered_by": null
+      }
+     ]
+    },
+    "per_venture": [
+     {
+      "venture_id": "va",
+      "venture_name": "Synthetic Venture A",
+      "selected": 1,
+      "cost": "100.00",
+      "effort_hours": "10.00",
+      "value_score": "30.00",
+      "latest_decision_id": "d-a-1"
+     },
+     {
+      "venture_id": "vb",
+      "venture_name": "Synthetic Venture B",
+      "selected": 1,
+      "cost": "100.00",
+      "effort_hours": "10.00",
+      "value_score": "30.00",
+      "latest_decision_id": null
+     }
+    ],
+    "combinations": {
+     "eligible_tests": 3,
+     "feasible_evaluated": 7,
+     "searched": 8
+    },
+    "tie_break": [
+     "higher total score",
+     "lower total cost",
+     "lower total effort",
+     "more ventures covered",
+     "alphabetical test ids"
+    ],
+    "note": "Value scores are user-supplied relative priorities, not calibrated returns or success probabilities."
+   }
+  },
+  "supported claim excluded, expired evidence revalidated": {
+   "ok": {
+    "planner_version": "research-budget-1.0.0",
+    "method": "exhaustive",
+    "currency": "USD",
+    "venture_ids": [
+     "va",
+     "vb"
+    ],
+    "limits": {
+     "cost": "100.00",
+     "effort_hours": "10.00"
+    },
+    "totals": {
+     "cost": "20.00",
+     "effort_hours": "2.00",
+     "value_score": "30.00",
+     "ventures_covered": 2
+    },
+    "remaining": {
+     "cost": "80.00",
+     "effort_hours": "8.00"
+    },
+    "selected": [
+     {
+      "id": "t2",
+      "venture_id": "vb",
+      "venture_name": "Synthetic Venture B",
+      "claim_id": "b2",
+      "claim_text": "Synthetic assumption b2",
+      "claim_state": "VERIFIED",
+      "critical": true,
+      "evidence_ids": [
+       "ev-b2"
+      ],
+      "experiment_id": null,
+      "title": "Test t2",
+      "cost": "10.00",
+      "effort_hours": "1.00",
+      "value_score": "20.00",
+      "code": "SELECTED",
+      "reasons": [
+       "revalidation: supporting evidence has expired"
+      ]
+     },
+     {
+      "id": "t3",
+      "venture_id": "va",
+      "venture_name": "Synthetic Venture A",
+      "claim_id": "a4",
+      "claim_text": "Synthetic assumption a4",
+      "claim_state": "HYPOTHESIS",
+      "critical": false,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t3",
+      "cost": "10.00",
+      "effort_hours": "1.00",
+      "value_score": "10.00",
+      "code": "SELECTED",
+      "reasons": []
+     }
+    ],
+    "excluded": [
+     {
+      "id": "t1",
+      "venture_id": "va",
+      "venture_name": "Synthetic Venture A",
+      "claim_id": "a3",
+      "claim_text": "Synthetic assumption a3",
+      "claim_state": "VERIFIED",
+      "critical": true,
+      "evidence_ids": [
+       "ev-a3"
+      ],
+      "experiment_id": null,
+      "title": "Test t1",
+      "cost": "10.00",
+      "effort_hours": "1.00",
+      "value_score": "90.00",
+      "code": "ASSUMPTION_SUPPORTED",
+      "reasons": [
+       "claim is VERIFIED with current evidence; no validation test is needed"
+      ]
+     }
+    ],
+    "coverage": {
+     "key_assumptions": 5,
+     "covered": 1,
+     "ratio": "0.2000",
+     "items": [
+      {
+       "venture_id": "va",
+       "venture_name": "Synthetic Venture A",
+       "claim_id": "a1",
+       "text": "Synthetic assumption a1",
+       "covered_by": null
+      },
+      {
+       "venture_id": "va",
+       "venture_name": "Synthetic Venture A",
+       "claim_id": "a2",
+       "text": "Synthetic assumption a2",
+       "covered_by": null
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b1",
+       "text": "Synthetic assumption b1",
+       "covered_by": null
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b2",
+       "text": "Synthetic assumption b2",
+       "covered_by": "t2"
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b3",
+       "text": "Synthetic assumption b3",
+       "covered_by": null
+      }
+     ]
+    },
+    "per_venture": [
+     {
+      "venture_id": "va",
+      "venture_name": "Synthetic Venture A",
+      "selected": 1,
+      "cost": "10.00",
+      "effort_hours": "1.00",
+      "value_score": "10.00",
+      "latest_decision_id": "d-a-1"
+     },
+     {
+      "venture_id": "vb",
+      "venture_name": "Synthetic Venture B",
+      "selected": 1,
+      "cost": "10.00",
+      "effort_hours": "1.00",
+      "value_score": "20.00",
+      "latest_decision_id": null
+     }
+    ],
+    "combinations": {
+     "eligible_tests": 2,
+     "feasible_evaluated": 4,
+     "searched": 4
+    },
+    "tie_break": [
+     "higher total score",
+     "lower total cost",
+     "lower total effort",
+     "more ventures covered",
+     "alphabetical test ids"
+    ],
+    "note": "Value scores are user-supplied relative priorities, not calibrated returns or success probabilities."
+   }
+  },
+  "invalid and oversized tests are excluded with reasons": {
+   "ok": {
+    "planner_version": "research-budget-1.0.0",
+    "method": "exhaustive",
+    "currency": "USD",
+    "venture_ids": [
+     "va",
+     "vb"
+    ],
+    "limits": {
+     "cost": "1000.00",
+     "effort_hours": "100.00"
+    },
+    "totals": {
+     "cost": "100.00",
+     "effort_hours": "10.00",
+     "value_score": "20.00",
+     "ventures_covered": 1
+    },
+    "remaining": {
+     "cost": "900.00",
+     "effort_hours": "90.00"
+    },
+    "selected": [
+     {
+      "id": "t5",
+      "venture_id": "va",
+      "venture_name": "Synthetic Venture A",
+      "claim_id": "a2",
+      "claim_text": "Synthetic assumption a2",
+      "claim_state": "UNVERIFIED",
+      "critical": true,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t5",
+      "cost": "100.00",
+      "effort_hours": "10.00",
+      "value_score": "20.00",
+      "code": "SELECTED",
+      "reasons": []
+     }
+    ],
+    "excluded": [
+     {
+      "id": "t1",
+      "venture_id": "va",
+      "venture_name": "Synthetic Venture A",
+      "claim_id": "a1",
+      "claim_text": "Synthetic assumption a1",
+      "claim_state": "HYPOTHESIS",
+      "critical": true,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t1",
+      "cost": "2000.00",
+      "effort_hours": "1.00",
+      "value_score": "90.00",
+      "code": "EXCEEDS_LIMIT_ALONE",
+      "reasons": [
+       "cost 2000.00 exceeds the 1000.00 limit on its own"
+      ]
+     },
+     {
+      "id": "t2",
+      "venture_id": "vb",
+      "venture_name": "Synthetic Venture B",
+      "claim_id": "b1",
+      "claim_text": "Synthetic assumption b1",
+      "claim_state": "HYPOTHESIS",
+      "critical": true,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t2",
+      "cost": null,
+      "effort_hours": "1.00",
+      "value_score": "10.00",
+      "code": "INVALID",
+      "reasons": [
+       "cost must be a non-negative amount with at most 2 decimals"
+      ]
+     },
+     {
+      "id": "t3",
+      "venture_id": "vb",
+      "venture_name": "Synthetic Venture B",
+      "claim_id": "b3",
+      "claim_text": "Synthetic assumption b3",
+      "claim_state": "MISSING",
+      "critical": true,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t3",
+      "cost": "50.00",
+      "effort_hours": "5.00",
+      "value_score": "101.00",
+      "code": "INVALID",
+      "reasons": [
+       "value score must be between 0 and 100 with at most 2 decimals"
+      ]
+     },
+     {
+      "id": "t4",
+      "venture_id": "vc",
+      "venture_name": null,
+      "claim_id": "c1",
+      "claim_text": null,
+      "claim_state": null,
+      "critical": false,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t4",
+      "cost": "10.00",
+      "effort_hours": "1.00",
+      "value_score": "10.00",
+      "code": "INVALID",
+      "reasons": [
+       "venture is not one of the ventures selected for this plan"
+      ]
+     },
+     {
+      "id": "t6",
+      "venture_id": "va",
+      "venture_name": "Synthetic Venture A",
+      "claim_id": "zz",
+      "claim_text": null,
+      "claim_state": null,
+      "critical": false,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t6",
+      "cost": "10.00",
+      "effort_hours": "1.00",
+      "value_score": "10.00",
+      "code": "INVALID",
+      "reasons": [
+       "assumption (claim) not found in this venture"
+      ]
+     }
+    ],
+    "coverage": {
+     "key_assumptions": 5,
+     "covered": 1,
+     "ratio": "0.2000",
+     "items": [
+      {
+       "venture_id": "va",
+       "venture_name": "Synthetic Venture A",
+       "claim_id": "a1",
+       "text": "Synthetic assumption a1",
+       "covered_by": null
+      },
+      {
+       "venture_id": "va",
+       "venture_name": "Synthetic Venture A",
+       "claim_id": "a2",
+       "text": "Synthetic assumption a2",
+       "covered_by": "t5"
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b1",
+       "text": "Synthetic assumption b1",
+       "covered_by": null
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b2",
+       "text": "Synthetic assumption b2",
+       "covered_by": null
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b3",
+       "text": "Synthetic assumption b3",
+       "covered_by": null
+      }
+     ]
+    },
+    "per_venture": [
+     {
+      "venture_id": "va",
+      "venture_name": "Synthetic Venture A",
+      "selected": 1,
+      "cost": "100.00",
+      "effort_hours": "10.00",
+      "value_score": "20.00",
+      "latest_decision_id": "d-a-1"
+     },
+     {
+      "venture_id": "vb",
+      "venture_name": "Synthetic Venture B",
+      "selected": 0,
+      "cost": "0.00",
+      "effort_hours": "0.00",
+      "value_score": "0.00",
+      "latest_decision_id": null
+     }
+    ],
+    "combinations": {
+     "eligible_tests": 1,
+     "feasible_evaluated": 2,
+     "searched": 2
+    },
+    "tie_break": [
+     "higher total score",
+     "lower total cost",
+     "lower total effort",
+     "more ventures covered",
+     "alphabetical test ids"
+    ],
+    "note": "Value scores are user-supplied relative priorities, not calibrated returns or success probabilities."
+   }
+  },
+  "zero budget only admits free tests": {
+   "ok": {
+    "planner_version": "research-budget-1.0.0",
+    "method": "exhaustive",
+    "currency": "USD",
+    "venture_ids": [
+     "va",
+     "vb"
+    ],
+    "limits": {
+     "cost": "0.00",
+     "effort_hours": "0.00"
+    },
+    "totals": {
+     "cost": "0.00",
+     "effort_hours": "0.00",
+     "value_score": "15.00",
+     "ventures_covered": 1
+    },
+    "remaining": {
+     "cost": "0.00",
+     "effort_hours": "0.00"
+    },
+    "selected": [
+     {
+      "id": "t1",
+      "venture_id": "va",
+      "venture_name": "Synthetic Venture A",
+      "claim_id": "a1",
+      "claim_text": "Synthetic assumption a1",
+      "claim_state": "HYPOTHESIS",
+      "critical": true,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t1",
+      "cost": "0.00",
+      "effort_hours": "0.00",
+      "value_score": "15.00",
+      "code": "SELECTED",
+      "reasons": []
+     }
+    ],
+    "excluded": [
+     {
+      "id": "t2",
+      "venture_id": "vb",
+      "venture_name": "Synthetic Venture B",
+      "claim_id": "b1",
+      "claim_text": "Synthetic assumption b1",
+      "claim_state": "HYPOTHESIS",
+      "critical": true,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t2",
+      "cost": "1.00",
+      "effort_hours": "0.00",
+      "value_score": "90.00",
+      "code": "EXCEEDS_LIMIT_ALONE",
+      "reasons": [
+       "cost 1.00 exceeds the 0.00 limit on its own"
+      ]
+     }
+    ],
+    "coverage": {
+     "key_assumptions": 5,
+     "covered": 1,
+     "ratio": "0.2000",
+     "items": [
+      {
+       "venture_id": "va",
+       "venture_name": "Synthetic Venture A",
+       "claim_id": "a1",
+       "text": "Synthetic assumption a1",
+       "covered_by": "t1"
+      },
+      {
+       "venture_id": "va",
+       "venture_name": "Synthetic Venture A",
+       "claim_id": "a2",
+       "text": "Synthetic assumption a2",
+       "covered_by": null
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b1",
+       "text": "Synthetic assumption b1",
+       "covered_by": null
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b2",
+       "text": "Synthetic assumption b2",
+       "covered_by": null
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b3",
+       "text": "Synthetic assumption b3",
+       "covered_by": null
+      }
+     ]
+    },
+    "per_venture": [
+     {
+      "venture_id": "va",
+      "venture_name": "Synthetic Venture A",
+      "selected": 1,
+      "cost": "0.00",
+      "effort_hours": "0.00",
+      "value_score": "15.00",
+      "latest_decision_id": "d-a-1"
+     },
+     {
+      "venture_id": "vb",
+      "venture_name": "Synthetic Venture B",
+      "selected": 0,
+      "cost": "0.00",
+      "effort_hours": "0.00",
+      "value_score": "0.00",
+      "latest_decision_id": null
+     }
+    ],
+    "combinations": {
+     "eligible_tests": 1,
+     "feasible_evaluated": 2,
+     "searched": 2
+    },
+    "tie_break": [
+     "higher total score",
+     "lower total cost",
+     "lower total effort",
+     "more ventures covered",
+     "alphabetical test ids"
+    ],
+    "note": "Value scores are user-supplied relative priorities, not calibrated returns or success probabilities."
+   }
+  },
+  "BDT decimals at the exact limit": {
+   "ok": {
+    "planner_version": "research-budget-1.0.0",
+    "method": "exhaustive",
+    "currency": "BDT",
+    "venture_ids": [
+     "va",
+     "vb"
+    ],
+    "limits": {
+     "cost": "5000.50",
+     "effort_hours": "12.25"
+    },
+    "totals": {
+     "cost": "5000.50",
+     "effort_hours": "12.25",
+     "value_score": "66.67",
+     "ventures_covered": 1
+    },
+    "remaining": {
+     "cost": "0.00",
+     "effort_hours": "0.00"
+    },
+    "selected": [
+     {
+      "id": "t1",
+      "venture_id": "vb",
+      "venture_name": "Synthetic Venture B",
+      "claim_id": "b1",
+      "claim_text": "Synthetic assumption b1",
+      "claim_state": "HYPOTHESIS",
+      "critical": true,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t1",
+      "cost": "2500.25",
+      "effort_hours": "6.25",
+      "value_score": "33.33",
+      "code": "SELECTED",
+      "reasons": []
+     },
+     {
+      "id": "t2",
+      "venture_id": "vb",
+      "venture_name": "Synthetic Venture B",
+      "claim_id": "b3",
+      "claim_text": "Synthetic assumption b3",
+      "claim_state": "MISSING",
+      "critical": true,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t2",
+      "cost": "2500.25",
+      "effort_hours": "6.00",
+      "value_score": "33.34",
+      "code": "SELECTED",
+      "reasons": []
+     }
+    ],
+    "excluded": [
+     {
+      "id": "t3",
+      "venture_id": "va",
+      "venture_name": "Synthetic Venture A",
+      "claim_id": "a1",
+      "claim_text": "Synthetic assumption a1",
+      "claim_state": "HYPOTHESIS",
+      "critical": true,
+      "evidence_ids": [],
+      "experiment_id": null,
+      "title": "Test t3",
+      "cost": "2500.26",
+      "effort_hours": "6.00",
+      "value_score": "40.00",
+      "code": "NOT_IN_BEST_COMBINATION",
+      "reasons": [
+       "adding it to the selection would need 2500.26 BDT more budget and 6.00 more hours"
+      ]
+     }
+    ],
+    "coverage": {
+     "key_assumptions": 5,
+     "covered": 2,
+     "ratio": "0.4000",
+     "items": [
+      {
+       "venture_id": "va",
+       "venture_name": "Synthetic Venture A",
+       "claim_id": "a1",
+       "text": "Synthetic assumption a1",
+       "covered_by": null
+      },
+      {
+       "venture_id": "va",
+       "venture_name": "Synthetic Venture A",
+       "claim_id": "a2",
+       "text": "Synthetic assumption a2",
+       "covered_by": null
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b1",
+       "text": "Synthetic assumption b1",
+       "covered_by": "t1"
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b2",
+       "text": "Synthetic assumption b2",
+       "covered_by": null
+      },
+      {
+       "venture_id": "vb",
+       "venture_name": "Synthetic Venture B",
+       "claim_id": "b3",
+       "text": "Synthetic assumption b3",
+       "covered_by": "t2"
+      }
+     ]
+    },
+    "per_venture": [
+     {
+      "venture_id": "va",
+      "venture_name": "Synthetic Venture A",
+      "selected": 0,
+      "cost": "0.00",
+      "effort_hours": "0.00",
+      "value_score": "0.00",
+      "latest_decision_id": "d-a-1"
+     },
+     {
+      "venture_id": "vb",
+      "venture_name": "Synthetic Venture B",
+      "selected": 2,
+      "cost": "5000.50",
+      "effort_hours": "12.25",
+      "value_score": "66.67",
+      "latest_decision_id": null
+     }
+    ],
+    "combinations": {
+     "eligible_tests": 3,
+     "feasible_evaluated": 5,
+     "searched": 8
+    },
+    "tie_break": [
+     "higher total score",
+     "lower total cost",
+     "lower total effort",
+     "more ventures covered",
+     "alphabetical test ids"
+    ],
+    "note": "Value scores are user-supplied relative priorities, not calibrated returns or success probabilities."
+   }
+  },
+  "no candidates: nothing selected, coverage shows the gap": {
+   "ok": {
+    "planner_version": "research-budget-1.0.0",
+    "method": "exhaustive",
+    "currency": "USD",
+    "venture_ids": [
+     "vc"
+    ],
+    "limits": {
+     "cost": "500.00",
+     "effort_hours": "40.00"
+    },
+    "totals": {
+     "cost": "0.00",
+     "effort_hours": "0.00",
+     "value_score": "0.00",
+     "ventures_covered": 0
+    },
+    "remaining": {
+     "cost": "500.00",
+     "effort_hours": "40.00"
+    },
+    "selected": [],
+    "excluded": [],
+    "coverage": {
+     "key_assumptions": 1,
+     "covered": 0,
+     "ratio": "0.0000",
+     "items": [
+      {
+       "venture_id": "vc",
+       "venture_name": "Synthetic Venture C",
+       "claim_id": "c1",
+       "text": "Synthetic assumption c1",
+       "covered_by": null
+      }
+     ]
+    },
+    "per_venture": [
+     {
+      "venture_id": "vc",
+      "venture_name": "Synthetic Venture C",
+      "selected": 0,
+      "cost": "0.00",
+      "effort_hours": "0.00",
+      "value_score": "0.00",
+      "latest_decision_id": null
+     }
+    ],
+    "combinations": {
+     "eligible_tests": 0,
+     "feasible_evaluated": 1,
+     "searched": 1
+    },
+    "tie_break": [
+     "higher total score",
+     "lower total cost",
+     "lower total effort",
+     "more ventures covered",
+     "alphabetical test ids"
+    ],
+    "note": "Value scores are user-supplied relative priorities, not calibrated returns or success probabilities."
+   }
+  },
+  "currency must be supported": {
+   "error": "budget currency must be one of ['USD', 'BDT']; costs are not converted"
+  },
+  "binary float limits rejected": {
+   "error": "cost limit must be a non-negative amount with at most 2 decimals"
+  },
+  "at most five ventures": {
+   "error": "select at most 5 ventures"
+  },
+  "unique test ids": {
+   "error": "candidate test ids must be unique"
+  },
+  "unknown venture": {
+   "error": "unknown venture: nope"
+  }
+ },
  "ventures": {
   "clinicflow": {
    "venture_id": "clinicflow",
