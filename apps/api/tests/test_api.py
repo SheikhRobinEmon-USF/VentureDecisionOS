@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 import pytest
 from sqlalchemy import text
 from sqlalchemy.exc import DBAPIError
@@ -363,3 +365,108 @@ def test_duckdb_analytics_allowlist(client, tmp_path, monkeypatch):
     support = {x["venture_id"]: x for x in client.get("/api/v1/analytics/material_support").json()["rows"]}
     assert support["clinicflow"]["supported"] < support["clinicflow"]["material"]
     assert client.get("/api/v1/analytics/DROP TABLE claims").status_code == 404
+
+
+def _budget_request(cost="1000", hours="40"):
+    return {
+        "budget": {"currency": "USD", "cost_limit": cost, "effort_hours_limit": hours},
+        "venture_ids": ["clinicflow", "auditbridge"],
+        "candidates": [
+            {
+                "id": "cf-price",
+                "venture_id": "clinicflow",
+                "claim_id": "cf-c06",
+                "title": "Paid pilot offer",
+                "cost": "600",
+                "effort_hours": "20",
+                "value_score": "80",
+                "experiment_id": "cf-exp-1",
+            },
+            {
+                "id": "ab-chase",
+                "venture_id": "auditbridge",
+                "claim_id": "ab-c06",
+                "title": "Document-chase time log",
+                "cost": "300",
+                "effort_hours": "25",
+                "value_score": "70",
+            },
+            {
+                "id": "ab-buyer",
+                "venture_id": "auditbridge",
+                "claim_id": "ab-c07",
+                "title": "Buyer budget check",
+                "cost": "500",
+                "effort_hours": "10",
+                "value_score": "60",
+            },
+            {
+                "id": "cf-fx",
+                "venture_id": "clinicflow",
+                "claim_id": "cf-c02",
+                "title": "Re-check internet use",
+                "cost": "10",
+                "effort_hours": "1",
+                "value_score": "5",
+            },
+        ],
+    }
+
+
+def test_budget_plan_preview_save_and_history_are_append_only(client, engine):
+    preview = client.post("/api/v1/research-budget/plan", json=_budget_request()).json()
+    assert Decimal(preview["totals"]["cost"]) <= 1000 and Decimal(preview["totals"]["effort_hours"]) <= 40
+    # cf-price + ab-buyer would cost 1100; cf-price + ab-chase needs 45 h. Best feasible: ab-chase + ab-buyer (130).
+    assert {s["id"] for s in preview["selected"]} == {"ab-chase", "ab-buyer"}
+    assert preview["totals"] == {
+        "cost": "800.00",
+        "effort_hours": "35.00",
+        "value_score": "130.00",
+        "ventures_covered": 1,
+    }
+    codes = {x["id"]: x["code"] for x in preview["excluded"]}
+    assert codes == {"cf-price": "NOT_IN_BEST_COMBINATION", "cf-fx": "ASSUMPTION_SUPPORTED"}
+    first = client.post("/api/v1/research-budget/plans", json={**_budget_request(), "label": "Q1 discovery"}).json()
+    second = client.post("/api/v1/research-budget/plans", json=_budget_request(cost="2000", hours="80")).json()
+    assert first["result"]["totals"] == preview["totals"] and first["inputs_hash"] != second["inputs_hash"]
+    history = client.get("/api/v1/research-budget/plans").json()
+    assert [h["id"] for h in history] == [second["id"], first["id"]]
+    assert history[1]["result"]["totals"] == first["result"]["totals"], "a new budget must not rewrite the earlier plan"
+    with pytest.raises(DBAPIError, match="append-only"), engine.begin() as conn:
+        conn.execute(text("UPDATE research_budget_plans SET label = 'x'"))
+    assert any(
+        a["action"] == "research_budget.plan_saved" for a in client.get("/api/v1/ventures/clinicflow").json()["audit"]
+    )
+
+
+def test_budget_plan_carries_decision_ids_and_rejects_bad_input(client):
+    decision = client.post("/api/v1/ventures/clinicflow/decisions").json()
+    plan = client.post("/api/v1/research-budget/plan", json=_budget_request()).json()
+    assert {p["venture_id"]: p["latest_decision_id"] for p in plan["per_venture"]}["clinicflow"] == decision["id"]
+    floats = _budget_request()
+    floats["budget"]["cost_limit"] = 1000.0
+    assert client.post("/api/v1/research-budget/plan", json=floats).status_code == 422
+    six = {**_budget_request(), "venture_ids": ["a", "b", "c", "d", "e", "f"]}
+    assert client.post("/api/v1/research-budget/plan", json=six).status_code == 422
+    unknown = {**_budget_request(), "venture_ids": ["clinicflow", "nope"]}
+    r = client.post("/api/v1/research-budget/plan", json=unknown)
+    assert r.status_code == 422 and "unknown venture: nope" in r.json()["detail"]["message"]
+
+
+def test_budget_plans_never_touch_forecasts_or_decisions(client, engine):
+    client.post("/api/v1/ventures/clinicflow/decisions")
+    tables = ("forecast_versions", "forecast_outcomes", "decisions", "scenarios", "claims", "experiments")
+
+    def snapshot():
+        with engine.begin() as conn:
+            return {
+                t: conn.execute(
+                    text(f"SELECT md5(coalesce(string_agg(t::text, ',' ORDER BY t::text), '')) FROM {t} t")
+                ).scalar()
+                for t in tables
+            }
+
+    before = snapshot()
+    client.post("/api/v1/research-budget/plans", json=_budget_request())
+    client.post("/api/v1/research-budget/plans", json=_budget_request(cost="5000", hours="200"))
+    assert snapshot() == before

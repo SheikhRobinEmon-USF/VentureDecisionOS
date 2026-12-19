@@ -395,6 +395,7 @@ def delete_venture(conn: Connection, vid: str) -> None:
 def reset_workspace(conn: Connection) -> None:
     conn.execute(text("SET LOCAL vdos.allow_cascade = 'on'"))
     for table in (
+        "research_budget_plans",
         "audit_log",
         "decisions",
         "forecast_outcomes",
@@ -781,6 +782,79 @@ def decision_freshness_inputs(conn: Connection, vid: str) -> list[dict[str, Any]
     return [
         {"id": id_, "recommendation": recommendation, "report": data.get("evidence_freshness")}
         for id_, recommendation, data in conn.execute(statement)
+    ]
+
+
+# ------------------------------------------------------------------ research budget plans
+def latest_decision_ids(conn: Connection, venture_ids: list[str]) -> dict[str, str | None]:
+    out: dict[str, str | None] = dict.fromkeys(venture_ids)
+    if not venture_ids:
+        return out
+    statement = (
+        select(t.decisions.c.venture_id, t.decisions.c.id)
+        .where(t.decisions.c.venture_id.in_(venture_ids))
+        .order_by(t.decisions.c.created_at, t.decisions.c.id)
+    )
+    for vid, did in conn.execute(statement):
+        out[vid] = did  # ordered ascending, so the last one wins
+    return out
+
+
+def save_budget_plan(
+    conn: Connection, request: dict[str, Any], result: dict[str, Any], label: str, actor: str = "user"
+) -> dict[str, Any]:
+    pid = new_id("bp")
+    inputs_hash = content_hash(request)
+    conn.execute(
+        t.research_budget_plans.insert().values(
+            id=pid,
+            label=label,
+            currency=result["currency"],
+            venture_ids=result["venture_ids"],
+            inputs_hash=inputs_hash,
+            planner_version=result["planner_version"],
+            request=request,
+            result=result,
+        )
+    )
+    created = conn.execute(
+        select(t.research_budget_plans.c.created_at).where(t.research_budget_plans.c.id == pid)
+    ).scalar_one()
+    for vid in result["venture_ids"]:
+        audit(
+            conn,
+            vid,
+            actor,
+            "research_budget.plan_saved",
+            pid,
+            {"selected": [s["id"] for s in result["selected"] if s["venture_id"] == vid]},
+        )
+    return {
+        "id": pid,
+        "label": label,
+        "created_at": created.isoformat(),
+        "inputs_hash": inputs_hash,
+        "request": request,
+        "result": result,
+    }
+
+
+def list_budget_plans(conn: Connection) -> list[dict[str, Any]]:
+    rows = conn.execute(
+        select(t.research_budget_plans).order_by(
+            t.research_budget_plans.c.created_at.desc(), t.research_budget_plans.c.id.desc()
+        )
+    ).mappings()
+    return [
+        {
+            "id": r["id"],
+            "label": r["label"],
+            "created_at": r["created_at"].isoformat(),
+            "inputs_hash": r["inputs_hash"],
+            "request": r["request"],
+            "result": r["result"],
+        }
+        for r in rows
     ]
 
 

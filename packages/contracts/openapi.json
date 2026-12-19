@@ -1,6 +1,170 @@
 {
  "components": {
   "schemas": {
+   "BudgetCandidate": {
+    "additionalProperties": false,
+    "properties": {
+     "claim_id": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Claim Id",
+      "type": "string"
+     },
+     "cost": {
+      "maxLength": 20,
+      "title": "Cost",
+      "type": "string"
+     },
+     "effort_hours": {
+      "maxLength": 20,
+      "title": "Effort Hours",
+      "type": "string"
+     },
+     "experiment_id": {
+      "anyOf": [
+       {
+        "maxLength": 80,
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Experiment Id"
+     },
+     "id": {
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+     },
+     "title": {
+      "default": "",
+      "maxLength": 200,
+      "title": "Title",
+      "type": "string"
+     },
+     "value_score": {
+      "maxLength": 10,
+      "title": "Value Score",
+      "type": "string"
+     },
+     "venture_id": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Venture Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "venture_id",
+     "claim_id",
+     "cost",
+     "effort_hours",
+     "value_score"
+    ],
+    "title": "BudgetCandidate",
+    "type": "object"
+   },
+   "BudgetLimits": {
+    "additionalProperties": false,
+    "properties": {
+     "cost_limit": {
+      "maxLength": 20,
+      "title": "Cost Limit",
+      "type": "string"
+     },
+     "currency": {
+      "enum": [
+       "USD",
+       "BDT"
+      ],
+      "title": "Currency",
+      "type": "string"
+     },
+     "effort_hours_limit": {
+      "maxLength": 20,
+      "title": "Effort Hours Limit",
+      "type": "string"
+     }
+    },
+    "required": [
+     "currency",
+     "cost_limit",
+     "effort_hours_limit"
+    ],
+    "title": "BudgetLimits",
+    "type": "object"
+   },
+   "BudgetPlanRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "budget": {
+      "$ref": "#/components/schemas/BudgetLimits"
+     },
+     "candidates": {
+      "items": {
+       "$ref": "#/components/schemas/BudgetCandidate"
+      },
+      "maxItems": 40,
+      "title": "Candidates",
+      "type": "array"
+     },
+     "venture_ids": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "title": "Venture Ids",
+      "type": "array"
+     }
+    },
+    "required": [
+     "budget",
+     "venture_ids"
+    ],
+    "title": "BudgetPlanRequest",
+    "type": "object"
+   },
+   "BudgetPlanSave": {
+    "additionalProperties": false,
+    "properties": {
+     "budget": {
+      "$ref": "#/components/schemas/BudgetLimits"
+     },
+     "candidates": {
+      "items": {
+       "$ref": "#/components/schemas/BudgetCandidate"
+      },
+      "maxItems": 40,
+      "title": "Candidates",
+      "type": "array"
+     },
+     "label": {
+      "default": "",
+      "maxLength": 120,
+      "title": "Label",
+      "type": "string"
+     },
+     "venture_ids": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 5,
+      "minItems": 1,
+      "title": "Venture Ids",
+      "type": "array"
+     }
+    },
+    "required": [
+     "budget",
+     "venture_ids"
+    ],
+    "title": "BudgetPlanSave",
+    "type": "object"
+   },
    "ClaimProposal": {
     "additionalProperties": false,
     "properties": {
@@ -1458,6 +1622,107 @@
      }
     },
     "summary": "Suggest Ideas"
+   }
+  },
+  "/api/v1/research-budget/plan": {
+   "post": {
+    "operationId": "preview_budget_plan_api_v1_research_budget_plan_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BudgetPlanRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Preview Budget Plan Api V1 Research Budget Plan Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Preview Budget Plan"
+   }
+  },
+  "/api/v1/research-budget/plans": {
+   "get": {
+    "operationId": "list_budget_plans_api_v1_research_budget_plans_get",
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response List Budget Plans Api V1 Research Budget Plans Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     }
+    },
+    "summary": "List Budget Plans"
+   },
+   "post": {
+    "operationId": "save_budget_plan_api_v1_research_budget_plans_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BudgetPlanSave"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Save Budget Plan Api V1 Research Budget Plans Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Save Budget Plan"
    }
   },
   "/api/v1/research-runs": {

@@ -136,3 +136,30 @@ class IdeaRequest(Strict):
     budget: str = Field(default="", max_length=60)
     problem_space: str = Field(default="", max_length=500)
     consent_hosted: bool = False
+
+
+class BudgetLimits(Strict):
+    currency: Literal["USD", "BDT"]
+    cost_limit: str = Field(max_length=20)
+    effort_hours_limit: str = Field(max_length=20)
+
+
+class BudgetCandidate(Strict):
+    id: str = Field(min_length=1, max_length=60)
+    venture_id: str = Field(min_length=1, max_length=80)
+    claim_id: str = Field(min_length=1, max_length=80)
+    title: str = Field(default="", max_length=200)
+    cost: str = Field(max_length=20)
+    effort_hours: str = Field(max_length=20)
+    value_score: str = Field(max_length=10)
+    experiment_id: str | None = Field(default=None, max_length=80)
+
+
+class BudgetPlanRequest(Strict):
+    budget: BudgetLimits
+    venture_ids: list[str] = Field(min_length=1, max_length=5)
+    candidates: list[BudgetCandidate] = Field(default_factory=list, max_length=40)
+
+
+class BudgetPlanSave(BudgetPlanRequest):
+    label: str = Field(default="", max_length=120)

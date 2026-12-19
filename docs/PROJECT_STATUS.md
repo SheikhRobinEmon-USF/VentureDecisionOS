@@ -74,6 +74,18 @@ The Simulator ranks six editable assumptions by the smallest relative change tha
 
 The Research Dossier groups evidence by record and follows dependencies to claims, market sizing inputs, and linked scenario assumptions. The Decision Room evaluates review deadlines against both the current decision and evidence tracked in saved decisions. Days are based on the immutable cited snapshot. Expiration is advisory and leaves the original verification states and forecast hashes intact.
 
+## Cross-Venture Research Budget Planner (added 2026-12-19, Week 3 plan item 07)
+Planner at `/validation/budget/` in demo and local modes; Python engine with a TypeScript twin; API `POST /api/v1/research-budget/plan`, `POST/GET /api/v1/research-budget/plans`; append-only storage (migration 0003, verified on a fresh and on an existing populated database).
+
+Acceptance evidence:
+- 12 hand-checked allocation fixtures (`tests/fixtures/research_budget_fixtures.json`) and 5 refusal cases. Selected tests never exceed the cost or effort limit; results match an independent `itertools` brute-force oracle on every fixture and on 120 random plans (Hypothesis), and do not depend on candidate order.
+- Duplicate assumptions are never counted twice (engine, fixtures, properties and E2E).
+- Saving a new budget creates a new plan; earlier plans are unchanged and the table rejects UPDATE; forecasts, outcomes, decisions, scenarios, claims and experiments are byte-identical after saving plans.
+- Python and TypeScript produce identical plans and error messages for all 17 fixtures (golden parity).
+- On the fictional seeds with the illustrative (SIMULATED) numbers, $1,500 and 50 h select 4 tests across 3 ventures (score 285, $1,500.00, 49.00 h) and cover 4 of 9 key assumptions; the oracle agrees.
+
+Tests run 2026-12-19: backend 114 passed; domain 57, contracts 32, web 3 passed; Playwright 22 passed (demo, mobile, local with FastAPI + PostgreSQL), including axe on the new page; no horizontal overflow at 320, 375 and 768 px. Not measured: Lighthouse on the new page. KPI is defined (share of key uncertain assumptions covered within budget and time) but no real planning usage exists to report.
+
 ## Multiple ventures (added 2026-11-30)
 Sidebar ventures list with New venture dialog, recent ordering, search, rename and delete, in demo and local modes. E2E: 16/16 pass, including isolation between ventures and PostgreSQL persistence.
 

@@ -1,4 +1,4 @@
-import type { Claim, Evidence, Experiment, Forecast, ForecastVersion, Outcome, ReviewRound, Scenario, ScenarioInputs, ScenarioResult, Venture, VentureEvaluation, RoundEvaluation, Snapshot } from "@vdos/domain";
+import type { BudgetPlan, BudgetRequest, Claim, Evidence, Experiment, Forecast, ForecastVersion, Outcome, ReviewRound, Scenario, ScenarioInputs, ScenarioResult, Venture, VentureEvaluation, RoundEvaluation, Snapshot } from "@vdos/domain";
 
 export interface VentureSummary { id: string; name: string; label: string; idea: string; industry: string; countries: string[]; stage: string }
 export interface Capabilities {
@@ -17,6 +17,8 @@ export interface EventInput { title: string; outcome_definition: string; denomin
 export interface LockInput { probability?: string | null; confidence_label?: "LOW" | "MEDIUM" | "HIGH" | null; rationale: string; assumptions: string[]; evidence_snapshot_id?: string | null }
 export interface DecisionSnapshot { id: string; inputs_hash: string; recommendation: string; manual: { decision: string; rationale: string; at: string; by: string; note: string } | null; evaluation: VentureEvaluation }
 export interface IdeaSuggestion { name: string; idea: string; industry: string; buyer: string; key_assumption: string }
+
+export interface SavedBudgetPlan { id: string; label: string; created_at: string; inputs_hash: string; request: BudgetRequest; result: BudgetPlan }
 
 export class GatewayError extends Error {
   constructor(public code: string, message: string, public status = 400) { super(message); }
@@ -51,5 +53,8 @@ export interface DataGateway {
   snapshotDecision(ventureId: string, manual?: { decision: string; rationale: string }): Promise<DecisionSnapshot>;
   exportDossier(ventureId: string, format: "json" | "md"): Promise<string>;
   suggestIdeas(input: { industry: string; countries: string[]; budget: string; problem_space: string }): Promise<{ ideas: IdeaSuggestion[]; model: { id: string; family: string } }>;
+  planResearchBudget(request: BudgetRequest): Promise<BudgetPlan>;
+  saveResearchBudget(request: BudgetRequest & { label?: string }): Promise<SavedBudgetPlan>;
+  listResearchBudgets(): Promise<SavedBudgetPlan[]>;
   reset(): Promise<void>;
 }

@@ -47,6 +47,14 @@ Open **Research Dossier → Evidence expiration** to inspect review deadlines an
 
 The **Decision Room** flags current and saved decisions whose supporting evidence has expired. It reports the share of tracked saved decisions with current supporting evidence. Earlier decisions without recorded freshness data appear separately. Original claims, recommendations, and forecast hashes are preserved. Markdown and JSON dossiers include the current expiration assessment. The demo checks its pinned evidence locally.
 
+## Cross-Venture Research Budget Planner
+
+Open **Validation & Forecasts → Plan research budget across ventures** (`/validation/budget/`). Pick up to five ventures; the planner suggests one candidate test per uncertain key assumption (critical, material, and not verified, or verified with expired evidence), reusing existing experiments where they test that assumption. Enter each test's cost, effort hours and a 0 to 100 information-value score, then one budget in a single currency (USD or BDT, never converted). The planner checks every combination of up to 15 eligible tests and recommends the set with the highest total score that fits both the cost and the effort limit, with at most one test per assumption. Ties break on lower cost, lower effort, more ventures covered, then test ID. Every excluded test states why (supported claim, invalid input, exceeds a limit alone, duplicate assumption, or the extra budget or hours it would need), and the plan reports remaining capacity and how many key assumptions are covered.
+
+Saved plans are append-only (a PostgreSQL trigger in local mode, browser storage in the demo): a new budget creates a new plan and earlier plans, forecasts and decisions are never edited. Each selected test carries its claim, evidence, experiment and the venture's latest decision snapshot ID. Scores are the user's relative priorities, not calibrated returns. **Fill illustrative numbers** loads made-up, SIMULATED values for the fictional seed ventures.
+
+![Research budget planner](docs/screenshots/16-research-budget-plan.png)
+
 ## Quick start (local full mode)
 
 Prerequisites: Node.js 22+, pnpm 10, Python 3.12+, [uv](https://docs.astral.sh/uv/), PostgreSQL 16 (Docker Desktop or a local install). Ollama is optional.
@@ -100,7 +108,7 @@ NEXT_PUBLIC_BASE_PATH=/VentureDecisionOS node scripts/serve_static.mjs apps/web/
 
 | Command | What it checks |
 | --- | --- |
-| `cd apps/api && uv run pytest -q` | 74 tests: economics formulas and properties (Hypothesis), evidence verification, review audit and agreement, decision gate, forecast hash chain, SSRF guards, provider adapters, DuckDB analytics, API and PostgreSQL append-only triggers |
+| `cd apps/api && uv run pytest -q` | 114 tests: research budget planner fixtures, brute-force oracle and properties; economics formulas and properties (Hypothesis), evidence verification, review audit and agreement, decision gate, forecast hash chain, SSRF guards, provider adapters, DuckDB analytics, API and PostgreSQL append-only triggers |
 | `pnpm test` | Python/TypeScript parity on golden fixtures, OpenAPI contract coverage, formatting |
 | `pnpm --filter web build:e2e` then `pnpm test:e2e` | 14 Playwright tests: every demo route, axe accessibility, mobile, keyboard, and the full local golden walkthrough against FastAPI and PostgreSQL |
 | `uv run --project apps/api python scripts/model_eval.py` | 20 synthetic review bundles; every scripted failure mode must be caught |

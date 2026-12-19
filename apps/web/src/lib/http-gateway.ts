@@ -2,7 +2,7 @@
 import type { Claim, Evidence, Experiment, ForecastVersion, Outcome, ReviewRound, RoundEvaluation, Scenario, ScenarioInputs, ScenarioResult, Snapshot, Venture, VentureEvaluation } from "@vdos/domain";
 import { path as P } from "@vdos/contracts";
 import { API_BASE } from "./config";
-import { GatewayError, type Capabilities, type DataGateway, type DecisionSnapshot, type ResearchRun, type VentureSummary } from "./gateway";
+import { GatewayError, type SavedBudgetPlan, type Capabilities, type DataGateway, type DecisionSnapshot, type ResearchRun, type VentureSummary } from "./gateway";
 
 async function req<T>(path: string, init?: RequestInit & { json?: unknown; raw?: boolean }): Promise<T> {
   let res: Response;
@@ -55,5 +55,8 @@ export class HttpGateway implements DataGateway {
   snapshotDecision(vid: string, manual?: { decision: string; rationale: string }) { return req<DecisionSnapshot>(P("snapshotDecision", { vid }), { method: "POST", json: manual ?? null }); }
   exportDossier(vid: string, format: "json" | "md") { return req<string>(P("exportDossier", { vid }, { format }), { raw: true }); }
   suggestIdeas(input: Parameters<DataGateway["suggestIdeas"]>[0]) { return req<{ ideas: { name: string; idea: string; industry: string; buyer: string; key_assumption: string }[]; model: { id: string; family: string } }>(P("suggestIdeas"), { method: "POST", json: input }); }
+  planResearchBudget(r: Parameters<DataGateway["planResearchBudget"]>[0]) { return req<Awaited<ReturnType<DataGateway["planResearchBudget"]>>>(P("planResearchBudget"), { method: "POST", json: r }); }
+  saveResearchBudget(r: Parameters<DataGateway["saveResearchBudget"]>[0]) { return req<SavedBudgetPlan>(P("saveResearchBudget"), { method: "POST", json: r }); }
+  listResearchBudgets() { return req<SavedBudgetPlan[]>(P("listResearchBudgets")); }
   async reset() { await req(P("reset"), { method: "POST" }); }
 }

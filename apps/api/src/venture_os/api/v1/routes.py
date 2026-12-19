@@ -21,6 +21,7 @@ from ...services.dossier import evaluate_venture
 from ...services.economics import ScenarioError, assumption_breakpoints, run_scenario
 from ...services.evidence_freshness import decision_freshness_history
 from ...services.forecasts import LedgerError
+from ...services.research_budget import BudgetError, build_context, plan_research_budget
 from ...services.review_runner import run_round
 from ...workers import research_worker as worker
 
@@ -422,6 +423,46 @@ def export(vid: str, format: str = Query("json", pattern="^(json|md)$")) -> Resp
         media_type="application/json",
         headers={"Content-Disposition": f'attachment; filename="{vid}-dossier.json"'},
     )
+
+
+# ---------------------------------------------------------------- cross-venture research budget
+def _budget_plan(request: dict[str, Any]) -> dict[str, Any]:
+    ventures, evaluations = [], {}
+    with _engine().begin() as conn:
+        for vid in dict.fromkeys(request["venture_ids"]):
+            try:
+                ventures.append(store.load_venture(conn, vid))
+            except store.NotFound:
+                continue  # reported by the planner as an unknown venture
+        latest = store.latest_decision_ids(conn, [v["id"] for v in ventures])
+    for v in ventures:
+        evaluations[v["id"]] = _evaluate_today(v)
+    try:
+        return plan_research_budget(request, build_context(ventures, evaluations, latest))
+    except BudgetError as exc:
+        raise HTTPException(422, detail={"code": "INVALID_BUDGET_PLAN", "message": str(exc)}) from exc
+
+
+@router.post("/research-budget/plan")
+def preview_budget_plan(body: s.BudgetPlanRequest) -> dict[str, Any]:
+    return _budget_plan(body.model_dump())
+
+
+@router.post("/research-budget/plans", status_code=201)
+def save_budget_plan(body: s.BudgetPlanSave) -> dict[str, Any]:
+    request = body.model_dump(exclude={"label"})
+    result = _budget_plan(request)
+    label = (
+        body.label.strip() or f"{result['currency']} {result['limits']['cost']} / {result['limits']['effort_hours']} h"
+    )
+    with _engine().begin() as conn:
+        return store.save_budget_plan(conn, request, result, label)
+
+
+@router.get("/research-budget/plans")
+def list_budget_plans() -> list[dict[str, Any]]:
+    with _engine().begin() as conn:
+        return store.list_budget_plans(conn)
 
 
 # ---------------------------------------------------------------- ideas

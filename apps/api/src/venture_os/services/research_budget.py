@@ -81,7 +81,12 @@ def validate_request(request: dict[str, Any]) -> tuple[dict[str, Any], list[dict
         raise BudgetError("venture ids must be unique")
     if len(scope) > MAX_VENTURES:
         raise BudgetError(f"select at most {MAX_VENTURES} ventures")
-    return {"currency": budget["currency"], "cost": cost_limit, "effort": effort_limit, "scope": sorted(scope)}, candidates
+    return {
+        "currency": budget["currency"],
+        "cost": cost_limit,
+        "effort": effort_limit,
+        "scope": sorted(scope),
+    }, candidates
 
 
 def _classify(c: dict[str, Any], context: dict[str, Any], limits: dict[str, Any]) -> dict[str, Any]:
@@ -126,7 +131,11 @@ def _classify(c: dict[str, Any], context: dict[str, Any], limits: dict[str, Any]
     assert claim is not None and venture is not None
     expired = claim["id"] in (venture.get("expired_claim_ids") or [])
     if claim["state"] in SUPPORTED_STATES and not expired:
-        return {**base, "code": "ASSUMPTION_SUPPORTED", "reasons": [f"claim is {claim['state']} with current evidence; no validation test is needed"]}
+        return {
+            **base,
+            "code": "ASSUMPTION_SUPPORTED",
+            "reasons": [f"claim is {claim['state']} with current evidence; no validation test is needed"],
+        }
     if cost > limits["cost"] or effort > limits["effort"]:
         over = []
         if cost > limits["cost"]:
@@ -134,7 +143,12 @@ def _classify(c: dict[str, Any], context: dict[str, Any], limits: dict[str, Any]
         if effort > limits["effort"]:
             over.append(f"effort {_fmt(effort)} h exceeds the {_fmt(limits['effort'])} h limit on its own")
         return {**base, "code": "EXCEEDS_LIMIT_ALONE", "reasons": over, "_units": (cost, effort, score)}
-    return {**base, "code": "ELIGIBLE", "reasons": ["revalidation: supporting evidence has expired"] if expired else [], "_units": (cost, effort, score)}
+    return {
+        **base,
+        "code": "ELIGIBLE",
+        "reasons": ["revalidation: supporting evidence has expired"] if expired else [],
+        "_units": (cost, effort, score),
+    }
 
 
 def _better(a: tuple, b: tuple | None) -> bool:
@@ -204,7 +218,11 @@ def plan_research_budget(request: dict[str, Any], context: dict[str, dict[str, A
             assert units is not None
             if _key(r) in chosen_keys:
                 other = next(x["id"] for x in eligible if x["id"] in chosen and _key(x) == _key(r))
-                r = {**r, "code": "DUPLICATE_ASSUMPTION", "reasons": [f"assumption already covered by selected test {other}"]}
+                r = {
+                    **r,
+                    "code": "DUPLICATE_ASSUMPTION",
+                    "reasons": [f"assumption already covered by selected test {other}"],
+                }
             else:
                 need_cost = max(0, used_cost + units[0] - limits["cost"])
                 need_effort = max(0, used_effort + units[1] - limits["effort"])
@@ -213,7 +231,11 @@ def plan_research_budget(request: dict[str, Any], context: dict[str, dict[str, A
                     gap.append(f"{_fmt(need_cost)} {limits['currency']} more budget")
                 if need_effort:
                     gap.append(f"{_fmt(need_effort)} more hours")
-                text = "adding it to the selection would need " + " and ".join(gap) if gap else "a higher-scoring combination uses the same resources"
+                text = (
+                    "adding it to the selection would need " + " and ".join(gap)
+                    if gap
+                    else "a higher-scoring combination uses the same resources"
+                )
                 r = {**r, "code": "NOT_IN_BEST_COMBINATION", "reasons": [text]}
         excluded.append(r)
     ventures_in_scope = limits["scope"]
@@ -224,7 +246,15 @@ def plan_research_budget(request: dict[str, Any], context: dict[str, dict[str, A
         for cl in v["claims"]:
             uncertain = cl["state"] not in SUPPORTED_STATES or cl["id"] in expired
             if cl.get("material") and cl.get("critical") and uncertain:
-                key_assumptions.append({"venture_id": vid, "venture_name": v["name"], "claim_id": cl["id"], "text": cl["text"], "covered_by": None})
+                key_assumptions.append(
+                    {
+                        "venture_id": vid,
+                        "venture_name": v["name"],
+                        "claim_id": cl["id"],
+                        "text": cl["text"],
+                        "covered_by": None,
+                    }
+                )
     by_key = {f"{x['venture_id']}::{x['claim_id']}": x for x in key_assumptions}
     for s in selected:
         if _key(s) in by_key:
@@ -233,22 +263,29 @@ def plan_research_budget(request: dict[str, Any], context: dict[str, dict[str, A
     per_venture = []
     for vid in ventures_in_scope:
         mine = [s for s in selected if s["venture_id"] == vid]
-        per_venture.append({
-            "venture_id": vid,
-            "venture_name": context[vid]["name"],
-            "selected": len(mine),
-            "cost": _fmt(sum(_hundredths(s["cost"]) or 0 for s in mine)),
-            "effort_hours": _fmt(sum(_hundredths(s["effort_hours"]) or 0 for s in mine)),
-            "value_score": _fmt(sum(_hundredths(s["value_score"]) or 0 for s in mine)),
-            "latest_decision_id": context[vid].get("latest_decision_id"),
-        })
+        per_venture.append(
+            {
+                "venture_id": vid,
+                "venture_name": context[vid]["name"],
+                "selected": len(mine),
+                "cost": _fmt(sum(_hundredths(s["cost"]) or 0 for s in mine)),
+                "effort_hours": _fmt(sum(_hundredths(s["effort_hours"]) or 0 for s in mine)),
+                "value_score": _fmt(sum(_hundredths(s["value_score"]) or 0 for s in mine)),
+                "latest_decision_id": context[vid].get("latest_decision_id"),
+            }
+        )
     return {
         "planner_version": PLANNER_VERSION,
         "method": "exhaustive",
         "currency": limits["currency"],
         "venture_ids": limits["scope"],
         "limits": {"cost": _fmt(limits["cost"]), "effort_hours": _fmt(limits["effort"])},
-        "totals": {"cost": _fmt(used_cost), "effort_hours": _fmt(used_effort), "value_score": _fmt(best[0]), "ventures_covered": best[3]},
+        "totals": {
+            "cost": _fmt(used_cost),
+            "effort_hours": _fmt(used_effort),
+            "value_score": _fmt(best[0]),
+            "ventures_covered": best[3],
+        },
         "remaining": {"cost": _fmt(limits["cost"] - used_cost), "effort_hours": _fmt(limits["effort"] - used_effort)},
         "selected": selected,
         "excluded": excluded,
@@ -260,21 +297,43 @@ def plan_research_budget(request: dict[str, Any], context: dict[str, dict[str, A
         },
         "per_venture": per_venture,
         "combinations": {"eligible_tests": n, "feasible_evaluated": evaluated, "searched": 1 << n},
-        "tie_break": ["higher total score", "lower total cost", "lower total effort", "more ventures covered", "alphabetical test ids"],
+        "tie_break": [
+            "higher total score",
+            "lower total cost",
+            "lower total effort",
+            "more ventures covered",
+            "alphabetical test ids",
+        ],
         "note": "Value scores are user-supplied relative priorities, not calibrated returns or success probabilities.",
     }
 
 
-def build_context(ventures: list[dict[str, Any]], evaluations: dict[str, dict[str, Any]], latest_decisions: dict[str, str | None]) -> dict[str, dict[str, Any]]:
+def build_context(
+    ventures: list[dict[str, Any]], evaluations: dict[str, dict[str, Any]], latest_decisions: dict[str, str | None]
+) -> dict[str, dict[str, Any]]:
     """Reduce full venture records to what the planner needs (shared by API and tests)."""
     out: dict[str, dict[str, Any]] = {}
     for v in ventures:
         fresh = (evaluations.get(v["id"]) or {}).get("evidence_freshness") or {}
-        expired = sorted({cid for row in fresh.get("rows") or [] if row.get("status") == "EXPIRED" for cid in row.get("claim_ids") or []})
+        expired = sorted(
+            {
+                cid
+                for row in fresh.get("rows") or []
+                if row.get("status") == "EXPIRED"
+                for cid in row.get("claim_ids") or []
+            }
+        )
         out[v["id"]] = {
             "name": v["name"],
             "claims": [
-                {"id": c["id"], "text": c["text"], "state": c["state"], "critical": bool(c.get("critical")), "material": bool(c.get("material")), "evidence_ids": c.get("evidence_ids") or []}
+                {
+                    "id": c["id"],
+                    "text": c["text"],
+                    "state": c["state"],
+                    "critical": bool(c.get("critical")),
+                    "material": bool(c.get("material")),
+                    "evidence_ids": c.get("evidence_ids") or [],
+                }
                 for c in v["claims"]
             ],
             "expired_claim_ids": expired,

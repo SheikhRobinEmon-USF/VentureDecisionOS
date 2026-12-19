@@ -5,15 +5,16 @@
  * parity-tested against the Python backend. User changes persist only in this browser (localStorage).
  */
 import {
+  BudgetError, buildPlannerContext, contentHash, planResearchBudget, type BudgetRequest,
   decisionFreshnessHistory, dossierJson, dossierMarkdown, evaluateVenture, lockVersion, runScenario, ScenarioError, verifyClaim,
   type Claim, type Evidence, type Experiment, type Forecast, type ForecastVersion, type Outcome, type Scenario, type ScenarioInputs, type SeedData, type Venture,
 } from "@vdos/domain";
 import { asset } from "./config";
-import { GatewayError, type Capabilities, type DataGateway, type DecisionSnapshot } from "./gateway";
+import { GatewayError, type Capabilities, type DataGateway, type DecisionSnapshot, type SavedBudgetPlan } from "./gateway";
 
 const KEY = "vdos.demo.state.v1";
 const PRE_COMPARISON_SEED_SHA = "1e482c29eb0fa21a517d2a1c6709da9a7126cdc9f3a1eb9fd6775fd48885f709";
-interface State { seed_sha: string; ventures: Venture[]; decisions: Record<string, DecisionSnapshot[]> }
+interface State { seed_sha: string; ventures: Venture[]; decisions: Record<string, DecisionSnapshot[]>; budget_plans?: SavedBudgetPlan[] }
 
 const uid = (p: string) => `${p}-local-${(globalThis.crypto?.randomUUID?.() ?? Math.random().toString(16).slice(2)).replace(/-/g, "").slice(0, 10)}`;
 const now = () => new Date().toISOString().replace(/\.\d{3}Z$/, "+00:00");
@@ -228,6 +229,34 @@ export class DemoGateway implements DataGateway {
     const evidence = await this.evidence();
     return format === "md" ? dossierMarkdown(v, ev, evidence, "demo (recorded research + local calculations)") : JSON.stringify(dossierJson(v, ev, evidence, "demo"), null, 1);
   }
+  /** Same context the API builds: claims, expired-evidence claims and each venture's latest decision snapshot. */
+  private async plan(request: BudgetRequest) {
+    const s = await this.st();
+    const ventures = s.ventures.filter((v) => (request.venture_ids ?? []).includes(v.id));
+    const freshness = Object.fromEntries(await Promise.all(ventures.map(async (v) => [v.id, (await this.evaluateRecord(v)).evidence_freshness] as const)));
+    const latest = Object.fromEntries(ventures.map((v) => [v.id, s.decisions[v.id]?.at(-1)?.id ?? null]));
+    try {
+      return planResearchBudget(request, buildPlannerContext(ventures, freshness, latest));
+    } catch (e) {
+      if (e instanceof BudgetError) throw new GatewayError("INVALID_BUDGET_PLAN", e.message, 422);
+      throw e;
+    }
+  }
+  async planResearchBudget(request: BudgetRequest) { return this.plan(request); }
+  async saveResearchBudget({ label, ...request }: BudgetRequest & { label?: string }): Promise<SavedBudgetPlan> {
+    const result = await this.plan(request);
+    const s = await this.st();
+    const saved: SavedBudgetPlan = {
+      id: uid("bp"), created_at: now(), inputs_hash: await contentHash(request), request: clone(request), result,
+      label: label?.trim() || `${result.currency} ${result.limits.cost} / ${result.limits.effort_hours} h`,
+    };
+    // Append-only: a new budget is a new plan; earlier plans are never edited.
+    s.budget_plans = [...(s.budget_plans ?? []), saved];
+    for (const vid of result.venture_ids) { const v = s.ventures.find((x) => x.id === vid); if (v) this.audit(v, "research_budget.plan_saved", saved.id); }
+    this.save();
+    return clone(saved);
+  }
+  async listResearchBudgets() { return clone([...((await this.st()).budget_plans ?? [])].reverse()); }
   async reset() {
     try { globalThis.localStorage?.removeItem(KEY); } catch { /* ignore */ }
     this.state = null;

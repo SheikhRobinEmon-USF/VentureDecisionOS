@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, type Page } from "@playwright/test";
 
-export const ROUTES = ["/", "/ideas/", "/ventures/", "/ventures/view/?venture=clinicflow", "/research/?venture=clinicflow", "/review/?venture=clinicflow", "/economics/?venture=auditbridge", "/simulator/?venture=shonar-budget", "/validation/?venture=clinicflow", "/decision/?venture=auditbridge", "/settings/", "/methodology/", "/about/"];
+export const ROUTES = ["/", "/ideas/", "/ventures/", "/ventures/view/?venture=clinicflow", "/research/?venture=clinicflow", "/review/?venture=clinicflow", "/economics/?venture=auditbridge", "/simulator/?venture=shonar-budget", "/validation/?venture=clinicflow", "/validation/budget/", "/decision/?venture=auditbridge", "/settings/", "/methodology/", "/about/"];
 
 export function watch(page: Page, allowedOrigin: string, extraAllowed: string[] = []) {
   const errors: string[] = [];

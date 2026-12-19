@@ -50,6 +50,9 @@ export function Methodology() {
             <li>BUILD only if readiness meets the stage threshold, confidence is not LOW or UNKNOWN, the board is ALIGNED with no critical dissent, and an experiment has a CONFIRMED successful outcome.</li>
           </ol>
         </Card>
+        <Card title="Research budget planner (research-budget-1.0.0)">
+          <p className="text-sm text-ink-2">Across up to five ventures, choose the candidate tests with the highest total user-supplied information-value score (0 to 100) whose summed cost and effort fit both limits. Every combination of at most 15 eligible tests is checked, at most one test per assumption, in one currency with no conversion. Only uncertain key assumptions qualify (not verified, or verified with expired evidence). Ties: higher score, lower cost, lower effort, more ventures, then test ID. Scores are relative priorities, not calibrated returns. Saved plans are append-only.</p>
+        </Card>
         <Card title="Forecasts">
           <p className="text-sm text-ink-2">Events are observable and date-bounded with a denominator and evidence standard. Versions are hash-chained (SHA-256 over canonical JSON) and append-only; PostgreSQL triggers reject UPDATE and DELETE. Outcomes are separate records. Probabilities are UNCALIBRATED. Brier score and log loss exist only as engineering checks on synthetic fixtures.</p>
         </Card>

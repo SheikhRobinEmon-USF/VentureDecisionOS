@@ -222,6 +222,21 @@ decisions = Table(
     Column("created_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
 )
 
+research_budget_plans = Table(
+    "research_budget_plans",
+    metadata,
+    Column("id", Text, primary_key=True),
+    Column("label", Text, nullable=False),
+    Column("currency", Text, nullable=False),
+    # Cross-venture: venture ids live in the JSON payload, so deleting a venture never rewrites a plan.
+    Column("venture_ids", JSONB, nullable=False),
+    Column("inputs_hash", Text, nullable=False),
+    Column("planner_version", Text, nullable=False),
+    Column("request", JSONB, nullable=False),
+    Column("result", JSONB, nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
+)
+
 audit_log = Table(
     "audit_log",
     metadata,
@@ -243,6 +258,7 @@ APPEND_ONLY = (
     "forecast_versions",
     "forecast_outcomes",
     "decisions",
+    "research_budget_plans",
     "audit_log",
 )
 

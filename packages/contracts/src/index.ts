@@ -30,6 +30,9 @@ export const ENDPOINTS = {
   snapshotDecision: ["post", "/api/v1/ventures/{vid}/decisions"],
   exportDossier: ["get", "/api/v1/ventures/{vid}/export"],
   suggestIdeas: ["post", "/api/v1/ideas/suggest"],
+  planResearchBudget: ["post", "/api/v1/research-budget/plan"],
+  saveResearchBudget: ["post", "/api/v1/research-budget/plans"],
+  listResearchBudgets: ["get", "/api/v1/research-budget/plans"],
   reset: ["post", "/api/v1/workspace/reset"],
 } as const satisfies Record<string, readonly ["get" | "post" | "patch" | "put" | "delete", string]>;
 

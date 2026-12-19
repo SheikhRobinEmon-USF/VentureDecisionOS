@@ -93,7 +93,8 @@ function SidebarBody({ onNavigate }: { onNavigate?: () => void }) {
 
 function NavLinksBase({ onNavigate, q, part }: { onNavigate?: () => void; q: string; part: Part }) {
   const path = usePathname();
-  const active = (href: string) => path === href || path === `${href}/`;
+  // Sub-pages (for example /validation/budget/) keep their workspace highlighted.
+  const active = (href: string) => path === href || path.startsWith(`${href}/`);
   if (part === "footer") {
     return (
       <nav aria-label="Workspace settings" className="flex shrink-0 flex-col gap-0.5">

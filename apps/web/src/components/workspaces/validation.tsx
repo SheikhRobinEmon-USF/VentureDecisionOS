@@ -1,6 +1,7 @@
 "use client";
+import Link from "next/link";
 import { useQuery } from "@tanstack/react-query";
-import { Lock, LockKeyhole, Pencil, Plus } from "lucide-react";
+import { Lock, LockKeyhole, Pencil, Plus, Wallet } from "lucide-react";
 import { useState, type FormEvent } from "react";
 import { forecastState, verifyChain, type Forecast, type Venture } from "@vdos/domain";
 import { useVentureMutation } from "@/hooks/data";
@@ -216,7 +217,7 @@ export function ValidationWorkspace() {
     <WithVenture>
       {(v) => (
         <div className="space-y-6">
-          <SectionHeader eyebrow="06 Validation & Forecasts" title="Define the test before you see the result">
+          <SectionHeader eyebrow="06 Validation & Forecasts" title="Define the test before you see the result" actions={<Link href="/validation/budget/" className="btn"><Wallet size={15} aria-hidden />Plan research budget across ventures</Link>}>
             Experiments are recorded manually. Forecasts are locked, hash-chained and append-only; new information creates a successor version. Probabilities are UNCALIBRATED by design.
           </SectionHeader>
           <Card title="Experiment log" eyebrow="Manual"><Experiments v={v} /></Card>

@@ -84,7 +84,16 @@ def test_fixture_matches_brute_force_oracle(case):
 
 
 amount = st.integers(0, 50000).map(lambda n: f"{n // 100}.{n % 100:02d}")
-claims = [("va", "a1"), ("va", "a2"), ("va", "a3"), ("va", "a4"), ("vb", "b1"), ("vb", "b2"), ("vb", "b3"), ("vc", "c1")]
+claims = [
+    ("va", "a1"),
+    ("va", "a2"),
+    ("va", "a3"),
+    ("va", "a4"),
+    ("vb", "b1"),
+    ("vb", "b2"),
+    ("vb", "b3"),
+    ("vc", "c1"),
+]
 
 
 @settings(max_examples=120, deadline=None)
@@ -96,10 +105,22 @@ claims = [("va", "a1"), ("va", "a2"), ("va", "a3"), ("va", "a4"), ("vb", "b1"), 
 )
 def test_properties_limits_optimality_and_order_independence(data, cost_limit, effort_limit, seed):
     cands = [
-        {"id": f"x{i:02d}", "venture_id": v, "claim_id": c, "title": "t", "cost": cost, "effort_hours": eff, "value_score": f"{s // 100}.{s % 100:02d}"}
+        {
+            "id": f"x{i:02d}",
+            "venture_id": v,
+            "claim_id": c,
+            "title": "t",
+            "cost": cost,
+            "effort_hours": eff,
+            "value_score": f"{s // 100}.{s % 100:02d}",
+        }
         for i, ((v, c), cost, eff, s) in enumerate(data)
     ]
-    request = {"budget": {"currency": "USD", "cost_limit": cost_limit, "effort_hours_limit": effort_limit}, "venture_ids": ["va", "vb", "vc"], "candidates": cands}
+    request = {
+        "budget": {"currency": "USD", "cost_limit": cost_limit, "effort_hours_limit": effort_limit},
+        "venture_ids": ["va", "vb", "vc"],
+        "candidates": cands,
+    }
     r = plan_research_budget(request, CTX)
     assert Decimal(r["totals"]["cost"]) <= Decimal(cost_limit)
     assert Decimal(r["totals"]["effort_hours"]) <= Decimal(effort_limit)
@@ -133,6 +154,24 @@ def test_selected_tests_carry_assumption_evidence_and_decision_ids():
 
 
 def test_too_many_eligible_tests_is_refused_not_approximated():
-    cands = [{"id": f"t{i:02d}", "venture_id": "va", "claim_id": "a1", "title": "t", "cost": "1", "effort_hours": "1", "value_score": "1"} for i in range(16)]
+    cands = [
+        {
+            "id": f"t{i:02d}",
+            "venture_id": "va",
+            "claim_id": "a1",
+            "title": "t",
+            "cost": "1",
+            "effort_hours": "1",
+            "value_score": "1",
+        }
+        for i in range(16)
+    ]
     with pytest.raises(BudgetError, match="at most 15 eligible tests"):
-        plan_research_budget({"budget": {"currency": "USD", "cost_limit": "100", "effort_hours_limit": "100"}, "venture_ids": ["va"], "candidates": cands}, CTX)
+        plan_research_budget(
+            {
+                "budget": {"currency": "USD", "cost_limit": "100", "effort_hours_limit": "100"},
+                "venture_ids": ["va"],
+                "candidates": cands,
+            },
+            CTX,
+        )

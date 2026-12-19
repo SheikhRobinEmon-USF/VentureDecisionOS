@@ -104,3 +104,16 @@ test("local: several ventures are independent records in PostgreSQL", async ({ p
   await page.getByRole("button", { name: "Save name" }).click();
   await expect.poll(async () => (await (await request.get(`${API}/api/v1/ventures/${two.id}`)).json()).name).toBe("Local Two Renamed");
 });
+
+test("local: research budget plans are computed by the API and saved append-only", async ({ page, request }) => {
+  const before = (await (await request.get(`${API}/api/v1/research-budget/plans`)).json()).length;
+  await page.goto("/validation/budget/");
+  await page.getByRole("button", { name: "Fill illustrative numbers" }).click();
+  await expect(page.locator("p.eyebrow", { hasText: "Total value score" }).locator("xpath=following-sibling::p[1]")).toHaveText("285.00");
+  await page.getByRole("button", { name: "Save plan" }).click();
+  await expect(page.getByText(/Saved "USD 1500.00 \/ 50.00 h"/)).toBeVisible();
+  const plans = await (await request.get(`${API}/api/v1/research-budget/plans`)).json();
+  expect(plans.length).toBe(before + 1);
+  expect(plans[0].result.selected.map((s: { id: string }) => s.id).sort()).toEqual(["ab-c06", "ab-c07", "cf-c04", "sb-c07"]);
+  expect(plans[0].result.totals.cost).toBe("1500.00");
+});
