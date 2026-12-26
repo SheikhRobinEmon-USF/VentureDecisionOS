@@ -1,4 +1,1650 @@
 {
+ "validation_dependencies": {
+  "single experiment": {
+   "ok": {
+    "planner_version": "validation-dependencies-1.0.0",
+    "order": [
+     "a"
+    ],
+    "stages": 1,
+    "items": [
+     {
+      "id": "a",
+      "title": "Experiment a",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [],
+      "dependent_ids": [],
+      "stage": 1,
+      "state": "READY",
+      "reason": "no prerequisites",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     }
+    ],
+    "edges": [],
+    "ready": [
+     "a"
+    ],
+    "next": {
+     "id": "a",
+     "title": "Experiment a",
+     "stage": 1
+    },
+    "kpi": {
+     "executed": 0,
+     "recorded": 0,
+     "with_prerequisites_satisfied": 0,
+     "unrecorded": 0,
+     "ratio": null
+    },
+    "rule": "A prerequisite is satisfied only by an upstream experiment that SUCCEEDED with a CONFIRMED outcome."
+   }
+  },
+  "linear chain": {
+   "ok": {
+    "planner_version": "validation-dependencies-1.0.0",
+    "order": [
+     "a",
+     "b",
+     "c"
+    ],
+    "stages": 3,
+    "items": [
+     {
+      "id": "a",
+      "title": "Experiment a",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [],
+      "dependent_ids": [
+       "b"
+      ],
+      "stage": 1,
+      "state": "READY",
+      "reason": "no prerequisites",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "b",
+      "title": "Experiment b",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [
+       "a"
+      ],
+      "dependent_ids": [
+       "c"
+      ],
+      "stage": 2,
+      "state": "WAITING",
+      "reason": "waiting for a",
+      "unmet_prerequisite_ids": [
+       "a"
+      ],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "c",
+      "title": "Experiment c",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [
+       "b"
+      ],
+      "dependent_ids": [],
+      "stage": 3,
+      "state": "WAITING",
+      "reason": "waiting for b",
+      "unmet_prerequisite_ids": [
+       "b"
+      ],
+      "started_with_prerequisites": null
+     }
+    ],
+    "edges": [
+     [
+      "a",
+      "b"
+     ],
+     [
+      "b",
+      "c"
+     ]
+    ],
+    "ready": [
+     "a"
+    ],
+    "next": {
+     "id": "a",
+     "title": "Experiment a",
+     "stage": 1
+    },
+    "kpi": {
+     "executed": 0,
+     "recorded": 0,
+     "with_prerequisites_satisfied": 0,
+     "unrecorded": 0,
+     "ratio": null
+    },
+    "rule": "A prerequisite is satisfied only by an upstream experiment that SUCCEEDED with a CONFIRMED outcome."
+   }
+  },
+  "confirmed upstream unlocks the next test": {
+   "ok": {
+    "planner_version": "validation-dependencies-1.0.0",
+    "order": [
+     "a",
+     "b",
+     "c"
+    ],
+    "stages": 3,
+    "items": [
+     {
+      "id": "a",
+      "title": "Experiment a",
+      "hypothesis": null,
+      "status": "SUCCEEDED",
+      "outcome_status": "CONFIRMED",
+      "prerequisite_ids": [],
+      "dependent_ids": [
+       "b"
+      ],
+      "stage": 1,
+      "state": "SATISFIED",
+      "reason": "succeeded with a confirmed outcome; evidence for dependent tests",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "b",
+      "title": "Experiment b",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [
+       "a"
+      ],
+      "dependent_ids": [
+       "c"
+      ],
+      "stage": 2,
+      "state": "READY",
+      "reason": "all prerequisites satisfied",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "c",
+      "title": "Experiment c",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [
+       "b"
+      ],
+      "dependent_ids": [],
+      "stage": 3,
+      "state": "WAITING",
+      "reason": "waiting for b",
+      "unmet_prerequisite_ids": [
+       "b"
+      ],
+      "started_with_prerequisites": null
+     }
+    ],
+    "edges": [
+     [
+      "a",
+      "b"
+     ],
+     [
+      "b",
+      "c"
+     ]
+    ],
+    "ready": [
+     "b"
+    ],
+    "next": {
+     "id": "b",
+     "title": "Experiment b",
+     "stage": 2
+    },
+    "kpi": {
+     "executed": 1,
+     "recorded": 0,
+     "with_prerequisites_satisfied": 0,
+     "unrecorded": 1,
+     "ratio": null
+    },
+    "rule": "A prerequisite is satisfied only by an upstream experiment that SUCCEEDED with a CONFIRMED outcome."
+   }
+  },
+  "unconfirmed success does not satisfy": {
+   "ok": {
+    "planner_version": "validation-dependencies-1.0.0",
+    "order": [
+     "a",
+     "b"
+    ],
+    "stages": 2,
+    "items": [
+     {
+      "id": "a",
+      "title": "Experiment a",
+      "hypothesis": null,
+      "status": "SUCCEEDED",
+      "outcome_status": "SELF_REPORTED",
+      "prerequisite_ids": [],
+      "dependent_ids": [
+       "b"
+      ],
+      "stage": 1,
+      "state": "AWAITING_CONFIRMATION",
+      "reason": "succeeded but the outcome is not CONFIRMED, so it does not satisfy dependents yet",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "b",
+      "title": "Experiment b",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [
+       "a"
+      ],
+      "dependent_ids": [],
+      "stage": 2,
+      "state": "WAITING",
+      "reason": "waiting for a",
+      "unmet_prerequisite_ids": [
+       "a"
+      ],
+      "started_with_prerequisites": null
+     }
+    ],
+    "edges": [
+     [
+      "a",
+      "b"
+     ]
+    ],
+    "ready": [],
+    "next": null,
+    "kpi": {
+     "executed": 1,
+     "recorded": 0,
+     "with_prerequisites_satisfied": 0,
+     "unrecorded": 1,
+     "ratio": null
+    },
+    "rule": "A prerequisite is satisfied only by an upstream experiment that SUCCEEDED with a CONFIRMED outcome."
+   }
+  },
+  "failed upstream blocks the chain": {
+   "ok": {
+    "planner_version": "validation-dependencies-1.0.0",
+    "order": [
+     "a",
+     "b",
+     "c"
+    ],
+    "stages": 3,
+    "items": [
+     {
+      "id": "a",
+      "title": "Experiment a",
+      "hypothesis": null,
+      "status": "FAILED",
+      "outcome_status": null,
+      "prerequisite_ids": [],
+      "dependent_ids": [
+       "b"
+      ],
+      "stage": 1,
+      "state": "CLOSED",
+      "reason": "failed without confirmed evidence; dependents cannot rely on it",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "b",
+      "title": "Experiment b",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [
+       "a"
+      ],
+      "dependent_ids": [
+       "c"
+      ],
+      "stage": 2,
+      "state": "BLOCKED",
+      "reason": "upstream a closed without confirmed evidence; revisit the plan",
+      "unmet_prerequisite_ids": [
+       "a"
+      ],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "c",
+      "title": "Experiment c",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [
+       "b"
+      ],
+      "dependent_ids": [],
+      "stage": 3,
+      "state": "BLOCKED",
+      "reason": "upstream b closed without confirmed evidence; revisit the plan",
+      "unmet_prerequisite_ids": [
+       "b"
+      ],
+      "started_with_prerequisites": null
+     }
+    ],
+    "edges": [
+     [
+      "a",
+      "b"
+     ],
+     [
+      "b",
+      "c"
+     ]
+    ],
+    "ready": [],
+    "next": null,
+    "kpi": {
+     "executed": 1,
+     "recorded": 0,
+     "with_prerequisites_satisfied": 0,
+     "unrecorded": 1,
+     "ratio": null
+    },
+    "rule": "A prerequisite is satisfied only by an upstream experiment that SUCCEEDED with a CONFIRMED outcome."
+   }
+  },
+  "diamond": {
+   "ok": {
+    "planner_version": "validation-dependencies-1.0.0",
+    "order": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "stages": 3,
+    "items": [
+     {
+      "id": "a",
+      "title": "Experiment a",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [],
+      "dependent_ids": [
+       "b",
+       "c"
+      ],
+      "stage": 1,
+      "state": "READY",
+      "reason": "no prerequisites",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "b",
+      "title": "Experiment b",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [
+       "a"
+      ],
+      "dependent_ids": [
+       "d"
+      ],
+      "stage": 2,
+      "state": "WAITING",
+      "reason": "waiting for a",
+      "unmet_prerequisite_ids": [
+       "a"
+      ],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "c",
+      "title": "Experiment c",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [
+       "a"
+      ],
+      "dependent_ids": [
+       "d"
+      ],
+      "stage": 2,
+      "state": "WAITING",
+      "reason": "waiting for a",
+      "unmet_prerequisite_ids": [
+       "a"
+      ],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "d",
+      "title": "Experiment d",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [
+       "b",
+       "c"
+      ],
+      "dependent_ids": [],
+      "stage": 3,
+      "state": "WAITING",
+      "reason": "waiting for b, c",
+      "unmet_prerequisite_ids": [
+       "b",
+       "c"
+      ],
+      "started_with_prerequisites": null
+     }
+    ],
+    "edges": [
+     [
+      "a",
+      "b"
+     ],
+     [
+      "a",
+      "c"
+     ],
+     [
+      "b",
+      "d"
+     ],
+     [
+      "c",
+      "d"
+     ]
+    ],
+    "ready": [
+     "a"
+    ],
+    "next": {
+     "id": "a",
+     "title": "Experiment a",
+     "stage": 1
+    },
+    "kpi": {
+     "executed": 0,
+     "recorded": 0,
+     "with_prerequisites_satisfied": 0,
+     "unrecorded": 0,
+     "ratio": null
+    },
+    "rule": "A prerequisite is satisfied only by an upstream experiment that SUCCEEDED with a CONFIRMED outcome."
+   }
+  },
+  "diamond partly done": {
+   "ok": {
+    "planner_version": "validation-dependencies-1.0.0",
+    "order": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "stages": 3,
+    "items": [
+     {
+      "id": "a",
+      "title": "Experiment a",
+      "hypothesis": null,
+      "status": "SUCCEEDED",
+      "outcome_status": "CONFIRMED",
+      "prerequisite_ids": [],
+      "dependent_ids": [
+       "b",
+       "c"
+      ],
+      "stage": 1,
+      "state": "SATISFIED",
+      "reason": "succeeded with a confirmed outcome; evidence for dependent tests",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "b",
+      "title": "Experiment b",
+      "hypothesis": null,
+      "status": "SUCCEEDED",
+      "outcome_status": "CONFIRMED",
+      "prerequisite_ids": [
+       "a"
+      ],
+      "dependent_ids": [
+       "d"
+      ],
+      "stage": 2,
+      "state": "SATISFIED",
+      "reason": "succeeded with a confirmed outcome; evidence for dependent tests",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "c",
+      "title": "Experiment c",
+      "hypothesis": null,
+      "status": "RUNNING",
+      "outcome_status": null,
+      "prerequisite_ids": [
+       "a"
+      ],
+      "dependent_ids": [
+       "d"
+      ],
+      "stage": 2,
+      "state": "RUNNING",
+      "reason": "in progress",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "d",
+      "title": "Experiment d",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [
+       "b",
+       "c"
+      ],
+      "dependent_ids": [],
+      "stage": 3,
+      "state": "WAITING",
+      "reason": "waiting for c",
+      "unmet_prerequisite_ids": [
+       "c"
+      ],
+      "started_with_prerequisites": null
+     }
+    ],
+    "edges": [
+     [
+      "a",
+      "b"
+     ],
+     [
+      "a",
+      "c"
+     ],
+     [
+      "b",
+      "d"
+     ],
+     [
+      "c",
+      "d"
+     ]
+    ],
+    "ready": [],
+    "next": null,
+    "kpi": {
+     "executed": 3,
+     "recorded": 0,
+     "with_prerequisites_satisfied": 0,
+     "unrecorded": 3,
+     "ratio": null
+    },
+    "rule": "A prerequisite is satisfied only by an upstream experiment that SUCCEEDED with a CONFIRMED outcome."
+   }
+  },
+  "ties follow creation time": {
+   "ok": {
+    "planner_version": "validation-dependencies-1.0.0",
+    "order": [
+     "y",
+     "x"
+    ],
+    "stages": 1,
+    "items": [
+     {
+      "id": "y",
+      "title": "Experiment y",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [],
+      "dependent_ids": [],
+      "stage": 1,
+      "state": "READY",
+      "reason": "no prerequisites",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "x",
+      "title": "Experiment x",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [],
+      "dependent_ids": [],
+      "stage": 1,
+      "state": "READY",
+      "reason": "no prerequisites",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     }
+    ],
+    "edges": [],
+    "ready": [
+     "y",
+     "x"
+    ],
+    "next": {
+     "id": "y",
+     "title": "Experiment y",
+     "stage": 1
+    },
+    "kpi": {
+     "executed": 0,
+     "recorded": 0,
+     "with_prerequisites_satisfied": 0,
+     "unrecorded": 0,
+     "ratio": null
+    },
+    "rule": "A prerequisite is satisfied only by an upstream experiment that SUCCEEDED with a CONFIRMED outcome."
+   }
+  },
+  "ties without times follow id": {
+   "ok": {
+    "planner_version": "validation-dependencies-1.0.0",
+    "order": [
+     "a",
+     "b"
+    ],
+    "stages": 1,
+    "items": [
+     {
+      "id": "a",
+      "title": "Experiment a",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [],
+      "dependent_ids": [],
+      "stage": 1,
+      "state": "READY",
+      "reason": "no prerequisites",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "b",
+      "title": "Experiment b",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [],
+      "dependent_ids": [],
+      "stage": 1,
+      "state": "READY",
+      "reason": "no prerequisites",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     }
+    ],
+    "edges": [],
+    "ready": [
+     "a",
+     "b"
+    ],
+    "next": {
+     "id": "a",
+     "title": "Experiment a",
+     "stage": 1
+    },
+    "kpi": {
+     "executed": 0,
+     "recorded": 0,
+     "with_prerequisites_satisfied": 0,
+     "unrecorded": 0,
+     "ratio": null
+    },
+    "rule": "A prerequisite is satisfied only by an upstream experiment that SUCCEEDED with a CONFIRMED outcome."
+   }
+  },
+  "planned test preferred as next activity": {
+   "ok": {
+    "planner_version": "validation-dependencies-1.0.0",
+    "order": [
+     "a",
+     "b"
+    ],
+    "stages": 1,
+    "items": [
+     {
+      "id": "a",
+      "title": "Experiment a",
+      "hypothesis": null,
+      "status": "PROPOSED",
+      "outcome_status": null,
+      "prerequisite_ids": [],
+      "dependent_ids": [],
+      "stage": 1,
+      "state": "READY",
+      "reason": "no prerequisites",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "b",
+      "title": "Experiment b",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [],
+      "dependent_ids": [],
+      "stage": 1,
+      "state": "READY",
+      "reason": "no prerequisites",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     }
+    ],
+    "edges": [],
+    "ready": [
+     "a",
+     "b"
+    ],
+    "next": {
+     "id": "b",
+     "title": "Experiment b",
+     "stage": 1
+    },
+    "kpi": {
+     "executed": 0,
+     "recorded": 0,
+     "with_prerequisites_satisfied": 0,
+     "unrecorded": 0,
+     "ratio": null
+    },
+    "rule": "A prerequisite is satisfied only by an upstream experiment that SUCCEEDED with a CONFIRMED outcome."
+   }
+  },
+  "disconnected components": {
+   "ok": {
+    "planner_version": "validation-dependencies-1.0.0",
+    "order": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "stages": 2,
+    "items": [
+     {
+      "id": "a",
+      "title": "Experiment a",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [],
+      "dependent_ids": [
+       "b"
+      ],
+      "stage": 1,
+      "state": "READY",
+      "reason": "no prerequisites",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "b",
+      "title": "Experiment b",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [
+       "a"
+      ],
+      "dependent_ids": [],
+      "stage": 2,
+      "state": "WAITING",
+      "reason": "waiting for a",
+      "unmet_prerequisite_ids": [
+       "a"
+      ],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "c",
+      "title": "Experiment c",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [],
+      "dependent_ids": [
+       "d"
+      ],
+      "stage": 1,
+      "state": "READY",
+      "reason": "no prerequisites",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "d",
+      "title": "Experiment d",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [
+       "c"
+      ],
+      "dependent_ids": [],
+      "stage": 2,
+      "state": "WAITING",
+      "reason": "waiting for c",
+      "unmet_prerequisite_ids": [
+       "c"
+      ],
+      "started_with_prerequisites": null
+     }
+    ],
+    "edges": [
+     [
+      "a",
+      "b"
+     ],
+     [
+      "c",
+      "d"
+     ]
+    ],
+    "ready": [
+     "a",
+     "c"
+    ],
+    "next": {
+     "id": "a",
+     "title": "Experiment a",
+     "stage": 1
+    },
+    "kpi": {
+     "executed": 0,
+     "recorded": 0,
+     "with_prerequisites_satisfied": 0,
+     "unrecorded": 0,
+     "ratio": null
+    },
+    "rule": "A prerequisite is satisfied only by an upstream experiment that SUCCEEDED with a CONFIRMED outcome."
+   }
+  },
+  "dependent sorting first still waits for its root": {
+   "ok": {
+    "planner_version": "validation-dependencies-1.0.0",
+    "order": [
+     "z",
+     "a"
+    ],
+    "stages": 2,
+    "items": [
+     {
+      "id": "z",
+      "title": "Experiment z",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [],
+      "dependent_ids": [
+       "a"
+      ],
+      "stage": 1,
+      "state": "READY",
+      "reason": "no prerequisites",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "a",
+      "title": "Experiment a",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [
+       "z"
+      ],
+      "dependent_ids": [],
+      "stage": 2,
+      "state": "WAITING",
+      "reason": "waiting for z",
+      "unmet_prerequisite_ids": [
+       "z"
+      ],
+      "started_with_prerequisites": null
+     }
+    ],
+    "edges": [
+     [
+      "z",
+      "a"
+     ]
+    ],
+    "ready": [
+     "z"
+    ],
+    "next": {
+     "id": "z",
+     "title": "Experiment z",
+     "stage": 1
+    },
+    "kpi": {
+     "executed": 0,
+     "recorded": 0,
+     "with_prerequisites_satisfied": 0,
+     "unrecorded": 0,
+     "ratio": null
+    },
+    "rule": "A prerequisite is satisfied only by an upstream experiment that SUCCEEDED with a CONFIRMED outcome."
+   }
+  },
+  "abandoned upstream blocks": {
+   "ok": {
+    "planner_version": "validation-dependencies-1.0.0",
+    "order": [
+     "a",
+     "b"
+    ],
+    "stages": 2,
+    "items": [
+     {
+      "id": "a",
+      "title": "Experiment a",
+      "hypothesis": null,
+      "status": "ABANDONED",
+      "outcome_status": null,
+      "prerequisite_ids": [],
+      "dependent_ids": [
+       "b"
+      ],
+      "stage": 1,
+      "state": "CLOSED",
+      "reason": "abandoned without confirmed evidence; dependents cannot rely on it",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "b",
+      "title": "Experiment b",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [
+       "a"
+      ],
+      "dependent_ids": [],
+      "stage": 2,
+      "state": "BLOCKED",
+      "reason": "upstream a closed without confirmed evidence; revisit the plan",
+      "unmet_prerequisite_ids": [
+       "a"
+      ],
+      "started_with_prerequisites": null
+     }
+    ],
+    "edges": [
+     [
+      "a",
+      "b"
+     ]
+    ],
+    "ready": [],
+    "next": null,
+    "kpi": {
+     "executed": 0,
+     "recorded": 0,
+     "with_prerequisites_satisfied": 0,
+     "unrecorded": 0,
+     "ratio": null
+    },
+    "rule": "A prerequisite is satisfied only by an upstream experiment that SUCCEEDED with a CONFIRMED outcome."
+   }
+  },
+  "inconclusive upstream blocks": {
+   "ok": {
+    "planner_version": "validation-dependencies-1.0.0",
+    "order": [
+     "a",
+     "b"
+    ],
+    "stages": 2,
+    "items": [
+     {
+      "id": "a",
+      "title": "Experiment a",
+      "hypothesis": null,
+      "status": "INCONCLUSIVE",
+      "outcome_status": null,
+      "prerequisite_ids": [],
+      "dependent_ids": [
+       "b"
+      ],
+      "stage": 1,
+      "state": "CLOSED",
+      "reason": "inconclusive without confirmed evidence; dependents cannot rely on it",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "b",
+      "title": "Experiment b",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [
+       "a"
+      ],
+      "dependent_ids": [],
+      "stage": 2,
+      "state": "BLOCKED",
+      "reason": "upstream a closed without confirmed evidence; revisit the plan",
+      "unmet_prerequisite_ids": [
+       "a"
+      ],
+      "started_with_prerequisites": null
+     }
+    ],
+    "edges": [
+     [
+      "a",
+      "b"
+     ]
+    ],
+    "ready": [],
+    "next": null,
+    "kpi": {
+     "executed": 1,
+     "recorded": 0,
+     "with_prerequisites_satisfied": 0,
+     "unrecorded": 1,
+     "ratio": null
+    },
+    "rule": "A prerequisite is satisfied only by an upstream experiment that SUCCEEDED with a CONFIRMED outcome."
+   }
+  },
+  "six-step chain": {
+   "ok": {
+    "planner_version": "validation-dependencies-1.0.0",
+    "order": [
+     "s1",
+     "s2",
+     "s3",
+     "s4",
+     "s5",
+     "s6"
+    ],
+    "stages": 6,
+    "items": [
+     {
+      "id": "s1",
+      "title": "Experiment s1",
+      "hypothesis": null,
+      "status": "SUCCEEDED",
+      "outcome_status": "CONFIRMED",
+      "prerequisite_ids": [],
+      "dependent_ids": [
+       "s2"
+      ],
+      "stage": 1,
+      "state": "SATISFIED",
+      "reason": "succeeded with a confirmed outcome; evidence for dependent tests",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "s2",
+      "title": "Experiment s2",
+      "hypothesis": null,
+      "status": "SUCCEEDED",
+      "outcome_status": "CONFIRMED",
+      "prerequisite_ids": [
+       "s1"
+      ],
+      "dependent_ids": [
+       "s3"
+      ],
+      "stage": 2,
+      "state": "SATISFIED",
+      "reason": "succeeded with a confirmed outcome; evidence for dependent tests",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "s3",
+      "title": "Experiment s3",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [
+       "s2"
+      ],
+      "dependent_ids": [
+       "s4"
+      ],
+      "stage": 3,
+      "state": "READY",
+      "reason": "all prerequisites satisfied",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "s4",
+      "title": "Experiment s4",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [
+       "s3"
+      ],
+      "dependent_ids": [
+       "s5"
+      ],
+      "stage": 4,
+      "state": "WAITING",
+      "reason": "waiting for s3",
+      "unmet_prerequisite_ids": [
+       "s3"
+      ],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "s5",
+      "title": "Experiment s5",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [
+       "s4"
+      ],
+      "dependent_ids": [
+       "s6"
+      ],
+      "stage": 5,
+      "state": "WAITING",
+      "reason": "waiting for s4",
+      "unmet_prerequisite_ids": [
+       "s4"
+      ],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "s6",
+      "title": "Experiment s6",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [
+       "s5"
+      ],
+      "dependent_ids": [],
+      "stage": 6,
+      "state": "WAITING",
+      "reason": "waiting for s5",
+      "unmet_prerequisite_ids": [
+       "s5"
+      ],
+      "started_with_prerequisites": null
+     }
+    ],
+    "edges": [
+     [
+      "s1",
+      "s2"
+     ],
+     [
+      "s2",
+      "s3"
+     ],
+     [
+      "s3",
+      "s4"
+     ],
+     [
+      "s4",
+      "s5"
+     ],
+     [
+      "s5",
+      "s6"
+     ]
+    ],
+    "ready": [
+     "s3"
+    ],
+    "next": {
+     "id": "s3",
+     "title": "Experiment s3",
+     "stage": 3
+    },
+    "kpi": {
+     "executed": 2,
+     "recorded": 0,
+     "with_prerequisites_satisfied": 0,
+     "unrecorded": 2,
+     "ratio": null
+    },
+    "rule": "A prerequisite is satisfied only by an upstream experiment that SUCCEEDED with a CONFIRMED outcome."
+   }
+  },
+  "several prerequisites, some unmet": {
+   "ok": {
+    "planner_version": "validation-dependencies-1.0.0",
+    "order": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "stages": 2,
+    "items": [
+     {
+      "id": "a",
+      "title": "Experiment a",
+      "hypothesis": null,
+      "status": "SUCCEEDED",
+      "outcome_status": "CONFIRMED",
+      "prerequisite_ids": [],
+      "dependent_ids": [
+       "d"
+      ],
+      "stage": 1,
+      "state": "SATISFIED",
+      "reason": "succeeded with a confirmed outcome; evidence for dependent tests",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "b",
+      "title": "Experiment b",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [],
+      "dependent_ids": [
+       "d"
+      ],
+      "stage": 1,
+      "state": "READY",
+      "reason": "no prerequisites",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "c",
+      "title": "Experiment c",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [],
+      "dependent_ids": [
+       "d"
+      ],
+      "stage": 1,
+      "state": "READY",
+      "reason": "no prerequisites",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "d",
+      "title": "Experiment d",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [
+       "a",
+       "b",
+       "c"
+      ],
+      "dependent_ids": [],
+      "stage": 2,
+      "state": "WAITING",
+      "reason": "waiting for b, c",
+      "unmet_prerequisite_ids": [
+       "b",
+       "c"
+      ],
+      "started_with_prerequisites": null
+     }
+    ],
+    "edges": [
+     [
+      "a",
+      "d"
+     ],
+     [
+      "b",
+      "d"
+     ],
+     [
+      "c",
+      "d"
+     ]
+    ],
+    "ready": [
+     "b",
+     "c"
+    ],
+    "next": {
+     "id": "b",
+     "title": "Experiment b",
+     "stage": 1
+    },
+    "kpi": {
+     "executed": 1,
+     "recorded": 0,
+     "with_prerequisites_satisfied": 0,
+     "unrecorded": 1,
+     "ratio": null
+    },
+    "rule": "A prerequisite is satisfied only by an upstream experiment that SUCCEEDED with a CONFIRMED outcome."
+   }
+  },
+  "blocked wins over waiting": {
+   "ok": {
+    "planner_version": "validation-dependencies-1.0.0",
+    "order": [
+     "b",
+     "c",
+     "d"
+    ],
+    "stages": 2,
+    "items": [
+     {
+      "id": "b",
+      "title": "Experiment b",
+      "hypothesis": null,
+      "status": "FAILED",
+      "outcome_status": null,
+      "prerequisite_ids": [],
+      "dependent_ids": [
+       "d"
+      ],
+      "stage": 1,
+      "state": "CLOSED",
+      "reason": "failed without confirmed evidence; dependents cannot rely on it",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "c",
+      "title": "Experiment c",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [],
+      "dependent_ids": [
+       "d"
+      ],
+      "stage": 1,
+      "state": "READY",
+      "reason": "no prerequisites",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "d",
+      "title": "Experiment d",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [
+       "b",
+       "c"
+      ],
+      "dependent_ids": [],
+      "stage": 2,
+      "state": "BLOCKED",
+      "reason": "upstream b closed without confirmed evidence; revisit the plan",
+      "unmet_prerequisite_ids": [
+       "b",
+       "c"
+      ],
+      "started_with_prerequisites": null
+     }
+    ],
+    "edges": [
+     [
+      "b",
+      "d"
+     ],
+     [
+      "c",
+      "d"
+     ]
+    ],
+    "ready": [
+     "c"
+    ],
+    "next": {
+     "id": "c",
+     "title": "Experiment c",
+     "stage": 1
+    },
+    "kpi": {
+     "executed": 1,
+     "recorded": 0,
+     "with_prerequisites_satisfied": 0,
+     "unrecorded": 1,
+     "ratio": null
+    },
+    "rule": "A prerequisite is satisfied only by an upstream experiment that SUCCEEDED with a CONFIRMED outcome."
+   }
+  },
+  "legacy start without a record": {
+   "ok": {
+    "planner_version": "validation-dependencies-1.0.0",
+    "order": [
+     "a",
+     "b"
+    ],
+    "stages": 2,
+    "items": [
+     {
+      "id": "a",
+      "title": "Experiment a",
+      "hypothesis": null,
+      "status": "PLANNED",
+      "outcome_status": null,
+      "prerequisite_ids": [],
+      "dependent_ids": [
+       "b"
+      ],
+      "stage": 1,
+      "state": "READY",
+      "reason": "no prerequisites",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     },
+     {
+      "id": "b",
+      "title": "Experiment b",
+      "hypothesis": null,
+      "status": "RUNNING",
+      "outcome_status": null,
+      "prerequisite_ids": [
+       "a"
+      ],
+      "dependent_ids": [],
+      "stage": 2,
+      "state": "RUNNING",
+      "reason": "in progress",
+      "unmet_prerequisite_ids": [
+       "a"
+      ],
+      "started_with_prerequisites": null
+     }
+    ],
+    "edges": [
+     [
+      "a",
+      "b"
+     ]
+    ],
+    "ready": [
+     "a"
+    ],
+    "next": {
+     "id": "a",
+     "title": "Experiment a",
+     "stage": 1
+    },
+    "kpi": {
+     "executed": 1,
+     "recorded": 0,
+     "with_prerequisites_satisfied": 0,
+     "unrecorded": 1,
+     "ratio": null
+    },
+    "rule": "A prerequisite is satisfied only by an upstream experiment that SUCCEEDED with a CONFIRMED outcome."
+   }
+  },
+  "execution compliance KPI": {
+   "ok": {
+    "planner_version": "validation-dependencies-1.0.0",
+    "order": [
+     "a",
+     "b",
+     "c"
+    ],
+    "stages": 2,
+    "items": [
+     {
+      "id": "a",
+      "title": "Experiment a",
+      "hypothesis": null,
+      "status": "SUCCEEDED",
+      "outcome_status": "CONFIRMED",
+      "prerequisite_ids": [],
+      "dependent_ids": [
+       "b"
+      ],
+      "stage": 1,
+      "state": "SATISFIED",
+      "reason": "succeeded with a confirmed outcome; evidence for dependent tests",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": true
+     },
+     {
+      "id": "b",
+      "title": "Experiment b",
+      "hypothesis": null,
+      "status": "RUNNING",
+      "outcome_status": null,
+      "prerequisite_ids": [
+       "a"
+      ],
+      "dependent_ids": [],
+      "stage": 2,
+      "state": "RUNNING",
+      "reason": "in progress",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": true
+     },
+     {
+      "id": "c",
+      "title": "Experiment c",
+      "hypothesis": null,
+      "status": "FAILED",
+      "outcome_status": null,
+      "prerequisite_ids": [],
+      "dependent_ids": [],
+      "stage": 1,
+      "state": "CLOSED",
+      "reason": "failed without confirmed evidence; dependents cannot rely on it",
+      "unmet_prerequisite_ids": [],
+      "started_with_prerequisites": null
+     }
+    ],
+    "edges": [
+     [
+      "a",
+      "b"
+     ]
+    ],
+    "ready": [],
+    "next": null,
+    "kpi": {
+     "executed": 3,
+     "recorded": 2,
+     "with_prerequisites_satisfied": 2,
+     "unrecorded": 1,
+     "ratio": "1.0000"
+    },
+    "rule": "A prerequisite is satisfied only by an upstream experiment that SUCCEEDED with a CONFIRMED outcome."
+   }
+  },
+  "no experiments": {
+   "ok": {
+    "planner_version": "validation-dependencies-1.0.0",
+    "order": [],
+    "stages": 0,
+    "items": [],
+    "edges": [],
+    "ready": [],
+    "next": null,
+    "kpi": {
+     "executed": 0,
+     "recorded": 0,
+     "with_prerequisites_satisfied": 0,
+     "unrecorded": 0,
+     "ratio": null
+    },
+    "rule": "A prerequisite is satisfied only by an upstream experiment that SUCCEEDED with a CONFIRMED outcome."
+   }
+  },
+  "self dependency": {
+   "error": "a: an experiment cannot depend on itself"
+  },
+  "two-node cycle": {
+   "error": "circular dependency: a -> b -> a"
+  },
+  "three-node cycle": {
+   "error": "circular dependency: a -> c -> b -> a"
+  },
+  "cycle beside a valid root": {
+   "error": "circular dependency: x -> y -> x"
+  },
+  "cycle inside a larger graph": {
+   "error": "circular dependency: b -> d -> c -> b"
+  },
+  "four-node cycle": {
+   "error": "circular dependency: a -> b -> c -> d -> a"
+  },
+  "unknown prerequisite": {
+   "error": "a: unknown prerequisite zz (must be an experiment in the same venture)"
+  },
+  "duplicate prerequisite": {
+   "error": "b: a prerequisite is listed twice"
+  }
+ },
  "research_budget": {
   "everything fits": {
    "ok": {
@@ -2300,8 +3946,9 @@
     ],
     "critical_flags": [],
     "next_experiment": {
-     "id": "cf-exp-1",
-     "title": "Concierge pilot offer test"
+     "id": "cf-exp-0",
+     "title": "Front-desk time study",
+     "waiting_on": []
     },
     "model_prose_used": false,
     "success_probability": null
@@ -3286,7 +4933,8 @@
     "critical_flags": [],
     "next_experiment": {
      "id": "ab-exp-1",
-     "title": "Document-chase time log"
+     "title": "Document-chase time log",
+     "waiting_on": []
     },
     "model_prose_used": false,
     "success_probability": null

@@ -87,7 +87,9 @@ def validate_graph(experiments: list[dict[str, Any]]) -> None:
             raise DependencyError(f"{e['id']}: an experiment cannot depend on itself")
         unknown = sorted(p for p in pre if p not in ids)
         if unknown:
-            raise DependencyError(f"{e['id']}: unknown prerequisite {', '.join(unknown)} (must be an experiment in the same venture)")
+            raise DependencyError(
+                f"{e['id']}: unknown prerequisite {', '.join(unknown)} (must be an experiment in the same venture)"
+            )
     loop = find_cycle(experiments)
     if loop:
         raise DependencyError(f"circular dependency: {' -> '.join(loop)}")
@@ -108,8 +110,14 @@ def check_transition(experiments: list[dict[str, Any]], eid: str, new_status: st
         return None
     unmet = unmet_prerequisites(experiments, eid)
     if unmet:
-        detail = ", ".join(f"{p} is {by_id[p].get('status')}{'' if by_id[p].get('status') != 'SUCCEEDED' else ' without a CONFIRMED outcome'}" for p in unmet)
-        raise PrerequisiteUnmet(f"cannot start {eid}: prerequisite evidence missing ({detail}); a prerequisite needs SUCCEEDED with a CONFIRMED outcome", unmet)
+        detail = ", ".join(
+            f"{p} is {by_id[p].get('status')}{'' if by_id[p].get('status') != 'SUCCEEDED' else ' without a CONFIRMED outcome'}"
+            for p in unmet
+        )
+        raise PrerequisiteUnmet(
+            f"cannot start {eid}: prerequisite evidence missing ({detail}); a prerequisite needs SUCCEEDED with a CONFIRMED outcome",
+            unmet,
+        )
     return {"prerequisite_ids": _prereqs(by_id[eid]), "prerequisites_satisfied": True}
 
 
@@ -151,7 +159,10 @@ def plan_dependencies(experiments: list[dict[str, Any]]) -> dict[str, Any]:
         elif status == "RUNNING":
             s, reason = "RUNNING", "in progress"
         elif status == "SUCCEEDED":
-            s, reason = "AWAITING_CONFIRMATION", "succeeded but the outcome is not CONFIRMED, so it does not satisfy dependents yet"
+            s, reason = (
+                "AWAITING_CONFIRMATION",
+                "succeeded but the outcome is not CONFIRMED, so it does not satisfy dependents yet",
+            )
         elif status in CLOSED:
             s, reason = "CLOSED", f"{status.lower()} without confirmed evidence; dependents cannot rely on it"
         elif blockers:
@@ -162,22 +173,26 @@ def plan_dependencies(experiments: list[dict[str, Any]]) -> dict[str, Any]:
             s, reason = "READY", "all prerequisites satisfied" if pre else "no prerequisites"
         state[eid] = s
         start = e.get("start_check")
-        items.append({
-            "id": eid,
-            "title": e.get("title") or eid,
-            "hypothesis": e.get("hypothesis") or None,
-            "status": status,
-            "outcome_status": e.get("outcome_status"),
-            "prerequisite_ids": pre,
-            "dependent_ids": sorted(dependents[eid], key=lambda d: _sort_key(by_id[d])),
-            "stage": stage[eid],
-            "state": s,
-            "reason": reason,
-            "unmet_prerequisite_ids": unmet,
-            "started_with_prerequisites": None if not start else bool(start.get("prerequisites_satisfied")),
-        })
+        items.append(
+            {
+                "id": eid,
+                "title": e.get("title") or eid,
+                "hypothesis": e.get("hypothesis") or None,
+                "status": status,
+                "outcome_status": e.get("outcome_status"),
+                "prerequisite_ids": pre,
+                "dependent_ids": sorted(dependents[eid], key=lambda d: _sort_key(by_id[d])),
+                "stage": stage[eid],
+                "state": s,
+                "reason": reason,
+                "unmet_prerequisite_ids": unmet,
+                "started_with_prerequisites": None if not start else bool(start.get("prerequisites_satisfied")),
+            }
+        )
     ready = [i["id"] for i in items if i["state"] == "READY"]
-    nxt = next((i for i in items if i["state"] == "READY" and i["status"] == "PLANNED"), None) or next((i for i in items if i["state"] == "READY"), None)
+    nxt = next((i for i in items if i["state"] == "READY" and i["status"] == "PLANNED"), None) or next(
+        (i for i in items if i["state"] == "READY"), None
+    )
     executed = [i for i in items if i["status"] in EXECUTION]
     recorded = [i for i in executed if i["started_with_prerequisites"] is not None]
     ok = sum(1 for i in recorded if i["started_with_prerequisites"])

@@ -250,14 +250,25 @@ def decide(inputs: dict[str, Any]) -> dict[str, Any]:
                 "refs": [c["claim_id"] for c in review["critical_unresolved"]],
             }
         )
-    next_exp = next((e for e in experiments if e.get("status") in ("PLANNED", "RUNNING")), None)
+    # Dependency-aware: prefer a planned or running test whose prerequisites already have confirmed evidence.
+    confirmed = {
+        e["id"] for e in experiments if e.get("status") == "SUCCEEDED" and e.get("outcome_status") == "CONFIRMED"
+    }
+    candidates = [e for e in experiments if e.get("status") in ("PLANNED", "RUNNING")]
+
+    def waiting(e: dict[str, Any]) -> list[str]:
+        return [p for p in e.get("prerequisite_ids") or [] if p not in confirmed]
+
+    next_exp = next((e for e in candidates if not waiting(e)), candidates[0] if candidates else None)
     return {
         "decision_version": DECISION_VERSION,
         "recommendation": decision,
         "hold": hold,
         "reasons": reasons,
         "critical_flags": critical_flags,
-        "next_experiment": {"id": next_exp["id"], "title": next_exp["title"]} if next_exp else None,
+        "next_experiment": {"id": next_exp["id"], "title": next_exp["title"], "waiting_on": waiting(next_exp)}
+        if next_exp
+        else None,
         "model_prose_used": False,
         "success_probability": None,
     }

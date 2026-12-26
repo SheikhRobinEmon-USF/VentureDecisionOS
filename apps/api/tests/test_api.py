@@ -470,3 +470,107 @@ def test_budget_plans_never_touch_forecasts_or_decisions(client, engine):
     client.post("/api/v1/research-budget/plans", json=_budget_request())
     client.post("/api/v1/research-budget/plans", json=_budget_request(cost="5000", hours="200"))
     assert snapshot() == before
+
+
+def _exp(client, vid, title, prereqs=None, status="PLANNED"):
+    body = {
+        "title": title,
+        "method": "Record manually",
+        "metric": "count",
+        "denominator": "attempts",
+        "success_gate": ">= 1",
+        "status": status,
+        "prerequisite_ids": prereqs or [],
+    }
+    r = client.post(f"/api/v1/ventures/{vid}/experiments", json=body)
+    assert r.status_code == 201, r.text
+    return r.json()["id"]
+
+
+def test_validation_plan_enforces_prerequisites_and_rejects_cycles(client, engine):
+    plan = client.get("/api/v1/ventures/clinicflow/validation-plan").json()
+    assert plan["order"] == ["cf-exp-0", "cf-exp-2", "cf-exp-1"]
+    assert {i["id"]: i["state"] for i in plan["items"]} == {
+        "cf-exp-0": "READY",
+        "cf-exp-2": "READY",
+        "cf-exp-1": "WAITING",
+    }
+    assert plan["next"]["id"] == "cf-exp-0"
+    ev = client.get("/api/v1/ventures/clinicflow/evaluation").json()
+    assert ev["decision"]["next_experiment"] == {"id": "cf-exp-0", "title": "Front-desk time study", "waiting_on": []}
+
+    # The pilot cannot start before both upstream tests have confirmed evidence.
+    r = client.patch("/api/v1/ventures/clinicflow/experiments/cf-exp-1", json={"status": "RUNNING"})
+    assert r.status_code == 409 and r.json()["detail"]["unmet"] == ["cf-exp-0", "cf-exp-2"]
+    for eid in ("cf-exp-0", "cf-exp-2"):
+        assert (
+            client.patch(f"/api/v1/ventures/clinicflow/experiments/{eid}", json={"status": "RUNNING"}).status_code
+            == 200
+        )
+        assert (
+            client.patch(
+                f"/api/v1/ventures/clinicflow/experiments/{eid}",
+                json={"status": "SUCCEEDED", "outcome_status": "CONFIRMED"},
+            ).status_code
+            == 200
+        )
+    started = client.patch("/api/v1/ventures/clinicflow/experiments/cf-exp-1", json={"status": "RUNNING"}).json()
+    assert started["start_check"]["prerequisites_satisfied"] is True
+    kpi = client.get("/api/v1/ventures/clinicflow/validation-plan").json()["kpi"]
+    assert kpi == {"executed": 3, "recorded": 3, "with_prerequisites_satisfied": 3, "unrecorded": 0, "ratio": "1.0000"}
+
+    # Cycles and unknown links are rejected on create and on edit, and nothing is stored.
+    a = _exp(client, "auditbridge", "Upstream A")
+    b = _exp(client, "auditbridge", "Downstream B", [a])
+    r = client.patch(f"/api/v1/ventures/auditbridge/experiments/{a}", json={"prerequisite_ids": [b]})
+    lo, hi = sorted([a, b])  # the reported loop starts at the smallest id
+    assert r.status_code == 422 and r.json()["detail"]["message"] == f"circular dependency: {lo} -> {hi} -> {lo}"
+    assert (
+        client.patch(f"/api/v1/ventures/auditbridge/experiments/{a}", json={"prerequisite_ids": [a]}).status_code == 422
+    )
+    bad = client.post(
+        "/api/v1/ventures/auditbridge/experiments",
+        json={
+            "title": "Bad link",
+            "method": "x x x",
+            "metric": "mm",
+            "denominator": "dd",
+            "prerequisite_ids": ["cf-exp-0"],
+        },
+    )
+    assert bad.status_code == 422 and "unknown prerequisite cf-exp-0" in bad.json()["detail"]["message"]
+    exps = {e["id"]: e for e in client.get("/api/v1/ventures/auditbridge").json()["experiments"]}
+    assert exps[a]["prerequisite_ids"] == []
+
+    # Editing links is audited; decisions and forecasts are untouched.
+    with engine.begin() as conn:
+        before = conn.execute(
+            text(
+                "SELECT md5(coalesce(string_agg(t::text, ',' ORDER BY t::text), '')) FROM (SELECT * FROM decisions UNION ALL SELECT id, venture_id, inputs_hash, recommendation, manual, data, created_at FROM decisions WHERE false) t"
+            )
+        ).scalar()
+        fv = conn.execute(
+            text("SELECT md5(coalesce(string_agg(t::text, ',' ORDER BY t::text), '')) FROM forecast_versions t")
+        ).scalar()
+    c = _exp(client, "auditbridge", "Third C")
+    assert (
+        client.patch(f"/api/v1/ventures/auditbridge/experiments/{b}", json={"prerequisite_ids": [a, c]}).status_code
+        == 200
+    )
+    audit = client.get("/api/v1/ventures/auditbridge").json()["audit"]
+    assert any(x["action"] == "experiment.prerequisites_changed" and x["ref"] == b for x in audit)
+    with engine.begin() as conn:
+        assert (
+            conn.execute(
+                text(
+                    "SELECT md5(coalesce(string_agg(t::text, ',' ORDER BY t::text), '')) FROM (SELECT * FROM decisions UNION ALL SELECT id, venture_id, inputs_hash, recommendation, manual, data, created_at FROM decisions WHERE false) t"
+                )
+            ).scalar()
+            == before
+        )
+        assert (
+            conn.execute(
+                text("SELECT md5(coalesce(string_agg(t::text, ',' ORDER BY t::text), '')) FROM forecast_versions t")
+            ).scalar()
+            == fv
+        )

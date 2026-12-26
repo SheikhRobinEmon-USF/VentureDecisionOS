@@ -12,6 +12,7 @@ from venture_os.services.economics import ScenarioError, assumption_breakpoints,
 from venture_os.services.evidence import verify_claim
 from venture_os.services.export import to_markdown
 from venture_os.services.research_budget import BudgetError, plan_research_budget
+from venture_os.services.validation_dependencies import DependencyError, plan_dependencies
 
 seed = json.loads((ROOT / "packages/fixtures/seed/ventures.json").read_text())
 capture_dates = {s["id"]: s["retrieved_at"] for s in seed["snapshots"]}
@@ -170,7 +171,18 @@ def plan(request):
         return {"error": str(exc)}
 
 
+DEPS = json.loads((ROOT / "tests/fixtures/validation_dependency_fixtures.json").read_text())
+
+
+def deps(experiments):
+    try:
+        return {"ok": plan_dependencies(experiments)}
+    except DependencyError as exc:
+        return {"error": str(exc)}
+
+
 golden = {
+    "validation_dependencies": {c["name"]: deps(c["experiments"]) for c in DEPS["valid"] + DEPS["rejected"]},
     "research_budget": {c["name"]: plan(c["request"]) for c in BUDGET["cases"] + BUDGET["errors"]},
     "ventures": {v["id"]: evaluate_venture(v, evidence=dated_evidence) for v in seed["ventures"]},
     "scenarios": {s["id"]: run(s["inputs"]) for v in seed["ventures"] for s in v["scenarios"]},

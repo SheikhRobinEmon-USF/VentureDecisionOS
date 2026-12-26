@@ -88,6 +88,7 @@ class ExperimentCreate(Strict):
     success_gate: str | None = Field(default=None, max_length=200)
     failure_gate: str | None = Field(default=None, max_length=200)
     status: Literal["PROPOSED", "PLANNED"] = "PROPOSED"
+    prerequisite_ids: list[str] = Field(default_factory=list, max_length=10)
 
 
 class ExperimentPatch(Strict):
@@ -96,6 +97,7 @@ class ExperimentPatch(Strict):
     success_gate: str | None = None
     failure_gate: str | None = None
     result_note: str | None = Field(default=None, max_length=1000)
+    prerequisite_ids: list[str] | None = Field(default=None, max_length=10)
 
 
 class ForecastEventCreate(Strict):

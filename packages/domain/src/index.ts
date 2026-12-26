@@ -10,3 +10,4 @@ export * from "./types";
 export * from "./export";
 export * from "./evidence-freshness";
 export * from "./research-budget";
+export * from "./validation-dependencies";

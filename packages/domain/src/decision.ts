@@ -84,7 +84,7 @@ export function evidenceConfidence(claims: Claim[], geographies: string[], asOfY
 export interface DecisionReason { code: string; text: string; refs: (string | undefined)[] }
 export interface DecisionResult {
   decision_version: string; recommendation: (typeof DECISIONS)[number]; hold: boolean; reasons: DecisionReason[]; critical_flags: Flag[];
-  next_experiment: { id: string; title: string } | null; model_prose_used: false; success_probability: null;
+  next_experiment: { id: string; title: string; waiting_on: string[] } | null; model_prose_used: false; success_probability: null;
 }
 export interface DecisionInputs {
   claims: Claim[]; readiness: Readiness; confidence: Confidence; review: AgreementMetrics | null; economics: { summary: ScenarioSummary } | null;
@@ -131,6 +131,10 @@ export function decide(i: DecisionInputs): DecisionResult {
   }
   if (decision === "BUILD" && review?.critical_unresolved?.length) decision = "EXPERIMENT";
   if (review?.critical_unresolved?.length) reasons.push({ code: "CRITICAL_DISSENT", text: "Reviewers disagree on a critical claim; an unqualified BUILD is blocked.", refs: review.critical_unresolved.map((c) => c.claim_id) });
-  const next = i.experiments.find((e) => ["PLANNED", "RUNNING"].includes(e.status));
-  return { decision_version: DECISION_VERSION, recommendation: decision, hold, reasons, critical_flags: criticalFlags, next_experiment: next ? { id: next.id, title: next.title } : null, model_prose_used: false, success_probability: null };
+  // Dependency-aware: prefer a planned or running test whose prerequisites already have confirmed evidence.
+  const confirmed = new Set(i.experiments.filter((e) => e.status === "SUCCEEDED" && e.outcome_status === "CONFIRMED").map((e) => e.id));
+  const candidates = i.experiments.filter((e) => ["PLANNED", "RUNNING"].includes(e.status));
+  const waiting = (e: Experiment) => (e.prerequisite_ids ?? []).filter((p) => !confirmed.has(p));
+  const next = candidates.find((e) => !waiting(e).length) ?? candidates[0];
+  return { decision_version: DECISION_VERSION, recommendation: decision, hold, reasons, critical_flags: criticalFlags, next_experiment: next ? { id: next.id, title: next.title, waiting_on: waiting(next) } : null, model_prose_used: false, success_probability: null };
 }

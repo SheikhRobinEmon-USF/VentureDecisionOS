@@ -23,6 +23,7 @@ from ...services.evidence_freshness import decision_freshness_history
 from ...services.forecasts import LedgerError
 from ...services.research_budget import BudgetError, build_context, plan_research_budget
 from ...services.review_runner import run_round
+from ...services.validation_dependencies import DependencyError, PrerequisiteUnmet, plan_dependencies
 from ...workers import research_worker as worker
 
 router = APIRouter(prefix="/api/v1")
@@ -309,6 +310,8 @@ def create_experiment(vid: str, body: s.ExperimentCreate) -> dict[str, Any]:
             return store.add_experiment(conn, vid, {**body.model_dump(), "label": "USER_ENTERED"})
         except store.NotFound as exc:
             raise _404(exc) from exc
+        except DependencyError as exc:
+            raise HTTPException(422, detail={"code": "INVALID_DEPENDENCY", "message": str(exc)}) from exc
 
 
 @router.patch("/ventures/{vid}/experiments/{eid}")
@@ -318,6 +321,28 @@ def patch_experiment(vid: str, eid: str, body: s.ExperimentPatch) -> dict[str, A
             return store.update_experiment(conn, vid, eid, body.model_dump(exclude_unset=True))
         except store.NotFound as exc:
             raise _404(exc) from exc
+        except DependencyError as exc:
+            raise HTTPException(422, detail={"code": "INVALID_DEPENDENCY", "message": str(exc)}) from exc
+        except PrerequisiteUnmet as exc:
+            raise HTTPException(
+                409, detail={"code": "PREREQUISITE_UNMET", "message": str(exc), "unmet": exc.unmet}
+            ) from exc
+        except ValueError as exc:
+            raise HTTPException(422, detail={"code": "INVALID_EXPERIMENT", "message": str(exc)}) from exc
+
+
+@router.get("/ventures/{vid}/validation-plan")
+def validation_plan(vid: str) -> dict[str, Any]:
+    with _engine().begin() as conn:
+        try:
+            store.load_venture_exists(conn, vid)
+        except store.NotFound as exc:
+            raise _404(exc) from exc
+        experiments = store.venture_experiments(conn, vid)
+    try:
+        return plan_dependencies(experiments)
+    except DependencyError as exc:  # stored graphs are validated on write; this guards legacy rows
+        raise HTTPException(422, detail={"code": "INVALID_DEPENDENCY", "message": str(exc)}) from exc
 
 
 @router.post("/ventures/{vid}/forecast-events", status_code=201)

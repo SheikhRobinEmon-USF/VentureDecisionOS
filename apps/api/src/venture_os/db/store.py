@@ -14,6 +14,7 @@ from ..services.canonical import content_hash
 from ..services.economics import ENGINE_VERSION, run_scenario
 from ..services.evidence import verify_claim
 from ..services.forecasts import event_definition, lock_version
+from ..services.validation_dependencies import check_transition, validate_graph
 from . import schema as t
 
 
@@ -562,7 +563,20 @@ def add_scenario(
 
 
 # ------------------------------------------------------------------ experiments
-def add_experiment(conn: Connection, vid: str, exp: dict[str, Any], actor: str = "user") -> dict[str, Any]:
+def venture_experiments(conn: Connection, vid: str, lock: bool = False) -> list[dict[str, Any]]:
+    statement = (
+        select(t.experiments.c.data)
+        .where(t.experiments.c.venture_id == vid)
+        .order_by(t.experiments.c.created_at, t.experiments.c.id)
+    )
+    if lock:
+        statement = statement.with_for_update()
+    return list(conn.execute(statement).scalars())
+
+
+def add_experiment(
+    conn: Connection, vid: str, exp: dict[str, Any], actor: str = "user", *, validate: bool = True
+) -> dict[str, Any]:
     load_venture_exists(conn, vid)
     eid = exp.get("id") or new_id("x")
     data = {
@@ -584,7 +598,10 @@ def add_experiment(conn: Connection, vid: str, exp: dict[str, Any], actor: str =
                 "note",
             )
         },
+        "prerequisite_ids": list(exp.get("prerequisite_ids") or []),
     }
+    if validate and data["prerequisite_ids"]:
+        validate_graph([*venture_experiments(conn, vid, lock=True), data])  # DependencyError on unknown or cyclic links
     conn.execute(t.experiments.insert().values(id=eid, venture_id=vid, status=data["status"], data=data))
     audit(conn, vid, actor, "experiment.created", eid)
     return data
@@ -606,6 +623,18 @@ def update_experiment(
     if not row:
         raise NotFound(eid)
     data = dict(row["data"])
+    before_prereqs = list(data.get("prerequisite_ids") or [])
+    siblings = [e for e in venture_experiments(conn, vid, lock=True) if e["id"] != eid]
+    if "prerequisite_ids" in patch:
+        data["prerequisite_ids"] = list(patch["prerequisite_ids"] or [])
+        validate_graph([*siblings, data])  # DependencyError: unknown, self, duplicate or circular
+    if patch.get("status") and patch["status"] not in EXPERIMENT_STATUSES:
+        raise ValueError("unknown experiment status")
+    if "status" in patch:
+        # PrerequisiteUnmet: a test cannot start before its upstream evidence exists.
+        start = check_transition([*siblings, data], eid, patch["status"])
+        if start is not None:
+            data["start_check"] = {**start, "at": now_iso()}
     for k in ("status", "outcome_status", "success_gate", "failure_gate", "method", "note", "result_note"):
         if k in patch:
             data[k] = patch[k]
@@ -619,6 +648,15 @@ def update_experiment(
         .values(status=data["status"], data=data, updated_at=datetime.now(UTC))
     )
     audit(conn, vid, actor, "experiment.updated", eid, {"status": data["status"]})
+    if data.get("prerequisite_ids", []) != before_prereqs:
+        audit(
+            conn,
+            vid,
+            actor,
+            "experiment.prerequisites_changed",
+            eid,
+            {"before": before_prereqs, "after": data["prerequisite_ids"]},
+        )
     return data
 
 
@@ -924,7 +962,8 @@ def seed_from_fixture(conn: Connection, seed: dict[str, Any]) -> list[str]:
                 created_at=s["created_at"],
             )
         for e in v["experiments"]:
-            add_experiment(conn, v["id"], e, "seed")
+            add_experiment(conn, v["id"], e, "seed", validate=False)
+        validate_graph(venture_experiments(conn, v["id"]))  # whole fixture graph, once every experiment exists
         for f in v["forecasts"]:
             conn.execute(
                 t.forecast_events.insert().values(

@@ -990,7 +990,41 @@
      "status": "PLANNED",
      "outcome_status": null,
      "created_at": "2026-11-29T12:00:00+00:00",
-     "label": "PROPOSED"
+     "label": "PROPOSED",
+     "prerequisite_ids": [
+      "cf-exp-0",
+      "cf-exp-2"
+     ]
+    },
+    {
+     "id": "cf-exp-0",
+     "title": "Front-desk time study",
+     "hypothesis": "cf-c04",
+     "method": "Founder records how long scheduling and rescheduling calls take in a clinic they already work with. Recording only; no recruitment.",
+     "metric": "median front-desk minutes per day on scheduling",
+     "denominator": "observed clinic days",
+     "success_gate": ">= 60 minutes median across >= 10 observed days",
+     "failure_gate": "< 20 minutes median",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "created_at": "2026-11-29T12:00:00+00:00",
+     "label": "PROPOSED",
+     "prerequisite_ids": []
+    },
+    {
+     "id": "cf-exp-2",
+     "title": "Practice-suite integration check",
+     "hypothesis": "cf-c05",
+     "method": "Review the published integration documentation of the practice-management suites the clinic uses and record whether appointment sync is supported.",
+     "metric": "suites with a documented appointment-sync path",
+     "denominator": "suites in use at observed clinics",
+     "success_gate": ">= 1 documented sync path for the suite in use",
+     "failure_gate": "no documented sync path",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "created_at": "2026-11-29T12:00:00+00:00",
+     "label": "PROPOSED",
+     "prerequisite_ids": []
     }
    ],
    "forecasts": [

@@ -35,6 +35,7 @@ export interface Flag { id: string; category: string; text: string; critical: bo
 export interface Experiment {
   id: string; title: string; hypothesis: string; method: string; metric: string; denominator: string;
   success_gate: string | null; failure_gate: string | null; status: string; outcome_status: string | null; created_at: string; label?: string; note?: string;
+  prerequisite_ids?: string[]; start_check?: { prerequisite_ids: string[]; prerequisites_satisfied: boolean } | null;
 }
 export interface ForecastEvent { id: string; title: string; outcome_definition: string; denominator: string; geography: string; start_date: string; deadline: string; evaluator: string; evidence_standard: string }
 export interface ForecastVersion {

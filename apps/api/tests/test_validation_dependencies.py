@@ -16,7 +16,9 @@ from venture_os.services.validation_dependencies import (
     plan_dependencies,
 )
 
-FIX = json.loads((Path(__file__).resolve().parents[3] / "tests/fixtures/validation_dependency_fixtures.json").read_text())
+FIX = json.loads(
+    (Path(__file__).resolve().parents[3] / "tests/fixtures/validation_dependency_fixtures.json").read_text()
+)
 
 
 def assert_valid_order(experiments, order):
@@ -65,12 +67,24 @@ def oracle_has_order(nodes, edges):
 
 
 @settings(max_examples=150, deadline=None)
-@given(n=st.integers(1, 6), raw=st.lists(st.tuples(st.integers(0, 5), st.integers(0, 5)), max_size=12), statuses=st.lists(st.sampled_from(["PROPOSED", "PLANNED", "RUNNING", "SUCCEEDED", "FAILED", "ABANDONED"]), min_size=6, max_size=6))
+@given(
+    n=st.integers(1, 6),
+    raw=st.lists(st.tuples(st.integers(0, 5), st.integers(0, 5)), max_size=12),
+    statuses=st.lists(
+        st.sampled_from(["PROPOSED", "PLANNED", "RUNNING", "SUCCEEDED", "FAILED", "ABANDONED"]), min_size=6, max_size=6
+    ),
+)
 def test_engine_rejects_exactly_the_cyclic_graphs(n, raw, statuses):
     nodes = [f"e{i}" for i in range(n)]
     edges = sorted({(nodes[a % n], nodes[b % n]) for a, b in raw if a % n != b % n})
     experiments = [
-        {"id": node, "title": node, "status": statuses[i], "outcome_status": "CONFIRMED" if statuses[i] == "SUCCEEDED" else None, "prerequisite_ids": sorted(p for p, c in edges if c == node)}
+        {
+            "id": node,
+            "title": node,
+            "status": statuses[i],
+            "outcome_status": "CONFIRMED" if statuses[i] == "SUCCEEDED" else None,
+            "prerequisite_ids": sorted(p for p, c in edges if c == node),
+        }
         for i, node in enumerate(nodes)
     ]
     if oracle_has_order(nodes, edges):
@@ -93,7 +107,10 @@ def test_engine_rejects_exactly_the_cyclic_graphs(n, raw, statuses):
 
 
 def test_start_is_refused_until_upstream_evidence_exists():
-    ex = [{"id": "a", "status": "PLANNED", "prerequisite_ids": []}, {"id": "b", "status": "PLANNED", "prerequisite_ids": ["a"]}]
+    ex = [
+        {"id": "a", "status": "PLANNED", "prerequisite_ids": []},
+        {"id": "b", "status": "PLANNED", "prerequisite_ids": ["a"]},
+    ]
     for status in ("RUNNING", "SUCCEEDED", "FAILED", "INCONCLUSIVE"):
         with pytest.raises(PrerequisiteUnmet, match="cannot start b: prerequisite evidence missing") as exc:
             check_transition(ex, "b", status)

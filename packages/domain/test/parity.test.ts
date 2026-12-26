@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { BudgetError, planResearchBudget, type BudgetRequest, type PlannerContext, assumptionBreakpoints, decisionFreshnessHistory, dossierMarkdown, evaluateVenture, evidenceFreshness, lockVersion, runScenario, ScenarioError, verifyClaim, verifyChain, type SeedData, type ScenarioInputs } from "../src";
+import { DependencyError, planDependencies, type DependencyExperiment, BudgetError, planResearchBudget, type BudgetRequest, type PlannerContext, assumptionBreakpoints, decisionFreshnessHistory, dossierMarkdown, evaluateVenture, evidenceFreshness, lockVersion, runScenario, ScenarioError, verifyClaim, verifyChain, type SeedData, type ScenarioInputs } from "../src";
 
 const root = new URL("../../../", import.meta.url);
 const seed = JSON.parse(readFileSync(new URL("packages/fixtures/seed/ventures.json", root), "utf8")) as SeedData;
@@ -112,4 +112,10 @@ describe("research budget planner parity", () => {
     const c = budget.cases[3];
     expect(plan({ ...c.request, candidates: [...c.request.candidates].reverse() })).toEqual(golden.research_budget[c.name]);
   });
+});
+
+describe("validation dependency planner parity", () => {
+  const deps = JSON.parse(readFileSync(new URL("tests/fixtures/validation_dependency_fixtures.json", root), "utf8")) as { valid: { name: string; experiments: DependencyExperiment[] }[]; rejected: { name: string; experiments: DependencyExperiment[] }[] };
+  const plan = (x: DependencyExperiment[]) => { try { return { ok: planDependencies(x) }; } catch (e) { if (e instanceof DependencyError) return { error: e.message }; throw e; } };
+  for (const c of [...deps.valid, ...deps.rejected]) it(`dependencies: ${c.name}`, () => expect(plan(c.experiments)).toEqual(golden.validation_dependencies[c.name]));
 });

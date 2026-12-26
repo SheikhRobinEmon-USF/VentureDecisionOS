@@ -346,6 +346,14 @@
       "title": "Metric",
       "type": "string"
      },
+     "prerequisite_ids": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 10,
+      "title": "Prerequisite Ids",
+      "type": "array"
+     },
      "status": {
       "default": "PROPOSED",
       "enum": [
@@ -415,6 +423,21 @@
        }
       ],
       "title": "Outcome Status"
+     },
+     "prerequisite_ids": {
+      "anyOf": [
+       {
+        "items": {
+         "type": "string"
+        },
+        "maxItems": 10,
+        "type": "array"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Prerequisite Ids"
      },
      "result_note": {
       "anyOf": [
@@ -2561,6 +2584,47 @@
      }
     },
     "summary": "Save Scenario"
+   }
+  },
+  "/api/v1/ventures/{vid}/validation-plan": {
+   "get": {
+    "operationId": "validation_plan_api_v1_ventures__vid__validation_plan_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "vid",
+      "required": true,
+      "schema": {
+       "title": "Vid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Validation Plan Api V1 Ventures  Vid  Validation Plan Get",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Validation Plan"
    }
   },
   "/api/v1/workspace/reset": {
