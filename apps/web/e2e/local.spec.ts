@@ -117,3 +117,15 @@ test("local: research budget plans are computed by the API and saved append-only
   expect(plans[0].result.selected.map((s: { id: string }) => s.id).sort()).toEqual(["ab-c06", "ab-c07", "cf-c04", "sb-c07"]);
   expect(plans[0].result.totals.cost).toBe("1500.00");
 });
+
+test("local: the API refuses to start a test before its prerequisites have confirmed evidence", async ({ page, request }) => {
+  const plan = await (await request.get(`${API}/api/v1/ventures/clinicflow/validation-plan`)).json();
+  const pilot = plan.items.find((i: { id: string }) => i.id === "cf-exp-1");
+  test.skip(pilot.state !== "WAITING", "pilot already unlocked by an earlier test in this database");
+  await page.goto("/validation/?venture=clinicflow");
+  await expect(page.getByRole("table", { name: /Execution order/ }).locator("tbody tr")).toHaveCount(plan.items.length);
+  await page.getByLabel("Status for Concierge pilot offer test", { exact: true }).selectOption("RUNNING");
+  await expect(page.getByText(/cannot start cf-exp-1: prerequisite evidence missing/)).toBeVisible();
+  const after = await (await request.get(`${API}/api/v1/ventures/clinicflow`)).json();
+  expect(after.experiments.find((e: { id: string }) => e.id === "cf-exp-1").status).toBe("PLANNED");
+});

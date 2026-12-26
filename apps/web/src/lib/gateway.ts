@@ -1,4 +1,4 @@
-import type { BudgetPlan, BudgetRequest, Claim, Evidence, Experiment, Forecast, ForecastVersion, Outcome, ReviewRound, Scenario, ScenarioInputs, ScenarioResult, Venture, VentureEvaluation, RoundEvaluation, Snapshot } from "@vdos/domain";
+import type { BudgetPlan, BudgetRequest, DependencyPlan, Claim, Evidence, Experiment, Forecast, ForecastVersion, Outcome, ReviewRound, Scenario, ScenarioInputs, ScenarioResult, Venture, VentureEvaluation, RoundEvaluation, Snapshot } from "@vdos/domain";
 
 export interface VentureSummary { id: string; name: string; label: string; idea: string; industry: string; countries: string[]; stage: string }
 export interface Capabilities {
@@ -12,7 +12,7 @@ export interface Capabilities {
 export interface ResearchRun { id: string; venture_id: string; status: string; steps: { name: string; status: string; detail?: string; at: string }[]; error?: string | null; result?: { created_claims?: string[]; contradictions?: unknown[]; note?: string } | null; deduplicated?: boolean; created_at?: string }
 export interface VentureInput { name: string; idea: string; industry?: string; problem?: string; buyer?: string; countries: ("US" | "BD")[]; primary_country?: "US" | "BD"; stage?: string; budget?: { amount: string; currency: string }; constraints?: string[] }
 export interface ClaimProposal { text: string; kind: string; quote?: string; snapshot_id?: string; metric_value?: string; metric_unit?: string; period?: string; geography?: "US" | "BD"; material?: boolean; critical?: boolean; weight?: number }
-export interface ExperimentInput { title: string; hypothesis: string; method: string; metric: string; denominator: string; success_gate?: string | null; failure_gate?: string | null; status: "PROPOSED" | "PLANNED" }
+export interface ExperimentInput { title: string; hypothesis: string; method: string; metric: string; denominator: string; success_gate?: string | null; failure_gate?: string | null; status: "PROPOSED" | "PLANNED"; prerequisite_ids?: string[] }
 export interface EventInput { title: string; outcome_definition: string; denominator: string; geography: "US" | "BD"; start_date: string; deadline: string; evaluator: string; evidence_standard: string }
 export interface LockInput { probability?: string | null; confidence_label?: "LOW" | "MEDIUM" | "HIGH" | null; rationale: string; assumptions: string[]; evidence_snapshot_id?: string | null }
 export interface DecisionSnapshot { id: string; inputs_hash: string; recommendation: string; manual: { decision: string; rationale: string; at: string; by: string; note: string } | null; evaluation: VentureEvaluation }
@@ -53,6 +53,7 @@ export interface DataGateway {
   snapshotDecision(ventureId: string, manual?: { decision: string; rationale: string }): Promise<DecisionSnapshot>;
   exportDossier(ventureId: string, format: "json" | "md"): Promise<string>;
   suggestIdeas(input: { industry: string; countries: string[]; budget: string; problem_space: string }): Promise<{ ideas: IdeaSuggestion[]; model: { id: string; family: string } }>;
+  validationPlan(ventureId: string): Promise<DependencyPlan>;
   planResearchBudget(request: BudgetRequest): Promise<BudgetPlan>;
   saveResearchBudget(request: BudgetRequest & { label?: string }): Promise<SavedBudgetPlan>;
   listResearchBudgets(): Promise<SavedBudgetPlan[]>;

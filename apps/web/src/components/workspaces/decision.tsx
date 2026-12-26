@@ -183,6 +183,7 @@ function Inner({ v }: { v: Venture }) {
           <div className="mt-5 rounded-xl border border-mineral/40 p-3 text-sm">
             <p className="eyebrow">Proposed next experiment</p>
             <p className="mt-1 font-semibold">{d.next_experiment?.title ?? "None defined. Define one with a success gate in Validation & Forecasts."}</p>
+            {d.next_experiment?.waiting_on?.length ? <p className="mt-1 text-xs text-unverified">Waiting on prerequisites without confirmed evidence: {d.next_experiment.waiting_on.join(", ")}. No planned test is ready yet.</p> : d.next_experiment ? <p className="mt-1 text-xs text-muted">Prerequisites satisfied; chosen by the validation dependency planner.</p> : null}
           </div>
         </Card>
         <Card title="Decision gates" eyebrow="Precedence"><DecisionGateList ev={ev} /></Card>

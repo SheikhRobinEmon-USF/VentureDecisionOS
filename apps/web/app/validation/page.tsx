@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { ClientPage } from "@/components/page";
-import { ValidationWorkspace } from "@/components/workspaces/validation";
+import { ValidationHeader, ValidationWorkspace } from "@/components/workspaces/validation";
 
 export const metadata: Metadata = { title: "Validation & Forecasts" };
 
 export default function Page() {
-  return <ClientPage><ValidationWorkspace /></ClientPage>;
+  return <div className="space-y-6"><ValidationHeader /><ClientPage><ValidationWorkspace /></ClientPage></div>;
 }

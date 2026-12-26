@@ -10,6 +10,7 @@ import { fmtDate, human } from "@/lib/format";
 import { getGateway } from "@/lib/gateway-factory";
 import type { EventInput, ExperimentInput, LockInput } from "@/lib/gateway";
 import { WithVenture } from "../page";
+import { DependencyPlanCard } from "./dependency-plan";
 import { ForecastLine } from "../viz";
 import { Card, EmptyState, Field, LabelTag, Notice, Pill, SectionHeader, cx } from "../ui";
 
@@ -21,6 +22,11 @@ function Experiments({ v }: { v: Venture }) {
   const update = useVentureMutation(v.id, (a: { id: string; patch: Record<string, string> }) => getGateway().updateExperiment(v.id, a.id, a.patch));
   const create = useVentureMutation(v.id, (e: ExperimentInput) => getGateway().createExperiment(v.id, e));
   const [err, setErr] = useState<string | null>(null);
+  const [statusErr, setStatusErr] = useState<string | null>(null);
+  const change = (id: string, patch: Record<string, string>) => {
+    setStatusErr(null);
+    update.mutate({ id, patch }, { onError: (x) => setStatusErr(x instanceof Error ? x.message : String(x)) });
+  };
   const submit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
@@ -29,7 +35,8 @@ function Experiments({ v }: { v: Venture }) {
     if (title.length < 3 || method.length < 3 || metric.length < 2 || denominator.length < 2) { setErr("Title, method, metric and denominator are required."); return; }
     const status = success ? "PLANNED" : "PROPOSED";
     setErr(null);
-    try { await create.mutateAsync({ title, method, metric, denominator, hypothesis: String(f.get("hypothesis")), success_gate: success || null, failure_gate: failure || null, status }); e.currentTarget.reset(); }
+    const prerequisite_ids = f.getAll("prereq").map(String);
+    try { await create.mutateAsync({ title, method, metric, denominator, hypothesis: String(f.get("hypothesis")), success_gate: success || null, failure_gate: failure || null, status, prerequisite_ids }); e.currentTarget.reset(); }
     catch (x) { setErr(x instanceof Error ? x.message : String(x)); }
   };
   return (
@@ -42,18 +49,18 @@ function Experiments({ v }: { v: Venture }) {
             <tbody>
               {v.experiments.map((x) => (
                 <tr key={x.id}>
-                  <td className="min-w-[14rem]"><p className="font-semibold">{x.title}</p><p className="text-xs text-ink-2">{x.method}</p><p className="mt-1 font-mono text-[0.68rem] text-muted">tests {x.hypothesis || "n/a"}</p></td>
+                  <td className="min-w-[14rem]"><p className="font-semibold">{x.title}</p><p className="text-xs text-ink-2">{x.method}</p><p className="mt-1 font-mono text-[0.68rem] text-muted">tests {x.hypothesis || "n/a"}{x.prerequisite_ids?.length ? ` / needs ${x.prerequisite_ids.join(", ")}` : ""}</p></td>
                   <td className="text-xs">{x.metric}<br /><span className="text-muted">of {x.denominator}</span></td>
                   <td className="text-xs"><span className="text-verified">pass: {x.success_gate ?? "not defined"}</span><br /><span className="text-contradicted">fail: {x.failure_gate ?? "not defined"}</span></td>
                   <td>
                     <label className="sr-only" htmlFor={`st-${x.id}`}>Status for {x.title}</label>
-                    <select id={`st-${x.id}`} className="field py-1! text-xs!" value={x.status} onChange={(e) => update.mutate({ id: x.id, patch: { status: e.target.value } })}>
+                    <select id={`st-${x.id}`} className="field py-1! text-xs!" value={x.status} onChange={(e) => change(x.id, { status: e.target.value })}>
                       {["PROPOSED", "PLANNED", "RUNNING", "SUCCEEDED", "FAILED", "INCONCLUSIVE", "ABANDONED"].map((s) => <option key={s} value={s} disabled={s === "PLANNED" && !x.success_gate}>{human(s)}</option>)}
                     </select>
                   </td>
                   <td>
                     <label className="sr-only" htmlFor={`os-${x.id}`}>Outcome status for {x.title}</label>
-                    <select id={`os-${x.id}`} className="field py-1! text-xs!" value={x.outcome_status ?? ""} onChange={(e) => update.mutate({ id: x.id, patch: { outcome_status: e.target.value } })}>
+                    <select id={`os-${x.id}`} className="field py-1! text-xs!" value={x.outcome_status ?? ""} onChange={(e) => change(x.id, { outcome_status: e.target.value })}>
                       <option value="">none</option>{OUTCOME_LEGEND.map(([s]) => <option key={s} value={s}>{human(s)}</option>)}
                     </select>
                   </td>
@@ -63,6 +70,7 @@ function Experiments({ v }: { v: Venture }) {
           </table>
         </div>
       ) : <EmptyState title="No experiments yet" />}
+      {statusErr ? <Notice tone="bad" title="Status not changed">{statusErr}</Notice> : null}
       <details className="rounded-xl border border-line p-4">
         <summary className="cursor-pointer text-sm font-semibold text-amber">Define a new experiment</summary>
         <form onSubmit={submit} className="mt-4 grid gap-3 md:grid-cols-2" aria-label="New experiment">
@@ -73,6 +81,14 @@ function Experiments({ v }: { v: Venture }) {
           <Field label="Denominator" htmlFor="x-den"><input id="x-den" name="denominator" className="field" /></Field>
           <Field label="Success gate" htmlFor="x-s" hint="Required to mark the experiment PLANNED (a viable test)."><input id="x-s" name="success" className="field" /></Field>
           <Field label="Failure gate" htmlFor="x-f"><input id="x-f" name="failure" className="field" /></Field>
+          {v.experiments.length ? (
+            <fieldset className="md:col-span-2">
+              <legend className="mb-1.5 text-xs font-semibold text-ink-2">Prerequisites (tests that must succeed with a confirmed outcome first)</legend>
+              <div className="flex flex-wrap gap-x-5 gap-y-1.5">
+                {v.experiments.map((x) => <label key={x.id} className="inline-flex items-center gap-2 text-sm"><input type="checkbox" name="prereq" value={x.id} className="h-4 w-4 accent-[var(--amber)]" />{x.title}</label>)}
+              </div>
+            </fieldset>
+          ) : null}
           <div className="md:col-span-2"><button className="btn btn-primary" type="submit"><Plus size={15} aria-hidden />Add experiment</button></div>
           {err ? <div className="md:col-span-2"><Notice tone="bad" title="Not saved">{err}</Notice></div> : null}
         </form>
@@ -212,15 +228,22 @@ function NewEvent({ v }: { v: Venture }) {
   );
 }
 
+/** Static heading, rendered into the exported HTML so it paints before the venture data loads. */
+export function ValidationHeader() {
+  return (
+    <SectionHeader eyebrow="06 Validation & Forecasts" title="Define the test before you see the result" actions={<Link href="/validation/budget/" className="btn"><Wallet size={15} aria-hidden />Plan research budget across ventures</Link>}>
+      Experiments are recorded manually. Forecasts are locked, hash-chained and append-only; new information creates a successor version. Probabilities are UNCALIBRATED by design.
+    </SectionHeader>
+  );
+}
+
 export function ValidationWorkspace() {
   return (
     <WithVenture>
       {(v) => (
         <div className="space-y-6">
-          <SectionHeader eyebrow="06 Validation & Forecasts" title="Define the test before you see the result" actions={<Link href="/validation/budget/" className="btn"><Wallet size={15} aria-hidden />Plan research budget across ventures</Link>}>
-            Experiments are recorded manually. Forecasts are locked, hash-chained and append-only; new information creates a successor version. Probabilities are UNCALIBRATED by design.
-          </SectionHeader>
           <Card title="Experiment log" eyebrow="Manual"><Experiments v={v} /></Card>
+          <DependencyPlanCard v={v} />
           <div className="space-y-4">{v.forecasts.map((f) => <ForecastCard key={f.event.id} v={v} f={f} />)}</div>
           <Card title="Define an observable event" eyebrow="Journey D"><NewEvent v={v} /></Card>
           <Card title="Outcome status legend">

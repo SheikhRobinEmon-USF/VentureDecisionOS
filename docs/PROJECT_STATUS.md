@@ -58,7 +58,7 @@ The Simulator and Economics Lab headings are now part of the exported HTML inste
 Total blocking time is still 0.8 to 1.0 s from chart and engine scripts on load; the next step remains moving sensitivity into a Web Worker and splitting the seed JSON per venture. All 13 demo Playwright tests pass after the change.
 
 ## Screenshots
-`docs/screenshots/01-landing.png` to `09-mobile-decision.png` (desktop 1440 px at 2x, mobile 390 px); `10` to `15` show the chart layer.
+`docs/screenshots/01-landing.png` to `09-mobile-decision.png` (desktop 1440 px at 2x, mobile 390 px); `10` to `15` show the chart layer; `16` and `17` the research budget planner; `18` to `20` the validation dependency planner (plan and graph, refused start, refused cycle).
 
 ## ClinicFlow online booking comparison
 
@@ -86,6 +86,30 @@ Acceptance evidence:
 
 Tests run 2026-12-19: backend 114 passed; domain 57, contracts 32, web 3 passed; Playwright 22 passed (demo, mobile, local with FastAPI + PostgreSQL), including axe on the new page; no horizontal overflow at 320, 375 and 768 px. Not measured: Lighthouse on the new page. KPI is defined (share of key uncertain assumptions covered within budget and time) but no real planning usage exists to report.
 
+## Validation Dependency Planner (added 2026-12-26, Week 4 plan item 6)
+Prerequisite links on experiments, cycle rejection, deterministic execution order, next eligible activity and the prerequisite KPI, in demo and local modes. Python engine (`services/validation_dependencies.py`) with a TypeScript twin (`packages/domain/src/validation-dependencies.ts`); API `GET /api/v1/ventures/{vid}/validation-plan`, and `prerequisite_ids` on experiment create and patch; start enforcement in the store and in the demo gateway.
+
+Acceptance evidence:
+- All 20 valid dependency fixtures (`tests/fixtures/validation_dependency_fixtures.json`, hand-checked) produce the expected execution order, and each order is checked to place every test after its prerequisites. Expected states, stages, next activity and KPI values match.
+- Every cyclic case is rejected: 5 cycle fixtures (2, 3 and 4 nodes, a cycle beside a valid root, a cycle inside a larger graph) plus the self-link, unknown and duplicate cases, each with an exact error message. 150 random graphs (Hypothesis) are rejected exactly when a brute-force permutation oracle finds no valid order; for the rest, the order is valid, stages equal the longest-path depth and the order does not depend on input order.
+- Python and TypeScript give identical plans and error messages for all 28 fixtures (golden parity).
+- API: a start is refused with 409 while either upstream test lacks confirmed evidence and allowed afterwards (KPI then 3 of 3); cycles, self links and cross-venture links are refused with 422 and nothing is stored; link changes are audited; decision and forecast rows are byte-identical before and after link edits.
+- E2E (demo and local): refusal message, cycle refusal in the editor, unlock after confirmed outcomes, next activity, and the Decision Room's next experiment.
+
+Tests run 2026-12-26: backend 145 passed; domain 85, contracts 33, web 3 passed; Playwright 24 passed (demo, mobile, local with FastAPI + PostgreSQL) including axe; no horizontal overflow at 320, 375 and 768 px; ruff, types, lint, OpenAPI check, golden reproducibility and secret scan pass. The KPI is defined and computed, but no real experiment history exists to report a value; the 3 of 3 above comes from a test fixture. Proposed KPIs and thresholds are development targets, not business results.
+
+## Lighthouse re-measured (2026-12-26, Lighthouse 13.9, mobile preset, simulated throttling, local gzip server, two runs each)
+
+| Page | Performance | Accessibility | Best practices | SEO | LCP | TBT |
+| --- | --- | --- | --- | --- | --- | --- |
+| `/` | 97 to 99 | 100 | 100 | 100 | 0.8 s | 150 to 190 ms |
+| `/validation/` before heading prerender | 71 to 74 | 100 | 100 | 100 | 4.1 to 4.2 s | 450 to 510 ms |
+| `/validation/` after heading prerender | 88 | 100 | 100 | 100 | 0.8 s | 470 ms |
+| `/validation/budget/` | 84 to 86 | 100 | 100 | 100 | 3.7 to 3.9 s | 160 to 200 ms |
+| `/decision/` | 67 to 68 | 100 | 100 | 100 | 4.6 to 4.7 s | 520 to 580 ms |
+
+Desktop preset (Lighthouse 12, one run): 92 to 99 on the same pages. The Validation heading is now part of the exported HTML, as was done for the Simulator and Economics Lab. The performance target of 90 is still missed on mobile for `/validation/`, `/validation/budget/` and `/decision/`. The Decision Room heading includes the venture name, so it cannot be prerendered without a design change. Remaining cost is script work on load (engines and charts).
+
 ## Multiple ventures (added 2026-11-30)
 Sidebar ventures list with New venture dialog, recent ordering, search, rename and delete, in demo and local modes. E2E: 16/16 pass, including isolation between ventures and PostgreSQL persistence.
 
@@ -96,7 +120,7 @@ Donut, treemap, heat maps, world map, index bars, area, stacked bars, step line,
 - **Real Ollama review:** Ollama's install and model hosts were unreachable from the build sandbox. Adapters are tested against protocol-faithful mocks. To verify: `ollama pull qwen3:4b`, set `OLLAMA_MARKET_MODEL`, run a review round and `scripts/model_eval.py --ollama qwen3:4b`.
 - **Hosted reviewer:** implemented and mock-tested; not called (no key, by design).
 - **`docker compose up`:** compose file and API Dockerfile written but not executed (no Docker daemon in the sandbox). PostgreSQL 16 was run natively for all tests.
-- **GitHub Pages:** workflow written; not deployed because the `VentureDecisionOS` repository has not been created (PRD: create only with the owner's approval). Do not treat the demo as deployed until the Pages URL is verified.
+- **GitHub Pages:** the repository exists and the "Deploy public demo" workflow succeeds on every push to `main`. The Pages source is still "Deploy from a branch", so GitHub also runs its own Jekyll "pages build and deployment" on each push, and whichever finishes last is served. The owner needs to set Settings → Pages → Source to "GitHub Actions". The live URL (https://sheikhrobinemon-usf.github.io/VentureDecisionOS/) cannot be reached from the build sandbox, so it is not verified here.
 - **macOS 16 GB constrained mode:** reviewers run sequentially with bounded tokens and `keep_alive` of 30 s, not measured on hardware.
 - Census, BLS, IMF, FRED and Bangladesh government adapters are not implemented; affected claims show as missing or unverified.
 

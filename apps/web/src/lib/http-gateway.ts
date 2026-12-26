@@ -55,6 +55,7 @@ export class HttpGateway implements DataGateway {
   snapshotDecision(vid: string, manual?: { decision: string; rationale: string }) { return req<DecisionSnapshot>(P("snapshotDecision", { vid }), { method: "POST", json: manual ?? null }); }
   exportDossier(vid: string, format: "json" | "md") { return req<string>(P("exportDossier", { vid }, { format }), { raw: true }); }
   suggestIdeas(input: Parameters<DataGateway["suggestIdeas"]>[0]) { return req<{ ideas: { name: string; idea: string; industry: string; buyer: string; key_assumption: string }[]; model: { id: string; family: string } }>(P("suggestIdeas"), { method: "POST", json: input }); }
+  validationPlan(vid: string) { return req<Awaited<ReturnType<DataGateway["validationPlan"]>>>(P("validationPlan", { vid })); }
   planResearchBudget(r: Parameters<DataGateway["planResearchBudget"]>[0]) { return req<Awaited<ReturnType<DataGateway["planResearchBudget"]>>>(P("planResearchBudget"), { method: "POST", json: r }); }
   saveResearchBudget(r: Parameters<DataGateway["saveResearchBudget"]>[0]) { return req<SavedBudgetPlan>(P("saveResearchBudget"), { method: "POST", json: r }); }
   listResearchBudgets() { return req<SavedBudgetPlan[]>(P("listResearchBudgets")); }

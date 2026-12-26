@@ -23,6 +23,7 @@ export const ENDPOINTS = {
   startReview: ["post", "/api/v1/ventures/{vid}/review-rounds"],
   createExperiment: ["post", "/api/v1/ventures/{vid}/experiments"],
   updateExperiment: ["patch", "/api/v1/ventures/{vid}/experiments/{eid}"],
+  validationPlan: ["get", "/api/v1/ventures/{vid}/validation-plan"],
   createEvent: ["post", "/api/v1/ventures/{vid}/forecast-events"],
   lockForecast: ["post", "/api/v1/forecast-events/{event_id}/versions"],
   mutateForecast: ["patch", "/api/v1/forecast-events/{event_id}/versions/{version_hash}"],

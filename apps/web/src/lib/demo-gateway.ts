@@ -5,6 +5,7 @@
  * parity-tested against the Python backend. User changes persist only in this browser (localStorage).
  */
 import {
+  checkTransition, DependencyError, planDependencies, PrerequisiteUnmet, validateDependencyGraph,
   BudgetError, buildPlannerContext, contentHash, planResearchBudget, type BudgetRequest,
   decisionFreshnessHistory, dossierJson, dossierMarkdown, evaluateVenture, lockVersion, runScenario, ScenarioError, verifyClaim,
   type Claim, type Evidence, type Experiment, type Forecast, type ForecastVersion, type Outcome, type Scenario, type ScenarioInputs, type SeedData, type Venture,
@@ -170,7 +171,8 @@ export class DemoGateway implements DataGateway {
   async createExperiment(ventureId: string, e: Parameters<DataGateway["createExperiment"]>[1]): Promise<Experiment> {
     if (e.status === "PLANNED" && !e.success_gate) throw new GatewayError("GATE_REQUIRED", "A PLANNED experiment needs a success gate", 422);
     const v = await this.v(ventureId);
-    const x: Experiment = { id: uid("x"), ...e, success_gate: e.success_gate ?? null, failure_gate: e.failure_gate ?? null, outcome_status: null, created_at: now(), label: "USER_ENTERED_LOCAL" };
+    const x: Experiment = { id: uid("x"), ...e, prerequisite_ids: [...(e.prerequisite_ids ?? [])], success_gate: e.success_gate ?? null, failure_gate: e.failure_gate ?? null, outcome_status: null, created_at: now(), label: "USER_ENTERED_LOCAL" };
+    try { validateDependencyGraph([...v.experiments, x]); } catch (err) { if (err instanceof DependencyError) throw new GatewayError("INVALID_DEPENDENCY", err.message, 422); throw err; }
     v.experiments.push(x); this.audit(v, "experiment.created", x.id); this.save();
     return clone(x);
   }
@@ -178,9 +180,29 @@ export class DemoGateway implements DataGateway {
     const v = await this.v(ventureId);
     const x = v.experiments.find((e) => e.id === id);
     if (!x) throw new GatewayError("NOT_FOUND", "Experiment not found", 404);
-    Object.assign(x, patch);
-    this.audit(v, "experiment.updated", `${id} ${x.status}`); this.save();
+    // Same rules as the API: valid acyclic links, and no start before upstream evidence exists.
+    const next: Experiment = { ...x, ...(patch.prerequisite_ids ? { prerequisite_ids: [...patch.prerequisite_ids] } : {}) };
+    const siblings = v.experiments.map((e) => (e.id === id ? next : e));
+    try {
+      if (patch.prerequisite_ids) validateDependencyGraph(siblings);
+      const start = patch.status ? checkTransition(siblings, id, patch.status) : null;
+      if (start) next.start_check = { ...start, at: now() } as Experiment["start_check"];
+    } catch (err) {
+      if (err instanceof DependencyError) throw new GatewayError("INVALID_DEPENDENCY", err.message, 422);
+      if (err instanceof PrerequisiteUnmet) throw new GatewayError("PREREQUISITE_UNMET", err.message, 409);
+      throw err;
+    }
+    const before = [...(x.prerequisite_ids ?? [])];
+    Object.assign(x, next, patch.status !== undefined ? { status: patch.status } : {}, patch.outcome_status !== undefined ? { outcome_status: patch.outcome_status } : {});
+    for (const k of ["success_gate", "failure_gate"] as const) if (k in patch) x[k] = patch[k] ?? null;
+    this.audit(v, "experiment.updated", `${id} ${x.status}`);
+    if (JSON.stringify(before) !== JSON.stringify(x.prerequisite_ids ?? [])) this.audit(v, "experiment.prerequisites_changed", id);
+    this.save();
     return clone(x);
+  }
+  async validationPlan(ventureId: string) {
+    try { return planDependencies((await this.v(ventureId)).experiments); }
+    catch (err) { if (err instanceof DependencyError) throw new GatewayError("INVALID_DEPENDENCY", err.message, 422); throw err; }
   }
   private async findEvent(eventId: string): Promise<[Venture, Forecast]> {
     for (const v of (await this.st()).ventures) { const f = v.forecasts.find((x) => x.event.id === eventId); if (f) return [v, f]; }

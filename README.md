@@ -55,6 +55,20 @@ Saved plans are append-only (a PostgreSQL trigger in local mode, browser storage
 
 ![Research budget planner](docs/screenshots/16-research-budget-plan.png)
 
+## Validation Dependency Planner
+
+Each experiment can name prerequisite experiments in the same venture (**Define a new experiment → Prerequisites**, or **Edit prerequisites** in the planner). A prerequisite counts as satisfied only when the upstream experiment SUCCEEDED with a CONFIRMED outcome. Until then the downstream test cannot be started or given a result: the API answers 409 `PREREQUISITE_UNMET` and the demo refuses the same way, naming each missing upstream test. Planning ahead (PROPOSED or PLANNED) is always allowed.
+
+The **Validation dependency planner** card in Validation & Forecasts shows:
+- a deterministic execution order: every test after all of its prerequisites, ties broken by the experiment log (creation time, then ID), with stages (one more than the deepest prerequisite) and a layered dependency graph;
+- each test's state: Ready, Waiting, Running, Satisfied, Awaiting confirmation (succeeded but not CONFIRMED), Closed (failed, inconclusive or abandoned) or Blocked (an upstream test closed without evidence);
+- the next eligible research activity (a PLANNED test that is Ready, else any Ready test); the Decision Room's next experiment uses the same rule;
+- the KPI: of the tests started since start checks were recorded, how many started with every prerequisite satisfied. Starts recorded before this feature are counted as unrecorded, not as satisfied.
+
+Self links, duplicate or unknown IDs and circular dependencies are rejected on create and on edit (422 `INVALID_DEPENDENCY` with the exact loop, for example `circular dependency: cf-exp-0 -> cf-exp-1 -> cf-exp-0`), and nothing is stored. Link changes are written to the audit trail. Decisions, forecast versions and outcomes are never touched. ClinicFlow's seed now has two fictional upstream tests (front-desk time study, practice-suite integration check) that the paid pilot depends on. An existing local database keeps its experiments; use **Settings → Reset local workspace** (or **Reset demo data** in the demo) to load the new seed.
+
+![Validation dependency planner](docs/screenshots/18-validation-dependency-plan.png)
+
 ## Quick start (local full mode)
 
 Prerequisites: Node.js 22+, pnpm 10, Python 3.12+, [uv](https://docs.astral.sh/uv/), PostgreSQL 16 (Docker Desktop or a local install). Ollama is optional.
@@ -108,9 +122,9 @@ NEXT_PUBLIC_BASE_PATH=/VentureDecisionOS node scripts/serve_static.mjs apps/web/
 
 | Command | What it checks |
 | --- | --- |
-| `cd apps/api && uv run pytest -q` | 114 tests: research budget planner fixtures, brute-force oracle and properties; economics formulas and properties (Hypothesis), evidence verification, review audit and agreement, decision gate, forecast hash chain, SSRF guards, provider adapters, DuckDB analytics, API and PostgreSQL append-only triggers |
+| `cd apps/api && uv run pytest -q` | 145 tests: validation dependency fixtures, permutation oracle and cycle properties; research budget planner fixtures, brute-force oracle and properties; economics formulas and properties (Hypothesis), evidence verification, review audit and agreement, decision gate, forecast hash chain, SSRF guards, provider adapters, DuckDB analytics, API and PostgreSQL append-only triggers |
 | `pnpm test` | Python/TypeScript parity on golden fixtures, OpenAPI contract coverage, formatting |
-| `pnpm --filter web build:e2e` then `pnpm test:e2e` | 14 Playwright tests: every demo route, axe accessibility, mobile, keyboard, and the full local golden walkthrough against FastAPI and PostgreSQL |
+| `pnpm --filter web build:e2e` then `pnpm test:e2e` | 24 Playwright tests: every demo route, axe accessibility, mobile, keyboard, the budget and dependency planners, and the local golden walkthrough against FastAPI and PostgreSQL |
 | `uv run --project apps/api python scripts/model_eval.py` | 20 synthetic review bundles; every scripted failure mode must be caught |
 | `uv run --project apps/api python scripts/verify_fixture_sources.py` | Pinned snapshot digests and claim states reproduce |
 | `python3 scripts/check_no_secrets.py . apps/web/out` | No credentials in the repo or the public bundle |
