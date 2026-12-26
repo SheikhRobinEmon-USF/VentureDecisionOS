@@ -193,8 +193,9 @@ export class DemoGateway implements DataGateway {
       throw err;
     }
     const before = [...(x.prerequisite_ids ?? [])];
-    Object.assign(x, next, patch.status !== undefined ? { status: patch.status } : {}, patch.outcome_status !== undefined ? { outcome_status: patch.outcome_status } : {});
-    for (const k of ["success_gate", "failure_gate"] as const) if (k in patch) x[k] = patch[k] ?? null;
+    // Every patched field is kept (as before this feature); id, created_at and the start record are not patchable.
+    const { id: _id, created_at: _created, start_check: _start, ...fields } = patch;
+    Object.assign(x, next, fields, { prerequisite_ids: next.prerequisite_ids ?? [] });
     this.audit(v, "experiment.updated", `${id} ${x.status}`);
     if (JSON.stringify(before) !== JSON.stringify(x.prerequisite_ids ?? [])) this.audit(v, "experiment.prerequisites_changed", id);
     this.save();
