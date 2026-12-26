@@ -84,7 +84,7 @@ Acceptance evidence:
 - Python and TypeScript produce identical plans and error messages for all 17 fixtures (golden parity).
 - On the fictional seeds with the illustrative (SIMULATED) numbers, $1,500 and 50 h select 4 tests across 3 ventures (score 285, $1,500.00, 49.00 h) and cover 4 of 9 key assumptions; the oracle agrees.
 
-Tests run 2026-12-19: backend 114 passed; domain 57, contracts 32, web 3 passed; Playwright 22 passed (demo, mobile, local with FastAPI + PostgreSQL), including axe on the new page; no horizontal overflow at 320, 375 and 768 px. Not measured: Lighthouse on the new page. KPI is defined (share of key uncertain assumptions covered within budget and time) but no real planning usage exists to report.
+Tests run 2026-12-19: backend 114 passed; domain 57, contracts 32, web 3 passed; Playwright 22 passed (demo, mobile, local with FastAPI + PostgreSQL), including axe on the new page; no horizontal overflow at 320, 375 and 768 px. Not measured at the time: Lighthouse on the new page (measured on 2026-12-26: 94 to 97, see the performance section). KPI is defined (share of key uncertain assumptions covered within budget and time) but no real planning usage exists to report.
 
 ## Validation Dependency Planner (added 2026-12-26, Week 4 plan item 6)
 Prerequisite links on experiments, cycle rejection, deterministic execution order, next eligible activity and the prerequisite KPI, in demo and local modes. Python engine (`services/validation_dependencies.py`) with a TypeScript twin (`packages/domain/src/validation-dependencies.ts`); API `GET /api/v1/ventures/{vid}/validation-plan`, and `prerequisite_ids` on experiment create and patch; start enforcement in the store and in the demo gateway.
@@ -96,25 +96,38 @@ Acceptance evidence:
 - API: a start is refused with 409 while either upstream test lacks confirmed evidence and allowed afterwards (KPI then 3 of 3); cycles, self links and cross-venture links are refused with 422 and nothing is stored; link changes are audited; decision and forecast rows are byte-identical before and after link edits.
 - E2E (demo and local): refusal message, cycle refusal in the editor, unlock after confirmed outcomes, next activity, and the Decision Room's next experiment.
 
-Tests run 2026-12-26: backend 145 passed; domain 85, contracts 33, web 3 passed; Playwright 24 passed (demo, mobile, local with FastAPI + PostgreSQL) including axe; no horizontal overflow at 320, 375 and 768 px; ruff, types, lint, OpenAPI check, golden reproducibility and secret scan pass. The KPI is defined and computed, but no real experiment history exists to report a value; the 3 of 3 above comes from a test fixture. Proposed KPIs and thresholds are development targets, not business results.
+Tests run 2026-12-26: backend 145 passed; domain 85, contracts 33, web 6 passed (including demo-gateway regression tests: patched fields are kept, start refusal, cycle rejection); Playwright 24 passed (demo, mobile, local with FastAPI + PostgreSQL) including axe; no horizontal overflow at 320, 375 and 768 px; ruff, types, lint, OpenAPI check, golden reproducibility and secret scan pass. The KPI is defined and computed, but no real experiment history exists to report a value; the 3 of 3 above comes from a test fixture. Proposed KPIs and thresholds are development targets, not business results.
 
-## Lighthouse re-measured (2026-12-26, Lighthouse 13.9, mobile preset, simulated throttling, local gzip server, two runs each)
+## Performance and layout-stability fixes (2026-12-26)
+Measured with Lighthouse 13.9, mobile preset, simulated throttling, local gzip server, two runs per page. "Before" is the same day's build before these fixes.
 
-| Page | Performance | Accessibility | Best practices | SEO | LCP | TBT |
-| --- | --- | --- | --- | --- | --- | --- |
-| `/` | 97 to 99 | 100 | 100 | 100 | 0.8 s | 150 to 190 ms |
-| `/validation/` before heading prerender | 71 to 74 | 100 | 100 | 100 | 4.1 to 4.2 s | 450 to 510 ms |
-| `/validation/` after heading prerender | 88 | 100 | 100 | 100 | 0.8 s | 470 ms |
-| `/validation/budget/` | 84 to 86 | 100 | 100 | 100 | 3.7 to 3.9 s | 160 to 200 ms |
-| `/decision/` | 67 to 68 | 100 | 100 | 100 | 4.6 to 4.7 s | 520 to 580 ms |
+| Page | Performance before | Performance after | LCP after | TBT after | CLS after |
+| --- | --- | --- | --- | --- | --- |
+| `/` | 97 to 99 | 96 | 0.8 s | 210 ms | 0 |
+| `/ideas/` | 70 to 72 | 86 | 0.8 s | 540 to 560 ms | 0.026 |
+| `/research/` | 74 to 75 | 76 | 3.8 s | 480 to 530 ms | 0 |
+| `/review/` | 87 to 88 | 97 to 99 | 0.8 s | 150 to 190 ms | 0 |
+| `/economics/` | 82 to 83 | 84 | 0.8 s | 630 to 640 ms | 0 |
+| `/simulator/` | 96 to 97 | 97 to 98 | 0.8 s | 160 to 190 ms | 0 |
+| `/validation/` | 71 to 74 | 97 to 98 | 0.8 s | 150 to 200 ms | 0 |
+| `/validation/budget/` | 84 to 86 | 94 to 97 | 0.8 s | 190 to 300 ms | 0 |
+| `/decision/` | 64 to 68 | 96 to 98 | 0.8 s | 180 to 220 ms | 0 |
+| `/settings/` | 87 to 88 | 96 to 98 | 0.8 s | 180 to 220 ms | 0 |
+| `/methodology/` | 97 | 95 to 98 | 0.8 s | 160 to 250 ms | 0 |
 
-Desktop preset (Lighthouse 12, one run): 92 to 99 on the same pages. The Validation heading is now part of the exported HTML, as was done for the Simulator and Economics Lab. The performance target of 90 is still missed on mobile for `/validation/`, `/validation/budget/` and `/decision/`. The Decision Room heading includes the venture name, so it cannot be prerendered without a design change. Remaining cost is script work on load (engines and charts).
+Accessibility, best practices and SEO are 100 on every page. Landing-page desktop CLS went from 0.178 to 0.003, and CLS on the workspace pages from 0.079 to 0. What changed:
+- Workspace headings for Ideas, Review, Validation, Budget, Decision Room and Settings are part of the exported HTML. The Decision Room heading is now "The recommendation and its reasons", with the venture named in the line below it (screenshots 07 and 14 show the earlier heading).
+- Metric-matched fallback fonts (Georgia and Arial scaled to Fraunces and Manrope) stop the hero heading from gaining a line when the web font arrives. They were checked here with Gelasio and Liberation Sans, which are metric-compatible with Georgia and Arial; real Georgia and Arial were not available in the sandbox.
+- `main` reserves the viewport height, so the footer no longer jumps when a workspace renders, and the landing card reserves space for lines that load later.
+- Charts load ECharts only when they come within 300 px of the viewport, and ECharts is imported through one tree-shaken module (about 740 KB instead of about 918 KB across four chunks).
+
+Still below the target of 90: Research (LCP is its heading, which shows the venture name and idea and is checked by E2E when the venture changes), and Ideas and Economics (about 340 ms of ECharts start-up for charts visible on load). Next steps: a static Research heading, if the design allows it, and moving engine and chart work off the main thread.
 
 ## Multiple ventures (added 2026-11-30)
 Sidebar ventures list with New venture dialog, recent ordering, search, rename and delete, in demo and local modes. E2E: 16/16 pass, including isolation between ventures and PostgreSQL persistence.
 
 ## Data visualization (added 2026-11-29)
-Donut, treemap, heat maps, world map, index bars, area, stacked bars, step line, radar and meters across all seven workspaces; palette validated in both themes; no horizontal overflow at 375 px; axe scans clean; 14/14 E2E pass after the change. Lighthouse was not re-measured after adding charts; expect the chart pages to be somewhat heavier (ECharts loads lazily per page).
+Donut, treemap, heat maps, world map, index bars, area, stacked bars, step line, radar and meters across all seven workspaces; palette validated in both themes; no horizontal overflow at 375 px; axe scans clean; 14/14 E2E pass after the change. Lighthouse was not re-measured at the time; see the 2026-12-26 performance section for current numbers.
 
 ## Not done or not verifiable here
 - **Real Ollama review:** Ollama's install and model hosts were unreachable from the build sandbox. Adapters are tested against protocol-faithful mocks. To verify: `ollama pull qwen3:4b`, set `OLLAMA_MARKET_MODEL`, run a review round and `scripts/model_eval.py --ollama qwen3:4b`.

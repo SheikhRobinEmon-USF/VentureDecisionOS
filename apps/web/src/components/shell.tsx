@@ -196,7 +196,7 @@ function Chrome({ children }: { children: ReactNode }) {
             </div>
           </header>
           {/* CSS-only entrance (transform, not opacity) so the largest paint never waits for JavaScript. */}
-          <main id="main" key={path} tabIndex={-1} className="page-enter mx-auto w-full max-w-[1400px] flex-1 px-4 py-8 outline-none md:px-8">
+          <main id="main" key={path} tabIndex={-1} className="page-enter mx-auto min-h-dvh w-full max-w-[1400px] flex-1 px-4 py-8 outline-none md:px-8">
             {children}
           </main>
           <footer className="border-t border-line px-4 py-4 text-xs text-muted md:px-8" data-print-hide>

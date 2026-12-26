@@ -164,9 +164,10 @@ function Inner({ v }: { v: Venture }) {
   const review = ev.review_rounds[ev.review_rounds.length - 1]?.metrics;
   return (
     <div className="space-y-6">
-      <SectionHeader eyebrow="07 Decision Room" title={`${v.name}: the recommendation and its reasons`} actions={<ExportMenu v={v} />}>
-        Deterministic rules combine research coverage, source quality, reviewer dissent, economics and validation evidence. Model prose never sets the score or the decision.
-      </SectionHeader>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-ink-2">Recommendation for <b className="font-semibold text-ink">{v.name}</b></p>
+        <div data-print-hide><ExportMenu v={v} /></div>
+      </div>
       {whatIf ? <Notice tone="warn" title="What-if preview">This view reflects unsaved rubric changes. Saved recommendation: {human(saved.data.decision.recommendation)}.</Notice> : null}
       <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
         <Card eyebrow={`System recommendation, gate ${d.decision_version}`}>
@@ -220,6 +221,15 @@ function Inner({ v }: { v: Venture }) {
       <Card title="User judgment" eyebrow="Override is labeled, never AI-validated"><Override v={v} ev={saved.data} /></Card>
       <p className="text-xs text-muted">{APP_MODE === "demo" ? "Demo: computed in your browser with the same deterministic TypeScript engine that is parity-tested against the Python backend." : "Local: computed by the FastAPI engine from versioned PostgreSQL records."} Rubric {ev.readiness.rubric_version}, confidence {ev.confidence.version}, gate {d.decision_version}.</p>
     </div>
+  );
+}
+
+/** Static heading, rendered into the exported HTML so it paints before the venture data loads. */
+export function DecisionHeader() {
+  return (
+    <SectionHeader eyebrow="07 Decision Room" title="The recommendation and its reasons">
+      Deterministic rules combine research coverage, source quality, reviewer dissent, economics and validation evidence. Model prose never sets the score or the decision.
+    </SectionHeader>
   );
 }
 

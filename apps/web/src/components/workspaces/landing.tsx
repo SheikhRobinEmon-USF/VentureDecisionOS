@@ -48,8 +48,8 @@ export function Landing() {
             {mounted && featured ? <LabelTag label={featured.label} /> : null}
           </div>
           <h2 className="mt-2 font-display text-2xl font-semibold">{mounted ? featured?.name ?? "Loading" : "Loading"}</h2>
-          <p className="mt-1 text-sm text-ink-2">{mounted ? featured?.idea : null}</p>
-          <div className="mt-5 flex flex-wrap gap-1.5">{(mounted ? Object.entries(counts) : []).map(([s, n]) => <span key={s} className="inline-flex items-center gap-1"><ClaimStatus state={s} /><span className="font-mono text-xs text-muted">{n}</span></span>)}</div>
+          <p className="mt-1 min-h-10 text-sm text-ink-2">{mounted ? featured?.idea : null}</p>
+          <div className="mt-5 flex min-h-[1.8rem] flex-wrap gap-1.5">{(mounted ? Object.entries(counts) : []).map(([s, n]) => <span key={s} className="inline-flex items-center gap-1"><ClaimStatus state={s} /><span className="font-mono text-xs text-muted">{n}</span></span>)}</div>
           <div className="mt-5 flex items-center justify-between gap-3 border-t border-line pt-4">
             <div>
               <p className="eyebrow">System recommendation</p>
@@ -57,10 +57,9 @@ export function Landing() {
             </div>
             <Link href={`/decision/${q}`} className="btn">Why <ArrowRight size={14} aria-hidden /></Link>
           </div>
-          {mounted && wdi ? (
-            <p className="mt-4 flex items-start gap-2 text-xs text-muted"><Database size={13} aria-hidden className="mt-0.5 text-mineral" />
-              Official indicators: {wdi.publisher}, snapshot retrieved {fmtDate(wdi.retrieved_at)} (SHA-256 {wdi.text_sha256?.slice(0, 12)}).</p>
-          ) : null}
+          {/* Space is reserved so the card does not grow when the snapshot line arrives. */}
+          <p className="mt-4 flex min-h-8 items-start gap-2 text-xs text-muted">{mounted && wdi ? <><Database size={13} aria-hidden className="mt-0.5 text-mineral" />
+              Official indicators: {wdi.publisher}, snapshot retrieved {fmtDate(wdi.retrieved_at)} (SHA-256 {wdi.text_sha256?.slice(0, 12)}).</> : null}</p>
         </div>
       </section>
 

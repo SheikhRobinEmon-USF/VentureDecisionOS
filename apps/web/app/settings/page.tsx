@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { ClientPage } from "@/components/page";
-import { SettingsWorkspace } from "@/components/workspaces/settings";
+import { SettingsHeader, SettingsWorkspace } from "@/components/workspaces/settings";
 
 export const metadata: Metadata = { title: "Settings" };
 
 export default function Page() {
-  return <ClientPage><SettingsWorkspace /></ClientPage>;
+  return <div className="space-y-6"><SettingsHeader /><ClientPage><SettingsWorkspace /></ClientPage></div>;
 }

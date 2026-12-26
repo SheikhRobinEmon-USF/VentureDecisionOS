@@ -7,6 +7,13 @@ import { API_BASE, APP_MODE } from "@/lib/config";
 import { getGateway } from "@/lib/gateway-factory";
 import { Card, Notice, Pill, SectionHeader } from "../ui";
 
+/** Static heading, rendered into the exported HTML so it paints before the venture data loads. */
+export function SettingsHeader() {
+  return (
+    <SectionHeader eyebrow="Settings" title="Mode, services and data">Everything entered stays local by default. Hosted inference requires explicit opt-in and your own key, configured only in the backend environment.</SectionHeader>
+  );
+}
+
 export function SettingsWorkspace() {
   const caps = useCapabilities();
   const health = useQuery({ queryKey: ["health"], queryFn: () => getGateway().health(), retry: 0 });
@@ -21,8 +28,7 @@ export function SettingsWorkspace() {
   };
   return (
     <div className="space-y-6">
-      <SectionHeader eyebrow="Settings" title="Mode, services and data">Everything entered stays local by default. Hosted inference requires explicit opt-in and your own key, configured only in the backend environment.</SectionHeader>
-      <div className="grid gap-6 lg:grid-cols-2">
+            <div className="grid gap-6 lg:grid-cols-2">
         <Card title="Runtime mode" eyebrow="Build-time setting">
           <p className="text-sm"><Pill tone="amber">{APP_MODE.toUpperCase()}</Pill></p>
           {APP_MODE === "demo" ? (

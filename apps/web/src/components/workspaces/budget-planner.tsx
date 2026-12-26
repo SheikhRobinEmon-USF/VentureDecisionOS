@@ -163,6 +163,15 @@ function SavedPlans({ onLoad }: { onLoad: (p: SavedBudgetPlan) => void }) {
   );
 }
 
+/** Static heading, rendered into the exported HTML so it paints before the venture data loads. */
+export function BudgetPlannerHeader() {
+  return (
+    <SectionHeader eyebrow="06 Validation & Forecasts" title="Where should the next research hours go?" actions={<Link href="/validation/" className="btn"><FlaskConical size={15} aria-hidden />Venture experiments</Link>}>
+      Pick up to five ventures, price one test per key assumption, and set one budget. The planner checks every combination and recommends the tests that fit both the cost and the effort limit with the highest total score you assigned.
+    </SectionHeader>
+  );
+}
+
 export function BudgetPlannerWorkspace() {
   const list = useVentureList();
   const qc = useQueryClient();
@@ -236,9 +245,6 @@ export function BudgetPlannerWorkspace() {
   if (list.isLoading || !allLoaded || scope === null || rows === null) return <Loading label="Loading ventures" />;
   return (
     <div className="space-y-6">
-      <SectionHeader eyebrow="06 Validation & Forecasts" title="Where should the next research hours go?" actions={<Link href="/validation/" className="btn"><FlaskConical size={15} aria-hidden />Venture experiments</Link>}>
-        Pick up to five ventures, price one test per key assumption, and set one budget. The planner checks every combination and recommends the tests that fit both the cost and the effort limit with the highest total score you assigned.
-      </SectionHeader>
       <Notice tone="info" title="Scores are your judgment, not a forecast">Value scores (0 to 100) are relative priorities you enter. The plan is the best fit for those scores; it is not a calibrated return, a success probability or investment advice.</Notice>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">

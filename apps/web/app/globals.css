@@ -4,6 +4,18 @@
 @import "@fontsource-variable/jetbrains-mono/index.css";
 
 /*
+ * Metric-matched fallbacks: while the web fonts load, Georgia and Arial are scaled to the same width
+ * and line box as Fraunces and Manrope, so text does not reflow (layout shift) when the fonts swap in.
+ * size-adjust = measured width ratio on this site's text; ascent/descent = font hhea metrics / size-adjust.
+ * Georgia and Arial have no 600 weight, so semibold text falls back to their Bold faces with their own ratio.
+ * Gelasio, Liberation Sans and Arimo are metric-compatible stand-ins on systems without Georgia or Arial.
+ */
+@font-face { font-family: "Fraunces Fallback"; font-weight: 100 500; src: local("Georgia"), local("Gelasio Regular"); size-adjust: 105.2%; ascent-override: 93%; descent-override: 24.2%; line-gap-override: 0%; }
+@font-face { font-family: "Fraunces Fallback"; font-weight: 600 900; src: local("Georgia Bold"), local("Georgia-Bold"), local("Gelasio Bold"); size-adjust: 93.5%; ascent-override: 104.6%; descent-override: 27.3%; line-gap-override: 0%; }
+@font-face { font-family: "Manrope Fallback"; font-weight: 100 500; src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("Arimo"); size-adjust: 102.8%; ascent-override: 103.7%; descent-override: 29.2%; line-gap-override: 0%; }
+@font-face { font-family: "Manrope Fallback"; font-weight: 600 900; src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold"), local("Arimo Bold"); size-adjust: 98.7%; ascent-override: 108%; descent-override: 30.4%; line-gap-override: 0%; }
+
+/*
  * Venture Decision OS design tokens.
  * Deep ink with restrained amber and mineral accents. Evidence states always pair a word and an icon
  * with color, so nothing depends on color alone. Dark ink is the default; paper is the light theme.
@@ -145,8 +157,8 @@
   --color-contradicted-soft: var(--contradicted-soft);
   --color-missing: var(--missing);
   --color-missing-soft: var(--missing-soft);
-  --font-display: "Fraunces Variable", ui-serif, Georgia, serif;
-  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fraunces Variable", "Fraunces Fallback", ui-serif, Georgia, serif;
+  --font-sans: "Manrope Variable", "Manrope Fallback", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono Variable", ui-monospace, "SFMono-Regular", monospace;
   --shadow-card: var(--shadow);
 }

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTheme } from "@/providers/app-providers";
 
 /** Chart tokens resolved from CSS custom properties, so light and dark are each their own validated steps. */
@@ -69,17 +69,23 @@ async function ensureWorldMap(echarts: typeof import("echarts/core")) {
 export function EChart({ option, label, height = 300, map = false, className }: { option: (t: ChartTokens) => Option; label: string; height?: number; map?: boolean; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const { theme } = useTheme();
+  // ECharts is large; load and draw it only when the chart is near the viewport, so charts further
+  // down the page do not block the main thread while the page first loads.
+  const [near, setNear] = useState(false);
   useEffect(() => {
+    const el = ref.current;
+    if (!el || near) return;
+    const io = new IntersectionObserver((entries) => { if (entries.some((e) => e.isIntersecting)) { setNear(true); io.disconnect(); } }, { rootMargin: "300px 0px" });
+    io.observe(el);
+    return () => io.disconnect();
+  }, [near]);
+  useEffect(() => {
+    if (!near) return;
     let disposed = false;
     let chart: { dispose: () => void; resize: () => void; setOption: (o: unknown, notMerge?: boolean) => void } | null = null;
     let ro: ResizeObserver | null = null;
     (async () => {
-      const echarts = await import("echarts/core");
-      const [charts, comps, { SVGRenderer }] = await Promise.all([import("echarts/charts"), import("echarts/components"), import("echarts/renderers")]);
-      echarts.use([
-        charts.LineChart, charts.BarChart, charts.PieChart, charts.TreemapChart, charts.HeatmapChart, charts.RadarChart, charts.MapChart, charts.GaugeChart, charts.ScatterChart,
-        comps.GridComponent, comps.TooltipComponent, comps.LegendComponent, comps.MarkLineComponent, comps.MarkAreaComponent, comps.VisualMapComponent, comps.GeoComponent, comps.RadarComponent, SVGRenderer,
-      ]);
+      const { echarts } = await import("./echarts-setup");
       if (map) await ensureWorldMap(echarts);
       if (disposed || !ref.current) return;
       chart = echarts.init(ref.current, undefined, { renderer: "svg" });
@@ -88,7 +94,7 @@ export function EChart({ option, label, height = 300, map = false, className }: 
       ro.observe(ref.current);
     })();
     return () => { disposed = true; ro?.disconnect(); chart?.dispose(); };
-  }, [option, map, theme]);
+  }, [option, map, theme, near]);
   return <div ref={ref} role="img" aria-label={label} style={{ height }} className={className ?? "w-full"} />;
 }
 

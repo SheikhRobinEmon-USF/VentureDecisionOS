@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { ClientPage } from "@/components/page";
-import { BudgetPlannerWorkspace } from "@/components/workspaces/budget-planner";
+import { BudgetPlannerHeader, BudgetPlannerWorkspace } from "@/components/workspaces/budget-planner";
 
 export const metadata: Metadata = { title: "Research budget planner" };
 
 export default function Page() {
-  return <ClientPage><BudgetPlannerWorkspace /></ClientPage>;
+  return <div className="space-y-6"><BudgetPlannerHeader /><ClientPage><BudgetPlannerWorkspace /></ClientPage></div>;
 }

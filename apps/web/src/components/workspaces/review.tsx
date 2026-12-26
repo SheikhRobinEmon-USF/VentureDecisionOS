@@ -118,6 +118,15 @@ function Reviewers({ round, r }: { round: Venture["review_rounds"][number]; r: R
   );
 }
 
+/** Static heading, rendered into the exported HTML so it paints before the venture data loads. */
+export function ReviewHeader() {
+  return (
+    <SectionHeader eyebrow="03 AI Review Board" title="Independent reviewers, open disagreement">
+      Role-separated reviewers judge the same frozen evidence bundle. Code audits every cited evidence ID. Agreement is a quality signal, never forced, and never a success probability.
+    </SectionHeader>
+  );
+}
+
 export function ReviewWorkspace() {
   return (
     <WithVenture>
@@ -138,9 +147,7 @@ function ReviewInner({ v }: { v: Venture }) {
   const run = async () => { setErr(null); try { await start.mutateAsync(undefined); setSel(null); } catch (e) { setErr(e instanceof Error ? e.message : String(e)); } };
   return (
     <div className="space-y-6">
-      <SectionHeader eyebrow="03 AI Review Board" title="Independent reviewers, open disagreement" actions={APP_MODE === "local" ? <button type="button" className="btn btn-primary" onClick={run} disabled={start.isPending}><Play size={15} aria-hidden />{start.isPending ? "Reviewing sequentially" : "Start new review round"}</button> : null}>
-        Role-separated reviewers judge the same frozen evidence bundle. Code audits every cited evidence ID. Agreement is a quality signal, never forced, and never a success probability.
-      </SectionHeader>
+      {APP_MODE === "local" ? <div className="flex justify-end" data-print-hide><button type="button" className="btn btn-primary" onClick={run} disabled={start.isPending}><Play size={15} aria-hidden />{start.isPending ? "Reviewing sequentially" : "Start new review round"}</button></div> : null}
       <Availability />
       {err ? <Notice tone="bad" title="Review could not run">{err}</Notice> : null}
       {!rounds.length ? <EmptyState title="No review rounds yet">Start a round in the local app. Prior rounds are always retained.</EmptyState> : null}

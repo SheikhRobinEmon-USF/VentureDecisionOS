@@ -131,6 +131,15 @@ function Generator({ onUse }: { onUse: (i: VentureInput) => void }) {
   );
 }
 
+/** Static heading, rendered into the exported HTML so it paints before the venture data loads. */
+export function IdeasHeader() {
+  return (
+    <SectionHeader eyebrow="01 Idea Discovery" title="Ideas are hypotheses until evidence says otherwise">
+      Compare ventures, start from an authored prompt, or describe your own. Nothing here is a validated opportunity.
+    </SectionHeader>
+  );
+}
+
 export function IdeasWorkspace() {
   const list = useVentureList();
   const router = useRouter();
@@ -140,10 +149,7 @@ export function IdeasWorkspace() {
   const applyPreset = (p: VentureInput) => { setPreset(p); document.getElementById("create")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   return (
     <div className="space-y-8">
-      <SectionHeader eyebrow="01 Idea Discovery" title="Ideas are hypotheses until evidence says otherwise">
-        Compare ventures, start from an authored prompt, or describe your own. Nothing here is a validated opportunity.
-      </SectionHeader>
-      <Card title="Venture comparison" eyebrow="Your workspace" className="min-h-[22rem]">
+            <Card title="Venture comparison" eyebrow="Your workspace" className="min-h-[22rem]">
         <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
           <table className="data-table">
             <caption>Claims by verification state and the current deterministic recommendation for each venture.</caption>
