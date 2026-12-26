@@ -1,0 +1,1066 @@
+{
+ "label": "SYNTHETIC",
+ "note": "Hand-checked validation dependency fixtures. Experiments are synthetic.",
+ "valid": [
+  {
+   "name": "single experiment",
+   "experiments": [
+    {
+     "id": "a",
+     "title": "Experiment a",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": []
+    }
+   ],
+   "expected": {
+    "order": [
+     "a"
+    ],
+    "states": {
+     "a": "READY"
+    },
+    "stages": {
+     "a": 1
+    },
+    "next": "a"
+   }
+  },
+  {
+   "name": "linear chain",
+   "experiments": [
+    {
+     "id": "a",
+     "title": "Experiment a",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": []
+    },
+    {
+     "id": "b",
+     "title": "Experiment b",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "a"
+     ]
+    },
+    {
+     "id": "c",
+     "title": "Experiment c",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "b"
+     ]
+    }
+   ],
+   "expected": {
+    "order": [
+     "a",
+     "b",
+     "c"
+    ],
+    "states": {
+     "a": "READY",
+     "b": "WAITING",
+     "c": "WAITING"
+    },
+    "stages": {
+     "a": 1,
+     "b": 2,
+     "c": 3
+    },
+    "next": "a"
+   }
+  },
+  {
+   "name": "confirmed upstream unlocks the next test",
+   "experiments": [
+    {
+     "id": "a",
+     "title": "Experiment a",
+     "status": "SUCCEEDED",
+     "outcome_status": "CONFIRMED",
+     "prerequisite_ids": []
+    },
+    {
+     "id": "b",
+     "title": "Experiment b",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "a"
+     ]
+    },
+    {
+     "id": "c",
+     "title": "Experiment c",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "b"
+     ]
+    }
+   ],
+   "expected": {
+    "order": [
+     "a",
+     "b",
+     "c"
+    ],
+    "states": {
+     "a": "SATISFIED",
+     "b": "READY",
+     "c": "WAITING"
+    },
+    "next": "b"
+   }
+  },
+  {
+   "name": "unconfirmed success does not satisfy",
+   "experiments": [
+    {
+     "id": "a",
+     "title": "Experiment a",
+     "status": "SUCCEEDED",
+     "outcome_status": "SELF_REPORTED",
+     "prerequisite_ids": []
+    },
+    {
+     "id": "b",
+     "title": "Experiment b",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "a"
+     ]
+    }
+   ],
+   "expected": {
+    "order": [
+     "a",
+     "b"
+    ],
+    "states": {
+     "a": "AWAITING_CONFIRMATION",
+     "b": "WAITING"
+    },
+    "next": null
+   }
+  },
+  {
+   "name": "failed upstream blocks the chain",
+   "experiments": [
+    {
+     "id": "a",
+     "title": "Experiment a",
+     "status": "FAILED",
+     "outcome_status": null,
+     "prerequisite_ids": []
+    },
+    {
+     "id": "b",
+     "title": "Experiment b",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "a"
+     ]
+    },
+    {
+     "id": "c",
+     "title": "Experiment c",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "b"
+     ]
+    }
+   ],
+   "expected": {
+    "order": [
+     "a",
+     "b",
+     "c"
+    ],
+    "states": {
+     "a": "CLOSED",
+     "b": "BLOCKED",
+     "c": "BLOCKED"
+    },
+    "next": null
+   }
+  },
+  {
+   "name": "diamond",
+   "experiments": [
+    {
+     "id": "a",
+     "title": "Experiment a",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": []
+    },
+    {
+     "id": "b",
+     "title": "Experiment b",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "a"
+     ]
+    },
+    {
+     "id": "c",
+     "title": "Experiment c",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "a"
+     ]
+    },
+    {
+     "id": "d",
+     "title": "Experiment d",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "b",
+      "c"
+     ]
+    }
+   ],
+   "expected": {
+    "order": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "stages": {
+     "a": 1,
+     "b": 2,
+     "c": 2,
+     "d": 3
+    },
+    "states": {
+     "a": "READY",
+     "b": "WAITING",
+     "c": "WAITING",
+     "d": "WAITING"
+    },
+    "next": "a"
+   }
+  },
+  {
+   "name": "diamond partly done",
+   "experiments": [
+    {
+     "id": "a",
+     "title": "Experiment a",
+     "status": "SUCCEEDED",
+     "outcome_status": "CONFIRMED",
+     "prerequisite_ids": []
+    },
+    {
+     "id": "b",
+     "title": "Experiment b",
+     "status": "SUCCEEDED",
+     "outcome_status": "CONFIRMED",
+     "prerequisite_ids": [
+      "a"
+     ]
+    },
+    {
+     "id": "c",
+     "title": "Experiment c",
+     "status": "RUNNING",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "a"
+     ]
+    },
+    {
+     "id": "d",
+     "title": "Experiment d",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "b",
+      "c"
+     ]
+    }
+   ],
+   "expected": {
+    "order": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "states": {
+     "a": "SATISFIED",
+     "b": "SATISFIED",
+     "c": "RUNNING",
+     "d": "WAITING"
+    },
+    "unmet": {
+     "d": [
+      "c"
+     ]
+    },
+    "next": null
+   }
+  },
+  {
+   "name": "ties follow creation time",
+   "experiments": [
+    {
+     "id": "x",
+     "title": "Experiment x",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [],
+     "created_at": "2027-01-02T00:00:00+00:00"
+    },
+    {
+     "id": "y",
+     "title": "Experiment y",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [],
+     "created_at": "2027-01-01T00:00:00+00:00"
+    }
+   ],
+   "expected": {
+    "order": [
+     "y",
+     "x"
+    ],
+    "next": "y"
+   }
+  },
+  {
+   "name": "ties without times follow id",
+   "experiments": [
+    {
+     "id": "b",
+     "title": "Experiment b",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": []
+    },
+    {
+     "id": "a",
+     "title": "Experiment a",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": []
+    }
+   ],
+   "expected": {
+    "order": [
+     "a",
+     "b"
+    ],
+    "next": "a"
+   }
+  },
+  {
+   "name": "planned test preferred as next activity",
+   "experiments": [
+    {
+     "id": "a",
+     "title": "Experiment a",
+     "status": "PROPOSED",
+     "outcome_status": null,
+     "prerequisite_ids": []
+    },
+    {
+     "id": "b",
+     "title": "Experiment b",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": []
+    }
+   ],
+   "expected": {
+    "order": [
+     "a",
+     "b"
+    ],
+    "states": {
+     "a": "READY",
+     "b": "READY"
+    },
+    "ready": [
+     "a",
+     "b"
+    ],
+    "next": "b"
+   }
+  },
+  {
+   "name": "disconnected components",
+   "experiments": [
+    {
+     "id": "a",
+     "title": "Experiment a",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": []
+    },
+    {
+     "id": "b",
+     "title": "Experiment b",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "a"
+     ]
+    },
+    {
+     "id": "c",
+     "title": "Experiment c",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": []
+    },
+    {
+     "id": "d",
+     "title": "Experiment d",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "c"
+     ]
+    }
+   ],
+   "expected": {
+    "order": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "stages": {
+     "a": 1,
+     "b": 2,
+     "c": 1,
+     "d": 2
+    },
+    "next": "a"
+   }
+  },
+  {
+   "name": "dependent sorting first still waits for its root",
+   "experiments": [
+    {
+     "id": "z",
+     "title": "Experiment z",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": []
+    },
+    {
+     "id": "a",
+     "title": "Experiment a",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "z"
+     ]
+    }
+   ],
+   "expected": {
+    "order": [
+     "z",
+     "a"
+    ],
+    "states": {
+     "z": "READY",
+     "a": "WAITING"
+    },
+    "next": "z"
+   }
+  },
+  {
+   "name": "abandoned upstream blocks",
+   "experiments": [
+    {
+     "id": "a",
+     "title": "Experiment a",
+     "status": "ABANDONED",
+     "outcome_status": null,
+     "prerequisite_ids": []
+    },
+    {
+     "id": "b",
+     "title": "Experiment b",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "a"
+     ]
+    }
+   ],
+   "expected": {
+    "order": [
+     "a",
+     "b"
+    ],
+    "states": {
+     "a": "CLOSED",
+     "b": "BLOCKED"
+    },
+    "next": null
+   }
+  },
+  {
+   "name": "inconclusive upstream blocks",
+   "experiments": [
+    {
+     "id": "a",
+     "title": "Experiment a",
+     "status": "INCONCLUSIVE",
+     "outcome_status": null,
+     "prerequisite_ids": []
+    },
+    {
+     "id": "b",
+     "title": "Experiment b",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "a"
+     ]
+    }
+   ],
+   "expected": {
+    "order": [
+     "a",
+     "b"
+    ],
+    "states": {
+     "a": "CLOSED",
+     "b": "BLOCKED"
+    },
+    "next": null
+   }
+  },
+  {
+   "name": "six-step chain",
+   "experiments": [
+    {
+     "id": "s1",
+     "title": "Experiment s1",
+     "status": "SUCCEEDED",
+     "outcome_status": "CONFIRMED",
+     "prerequisite_ids": []
+    },
+    {
+     "id": "s2",
+     "title": "Experiment s2",
+     "status": "SUCCEEDED",
+     "outcome_status": "CONFIRMED",
+     "prerequisite_ids": [
+      "s1"
+     ]
+    },
+    {
+     "id": "s3",
+     "title": "Experiment s3",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "s2"
+     ]
+    },
+    {
+     "id": "s4",
+     "title": "Experiment s4",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "s3"
+     ]
+    },
+    {
+     "id": "s5",
+     "title": "Experiment s5",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "s4"
+     ]
+    },
+    {
+     "id": "s6",
+     "title": "Experiment s6",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "s5"
+     ]
+    }
+   ],
+   "expected": {
+    "order": [
+     "s1",
+     "s2",
+     "s3",
+     "s4",
+     "s5",
+     "s6"
+    ],
+    "stages": {
+     "s1": 1,
+     "s2": 2,
+     "s3": 3,
+     "s4": 4,
+     "s5": 5,
+     "s6": 6
+    },
+    "states": {
+     "s3": "READY",
+     "s6": "WAITING"
+    },
+    "next": "s3"
+   }
+  },
+  {
+   "name": "several prerequisites, some unmet",
+   "experiments": [
+    {
+     "id": "a",
+     "title": "Experiment a",
+     "status": "SUCCEEDED",
+     "outcome_status": "CONFIRMED",
+     "prerequisite_ids": []
+    },
+    {
+     "id": "b",
+     "title": "Experiment b",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": []
+    },
+    {
+     "id": "c",
+     "title": "Experiment c",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": []
+    },
+    {
+     "id": "d",
+     "title": "Experiment d",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "a",
+      "b",
+      "c"
+     ]
+    }
+   ],
+   "expected": {
+    "order": [
+     "a",
+     "b",
+     "c",
+     "d"
+    ],
+    "states": {
+     "d": "WAITING"
+    },
+    "unmet": {
+     "d": [
+      "b",
+      "c"
+     ]
+    },
+    "ready": [
+     "b",
+     "c"
+    ],
+    "next": "b"
+   }
+  },
+  {
+   "name": "blocked wins over waiting",
+   "experiments": [
+    {
+     "id": "b",
+     "title": "Experiment b",
+     "status": "FAILED",
+     "outcome_status": null,
+     "prerequisite_ids": []
+    },
+    {
+     "id": "c",
+     "title": "Experiment c",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": []
+    },
+    {
+     "id": "d",
+     "title": "Experiment d",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "b",
+      "c"
+     ]
+    }
+   ],
+   "expected": {
+    "order": [
+     "b",
+     "c",
+     "d"
+    ],
+    "states": {
+     "b": "CLOSED",
+     "c": "READY",
+     "d": "BLOCKED"
+    },
+    "next": "c"
+   }
+  },
+  {
+   "name": "legacy start without a record",
+   "experiments": [
+    {
+     "id": "a",
+     "title": "Experiment a",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": []
+    },
+    {
+     "id": "b",
+     "title": "Experiment b",
+     "status": "RUNNING",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "a"
+     ]
+    }
+   ],
+   "expected": {
+    "order": [
+     "a",
+     "b"
+    ],
+    "states": {
+     "a": "READY",
+     "b": "RUNNING"
+    },
+    "kpi": {
+     "executed": 1,
+     "recorded": 0,
+     "with_prerequisites_satisfied": 0,
+     "unrecorded": 1,
+     "ratio": null
+    }
+   }
+  },
+  {
+   "name": "execution compliance KPI",
+   "experiments": [
+    {
+     "id": "a",
+     "title": "Experiment a",
+     "status": "SUCCEEDED",
+     "outcome_status": "CONFIRMED",
+     "prerequisite_ids": [],
+     "start_check": {
+      "prerequisite_ids": [],
+      "prerequisites_satisfied": true
+     }
+    },
+    {
+     "id": "b",
+     "title": "Experiment b",
+     "status": "RUNNING",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "a"
+     ],
+     "start_check": {
+      "prerequisite_ids": [
+       "a"
+      ],
+      "prerequisites_satisfied": true
+     }
+    },
+    {
+     "id": "c",
+     "title": "Experiment c",
+     "status": "FAILED",
+     "outcome_status": null,
+     "prerequisite_ids": []
+    }
+   ],
+   "expected": {
+    "order": [
+     "a",
+     "b",
+     "c"
+    ],
+    "kpi": {
+     "executed": 3,
+     "recorded": 2,
+     "with_prerequisites_satisfied": 2,
+     "unrecorded": 1,
+     "ratio": "1.0000"
+    }
+   }
+  },
+  {
+   "name": "no experiments",
+   "experiments": [],
+   "expected": {
+    "order": [],
+    "next": null,
+    "kpi": {
+     "executed": 0,
+     "recorded": 0,
+     "with_prerequisites_satisfied": 0,
+     "unrecorded": 0,
+     "ratio": null
+    }
+   }
+  }
+ ],
+ "rejected": [
+  {
+   "name": "self dependency",
+   "experiments": [
+    {
+     "id": "a",
+     "title": "Experiment a",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "a"
+     ]
+    }
+   ],
+   "error": "a: an experiment cannot depend on itself"
+  },
+  {
+   "name": "two-node cycle",
+   "experiments": [
+    {
+     "id": "a",
+     "title": "Experiment a",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "b"
+     ]
+    },
+    {
+     "id": "b",
+     "title": "Experiment b",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "a"
+     ]
+    }
+   ],
+   "error": "circular dependency: a -> b -> a"
+  },
+  {
+   "name": "three-node cycle",
+   "experiments": [
+    {
+     "id": "a",
+     "title": "Experiment a",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "c"
+     ]
+    },
+    {
+     "id": "b",
+     "title": "Experiment b",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "a"
+     ]
+    },
+    {
+     "id": "c",
+     "title": "Experiment c",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "b"
+     ]
+    }
+   ],
+   "error": "circular dependency: a -> c -> b -> a"
+  },
+  {
+   "name": "cycle beside a valid root",
+   "experiments": [
+    {
+     "id": "r",
+     "title": "Experiment r",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": []
+    },
+    {
+     "id": "x",
+     "title": "Experiment x",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "r",
+      "y"
+     ]
+    },
+    {
+     "id": "y",
+     "title": "Experiment y",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "x"
+     ]
+    }
+   ],
+   "error": "circular dependency: x -> y -> x"
+  },
+  {
+   "name": "cycle inside a larger graph",
+   "experiments": [
+    {
+     "id": "a",
+     "title": "Experiment a",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": []
+    },
+    {
+     "id": "b",
+     "title": "Experiment b",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "a",
+      "d"
+     ]
+    },
+    {
+     "id": "c",
+     "title": "Experiment c",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "b"
+     ]
+    },
+    {
+     "id": "d",
+     "title": "Experiment d",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "c"
+     ]
+    }
+   ],
+   "error": "circular dependency: b -> d -> c -> b"
+  },
+  {
+   "name": "four-node cycle",
+   "experiments": [
+    {
+     "id": "a",
+     "title": "Experiment a",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "b"
+     ]
+    },
+    {
+     "id": "b",
+     "title": "Experiment b",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "c"
+     ]
+    },
+    {
+     "id": "c",
+     "title": "Experiment c",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "d"
+     ]
+    },
+    {
+     "id": "d",
+     "title": "Experiment d",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "a"
+     ]
+    }
+   ],
+   "error": "circular dependency: a -> b -> c -> d -> a"
+  },
+  {
+   "name": "unknown prerequisite",
+   "experiments": [
+    {
+     "id": "a",
+     "title": "Experiment a",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "zz"
+     ]
+    }
+   ],
+   "error": "a: unknown prerequisite zz (must be an experiment in the same venture)"
+  },
+  {
+   "name": "duplicate prerequisite",
+   "experiments": [
+    {
+     "id": "a",
+     "title": "Experiment a",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": []
+    },
+    {
+     "id": "b",
+     "title": "Experiment b",
+     "status": "PLANNED",
+     "outcome_status": null,
+     "prerequisite_ids": [
+      "a",
+      "a"
+     ]
+    }
+   ],
+   "error": "b: a prerequisite is listed twice"
+  }
+ ]
+}
