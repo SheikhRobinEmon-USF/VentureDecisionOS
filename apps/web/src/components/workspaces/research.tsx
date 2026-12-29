@@ -327,15 +327,26 @@ function MarketModel({ v }: { v: Venture }) {
   );
 }
 
+/** Static heading, rendered into the exported HTML so it paints before the venture data loads. */
+export function ResearchHeader() {
+  return (
+    <SectionHeader eyebrow="02 Research Dossier" title="What is known, and how we know it">
+      Every claim shows its verification state and the sources and evidence behind it. Unverified means shown as unverified.
+    </SectionHeader>
+  );
+}
+
 export function ResearchWorkspace() {
   const initialTab = useSearchParams().get("tab") === "expiration" ? "expiration" : "overview";
   return (
     <WithVenture>
       {(v) => (
         <div>
-          <SectionHeader eyebrow="02 Research Dossier" title={`${v.name}: what is known, and how we know it`}>
-            {v.idea} <span className="mt-2 flex flex-wrap items-center gap-2"><LabelTag label={v.label} /><span className="text-xs text-muted">{v.fictional_note}</span></span>
-          </SectionHeader>
+          <section aria-labelledby="dossier-venture" className="mb-6 max-w-3xl">
+            <h2 id="dossier-venture" className="font-display text-2xl font-semibold text-ink">{v.name}</h2>
+            <p className="mt-1 text-[0.95rem] leading-relaxed text-ink-2">{v.idea}</p>
+            <p className="mt-2 flex flex-wrap items-center gap-2"><LabelTag label={v.label} /><span className="text-xs text-muted">{v.fictional_note}</span></p>
+          </section>
           <Tabs key={initialTab} defaultSelectedKey={initialTab}>
             <TabBar tabs={[["overview", "Overview"], ["claims", "Claims & evidence"], ["sources", "Sources"], ["expiration", "Evidence expiration"], ["competitors", "Competitors"], ["swot", "SWOT & segments"], ["market", "Market model"], ["add", "Add evidence"]]} />
             <TabPanel id="overview"><Overview v={v} /></TabPanel>

@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { ClientPage } from "@/components/page";
-import { ResearchWorkspace } from "@/components/workspaces/research";
+import { ResearchHeader, ResearchWorkspace } from "@/components/workspaces/research";
 
 export const metadata: Metadata = { title: "Research Dossier" };
 
 export default function Page() {
-  return <ClientPage><ResearchWorkspace /></ClientPage>;
+  return <div className="space-y-6"><ResearchHeader /><ClientPage><ResearchWorkspace /></ClientPage></div>;
 }

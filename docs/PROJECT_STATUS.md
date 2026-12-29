@@ -105,7 +105,7 @@ Measured with Lighthouse 13.9, mobile preset, simulated throttling, local gzip s
 | --- | --- | --- | --- | --- | --- |
 | `/` | 97 to 99 | 96 | 0.8 s | 210 ms | 0 |
 | `/ideas/` | 70 to 72 | 86 | 0.8 s | 540 to 560 ms | 0.026 |
-| `/research/` | 74 to 75 | 76 | 3.8 s | 480 to 530 ms | 0 |
+| `/research/` | 74 to 75 | 88 to 90 | 0.8 s | 400 to 470 ms | 0 |
 | `/review/` | 87 to 88 | 97 to 99 | 0.8 s | 150 to 190 ms | 0 |
 | `/economics/` | 82 to 83 | 84 | 0.8 s | 630 to 640 ms | 0 |
 | `/simulator/` | 96 to 97 | 97 to 98 | 0.8 s | 160 to 190 ms | 0 |
@@ -116,12 +116,12 @@ Measured with Lighthouse 13.9, mobile preset, simulated throttling, local gzip s
 | `/methodology/` | 97 | 95 to 98 | 0.8 s | 160 to 250 ms | 0 |
 
 Accessibility, best practices and SEO are 100 on every page. Landing-page desktop CLS went from 0.178 to 0.003, and CLS on the workspace pages from 0.079 to 0. What changed:
-- Workspace headings for Ideas, Review, Validation, Budget, Decision Room and Settings are part of the exported HTML. The Decision Room heading is now "The recommendation and its reasons", with the venture named in the line below it (screenshots 07 and 14 show the earlier heading).
+- Workspace headings for Ideas, Research, Review, Validation, Budget, Decision Room and Settings are part of the exported HTML. The Research heading is now "What is known, and how we know it", with the venture name, idea and labels in a section below it (added 2026-12-29 at the owner's request). The Decision Room heading is now "The recommendation and its reasons", with the venture named in the line below it (screenshots 07 and 14 show the earlier heading).
 - Metric-matched fallback fonts (Georgia and Arial scaled to Fraunces and Manrope) stop the hero heading from gaining a line when the web font arrives. They were checked here with Gelasio and Liberation Sans, which are metric-compatible with Georgia and Arial; real Georgia and Arial were not available in the sandbox.
 - `main` reserves the viewport height, so the footer no longer jumps when a workspace renders, and the landing card reserves space for lines that load later.
 - Charts load ECharts only when they come within 300 px of the viewport, and ECharts is imported through one tree-shaken module (about 740 KB instead of about 918 KB across four chunks).
 
-Still below the target of 90: Research (LCP is its heading, which shows the venture name and idea and is checked by E2E when the venture changes), and Ideas and Economics (about 340 ms of ECharts start-up for charts visible on load). Next steps: a static Research heading, if the design allows it, and moving engine and chart work off the main thread.
+Still below the target of 90: Ideas and Economics (about 340 ms of ECharts start-up for charts visible on load), and Research on one of two runs (88 and 90). Next step: move engine and chart work off the main thread.
 
 ## Multiple ventures (added 2026-11-30)
 Sidebar ventures list with New venture dialog, recent ordering, search, rename and delete, in demo and local modes. E2E: 16/16 pass, including isolation between ventures and PostgreSQL persistence.

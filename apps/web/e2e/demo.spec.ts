@@ -88,7 +88,7 @@ test("research: ClinicFlow vendor documentation is inspectable and scoped to Cli
   const picker = page.getByRole("combobox", { name: "Venture" });
   for (const [id, name] of [["auditbridge", "AuditBridge"], ["shonar-budget", "Shonar Budget"]]) {
     await picker.selectOption(id);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(name);
+    await expect(page.getByRole("heading", { level: 2, name, exact: true })).toBeVisible();
     await tab.click();
     await expect(panel.getByText("Mock archetypes, not real companies", { exact: true })).toBeVisible();
     await expect(panel.getByText(/NexHealth|Weave/)).toHaveCount(0);

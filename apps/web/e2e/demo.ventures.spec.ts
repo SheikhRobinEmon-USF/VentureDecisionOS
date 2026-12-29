@@ -10,7 +10,7 @@ async function newVenture(page: Page, name: string, idea: string, bd = false) {
   await d.getByLabel("Idea in plain language").fill(idea);
   if (bd) await d.getByLabel("Bangladesh").check();
   await d.getByRole("button", { name: "Create" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText(name);
+  await expect(page.getByRole("heading", { level: 2, name, exact: true })).toBeVisible();
 }
 
 test("many ventures side by side: create, switch, isolate, search, rename, delete", async ({ page }) => {
@@ -34,7 +34,7 @@ test("many ventures side by side: create, switch, isolate, search, rename, delet
   // Switching keeps the current workspace and shows the other venture's own data.
   await list.getByRole("link", { name: "Ferry Freight" }).click();
   await expect(page).toHaveURL(/\/research\/\?venture=v-local-/);
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Ferry Freight");
+  await expect(page.getByRole("heading", { level: 2, name: "Ferry Freight", exact: true })).toBeVisible();
   await page.getByRole("tab", { name: "Claims & evidence" }).click();
   await expect(page.getByText("Clinics outsource linen washing today")).toHaveCount(0);
 
@@ -76,7 +76,7 @@ test("the ClinicFlow comparison refresh keeps existing browser work", async ({ p
     localStorage.setItem(key, JSON.stringify(saved));
   });
   await page.goto("/research/?venture=clinicflow");
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("My clinic concept");
+  await expect(page.getByRole("heading", { level: 2, name: "My clinic concept", exact: true })).toBeVisible();
   await expect(page.getByRole("link", { name: "Ferry Freight" })).toBeVisible();
   await page.getByRole("tab", { name: "Competitors" }).click();
   await expect(page.getByRole("rowheader", { name: /NexHealth/ })).toBeVisible();

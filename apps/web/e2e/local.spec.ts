@@ -93,7 +93,7 @@ test("local: several ventures are independent records in PostgreSQL", async ({ p
     await d.getByLabel("Name", { exact: true }).fill(name);
     await d.getByLabel("Idea in plain language").fill(idea);
     await d.getByRole("button", { name: "Create" }).click();
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(name);
+    await expect(page.getByRole("heading", { level: 2, name, exact: true })).toBeVisible();
   }
   const all = await (await request.get(`${API}/api/v1/ventures`)).json();
   const names = all.map((v: { name: string }) => v.name);
