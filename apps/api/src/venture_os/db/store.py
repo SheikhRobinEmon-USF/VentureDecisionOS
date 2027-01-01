@@ -396,6 +396,7 @@ def delete_venture(conn: Connection, vid: str) -> None:
 def reset_workspace(conn: Connection) -> None:
     conn.execute(text("SET LOCAL vdos.allow_cascade = 'on'"))
     for table in (
+        "concentration_analyses",
         "research_budget_plans",
         "audit_log",
         "decisions",
@@ -1001,3 +1002,65 @@ def seed_from_fixture(conn: Connection, seed: dict[str, Any]) -> list[str]:
             )
         created.append(v["id"])
     return created
+
+
+# ------------------------------------------------------------------ customer concentration analyses
+def load_scenario(conn: Connection, vid: str, sid: str) -> dict[str, Any]:
+    row = (
+        conn.execute(select(t.scenarios).where(t.scenarios.c.venture_id == vid, t.scenarios.c.id == sid))
+        .mappings()
+        .first()
+    )
+    if not row:
+        raise NotFound(sid)
+    return {"id": row["id"], "name": row["name"], "version": row["version"], "inputs": row["inputs"]}
+
+
+def _analysis_out(r: Any) -> dict[str, Any]:
+    return {
+        "id": r["id"],
+        "venture_id": r["venture_id"],
+        "scenario_id": r["scenario_id"],
+        "label": r["label"],
+        "created_at": r["created_at"].isoformat(),
+        "inputs_hash": r["inputs_hash"],
+        "request": r["request"],
+        "result": r["result"],
+    }
+
+
+def save_concentration_analysis(
+    conn: Connection, vid: str, request: dict[str, Any], result: dict[str, Any], label: str, actor: str = "user"
+) -> dict[str, Any]:
+    aid = new_id("ca")
+    conn.execute(
+        t.concentration_analyses.insert().values(
+            id=aid,
+            venture_id=vid,
+            scenario_id=request["scenario_id"],
+            label=label,
+            inputs_hash=content_hash(request),
+            engine_version=result["version"],
+            request=request,
+            result=result,
+        )
+    )
+    audit(
+        conn,
+        vid,
+        actor,
+        "concentration.analysis_saved",
+        aid,
+        {"scenario_id": request["scenario_id"], "level": result["concentration"]["level"]},
+    )
+    row = conn.execute(select(t.concentration_analyses).where(t.concentration_analyses.c.id == aid)).mappings().one()
+    return _analysis_out(row)
+
+
+def list_concentration_analyses(conn: Connection, vid: str) -> list[dict[str, Any]]:
+    rows = conn.execute(
+        select(t.concentration_analyses)
+        .where(t.concentration_analyses.c.venture_id == vid)
+        .order_by(t.concentration_analyses.c.created_at.desc(), t.concentration_analyses.c.id.desc())
+    ).mappings()
+    return [_analysis_out(r) for r in rows]

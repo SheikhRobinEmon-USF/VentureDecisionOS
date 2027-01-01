@@ -574,3 +574,77 @@ def test_validation_plan_enforces_prerequisites_and_rejects_cycles(client, engin
             ).scalar()
             == fv
         )
+
+
+def _mix(**over):
+    body = {
+        "scenario_id": "cf-s-base",
+        "accounts": [
+            {"id": "dso", "name": "Regional dental group", "kind": "CUSTOMER", "monthly_revenue": "5200"},
+            {"id": "bay", "name": "Bay clinics", "kind": "CUSTOMER", "monthly_revenue": "2100"},
+            {"id": "rest", "name": "Other practices", "kind": "SEGMENT", "monthly_revenue": "2700"},
+        ],
+        "loss": {"account_ids": ["dso"], "month": 6},
+    }
+    body.update(over)
+    return body
+
+
+def test_concentration_preview_save_and_history_are_append_only(client, engine):
+    preview = client.post("/api/v1/ventures/clinicflow/concentration", json=_mix())
+    assert preview.status_code == 200, preview.text
+    r = preview.json()
+    assert r["concentration"]["largest"] == {"id": "dso", "name": "Regional dental group", "share": "0.5200"}
+    assert r["concentration"]["level"] == "HIGH" and r["scenario"]["id"] == "cf-s-base"
+    assert Decimal(r["loss"]["ending_cash_change"]) < 0 and r["loss"]["month"] == 6
+    first = client.post("/api/v1/ventures/clinicflow/concentration-analyses", json=_mix()).json()
+    second = client.post(
+        "/api/v1/ventures/clinicflow/concentration-analyses",
+        json={**_mix(loss={"account_ids": ["bay"], "month": 1}), "label": "Lose Bay clinics"},
+    ).json()
+    assert first["result"]["loss"] == r["loss"] and first["inputs_hash"] != second["inputs_hash"]
+    assert first["label"].endswith("largest Regional dental group") and second["label"] == "Lose Bay clinics"
+    history = client.get("/api/v1/ventures/clinicflow/concentration-analyses").json()
+    assert [h["id"] for h in history] == [second["id"], first["id"]]
+    assert client.get("/api/v1/ventures/shonar-budget/concentration-analyses").json() == []
+    with pytest.raises(DBAPIError, match="append-only"), engine.begin() as conn:
+        conn.execute(text("UPDATE concentration_analyses SET label = 'x'"))
+    with pytest.raises(DBAPIError, match="append-only"), engine.begin() as conn:
+        conn.execute(text("DELETE FROM concentration_analyses"))
+    assert any(
+        a["action"] == "concentration.analysis_saved" for a in client.get("/api/v1/ventures/clinicflow").json()["audit"]
+    )
+
+
+def test_concentration_rejects_bad_input(client):
+    url = "/api/v1/ventures/clinicflow/concentration"
+    assert client.post("/api/v1/ventures/nope/concentration", json=_mix()).status_code == 404
+    assert client.post(url, json=_mix(scenario_id="sb-s-base")).status_code == 404, "scenario of another venture"
+    floats = _mix()
+    floats["accounts"][0]["monthly_revenue"] = 5200.0
+    assert client.post(url, json=floats).status_code == 422
+    r = client.post(url, json=_mix(loss={"account_ids": ["ghost"], "month": 1}))
+    assert r.status_code == 422 and r.json()["detail"] == {
+        "code": "INVALID_CONCENTRATION",
+        "message": "unknown account ghost in loss",
+    }
+    assert client.post(url, json=_mix(loss={"account_ids": [], "month": 30})).status_code == 422
+
+
+def test_concentration_never_touches_scenarios_forecasts_or_decisions(client, engine):
+    client.post("/api/v1/ventures/clinicflow/decisions")
+    tables = ("forecast_versions", "forecast_outcomes", "decisions", "scenarios", "claims", "experiments")
+
+    def snapshot():
+        with engine.begin() as conn:
+            return {
+                t: conn.execute(
+                    text(f"SELECT md5(coalesce(string_agg(t::text, ',' ORDER BY t::text), '')) FROM {t} t")
+                ).scalar()
+                for t in tables
+            }
+
+    before = snapshot()
+    client.post("/api/v1/ventures/clinicflow/concentration-analyses", json=_mix())
+    client.post("/api/v1/ventures/clinicflow/concentration-analyses", json=_mix(loss={"account_ids": [], "month": 1}))
+    assert snapshot() == before

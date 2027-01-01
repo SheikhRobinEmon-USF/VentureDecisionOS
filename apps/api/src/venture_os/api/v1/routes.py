@@ -17,6 +17,7 @@ from ...schemas import api as s
 from ...schemas.review import IdeaSuggestions
 from ...services import export as export_svc
 from ...services.canonical import content_hash
+from ...services.concentration import ConcentrationError, analyze_concentration
 from ...services.dossier import evaluate_venture
 from ...services.economics import ScenarioError, assumption_breakpoints, run_scenario
 from ...services.evidence_freshness import decision_freshness_history
@@ -488,6 +489,46 @@ def save_budget_plan(body: s.BudgetPlanSave) -> dict[str, Any]:
 def list_budget_plans() -> list[dict[str, Any]]:
     with _engine().begin() as conn:
         return store.list_budget_plans(conn)
+
+
+# ---------------------------------------------------------------- customer concentration
+def _concentration(vid: str, request: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+    with _engine().begin() as conn:
+        try:
+            store.load_venture_exists(conn, vid)
+            scenario = store.load_scenario(conn, vid, request["scenario_id"])
+        except store.NotFound as exc:
+            raise _404(exc) from exc
+    try:
+        result = analyze_concentration({**request, "scenario": scenario["inputs"]})
+    except ConcentrationError as exc:
+        raise HTTPException(422, detail={"code": "INVALID_CONCENTRATION", "message": str(exc)}) from exc
+    return scenario, {**result, "scenario": {k: scenario[k] for k in ("id", "name", "version")}}
+
+
+@router.post("/ventures/{vid}/concentration")
+def preview_concentration(vid: str, body: s.ConcentrationRequest) -> dict[str, Any]:
+    return _concentration(vid, body.model_dump())[1]
+
+
+@router.post("/ventures/{vid}/concentration-analyses", status_code=201)
+def save_concentration(vid: str, body: s.ConcentrationSave) -> dict[str, Any]:
+    request = body.model_dump(exclude={"label"})
+    scenario, result = _concentration(vid, request)
+    largest = result["concentration"]["largest"]
+    label = body.label.strip() or f"{scenario['name']} v{scenario['version']}, largest {largest['name']}"
+    with _engine().begin() as conn:
+        return store.save_concentration_analysis(conn, vid, request, result, label)
+
+
+@router.get("/ventures/{vid}/concentration-analyses")
+def list_concentration(vid: str) -> list[dict[str, Any]]:
+    with _engine().begin() as conn:
+        try:
+            store.load_venture_exists(conn, vid)
+        except store.NotFound as exc:
+            raise _404(exc) from exc
+        return store.list_concentration_analyses(conn, vid)
 
 
 # ---------------------------------------------------------------- ideas

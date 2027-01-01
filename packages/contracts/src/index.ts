@@ -34,6 +34,9 @@ export const ENDPOINTS = {
   planResearchBudget: ["post", "/api/v1/research-budget/plan"],
   saveResearchBudget: ["post", "/api/v1/research-budget/plans"],
   listResearchBudgets: ["get", "/api/v1/research-budget/plans"],
+  previewConcentration: ["post", "/api/v1/ventures/{vid}/concentration"],
+  saveConcentration: ["post", "/api/v1/ventures/{vid}/concentration-analyses"],
+  listConcentration: ["get", "/api/v1/ventures/{vid}/concentration-analyses"],
   reset: ["post", "/api/v1/workspace/reset"],
 } as const satisfies Record<string, readonly ["get" | "post" | "patch" | "put" | "delete", string]>;
 

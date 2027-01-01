@@ -165,3 +165,25 @@ class BudgetPlanRequest(Strict):
 
 class BudgetPlanSave(BudgetPlanRequest):
     label: str = Field(default="", max_length=120)
+
+
+class RevenueAccount(Strict):
+    id: str = Field(min_length=1, max_length=60)
+    name: str = Field(max_length=120)
+    kind: Literal["CUSTOMER", "SEGMENT"] = "CUSTOMER"
+    monthly_revenue: str = Field(max_length=20)
+
+
+class CustomerLoss(Strict):
+    account_ids: list[str] = Field(default_factory=list, max_length=25)
+    month: int = Field(default=1, ge=1, le=24)
+
+
+class ConcentrationRequest(Strict):
+    scenario_id: str = Field(min_length=1, max_length=80)
+    accounts: list[RevenueAccount] = Field(max_length=25)
+    loss: CustomerLoss = Field(default_factory=CustomerLoss)
+
+
+class ConcentrationSave(ConcentrationRequest):
+    label: str = Field(default="", max_length=120)

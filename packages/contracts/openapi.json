@@ -307,6 +307,90 @@
     "title": "ClaimProposal",
     "type": "object"
    },
+   "ConcentrationRequest": {
+    "additionalProperties": false,
+    "properties": {
+     "accounts": {
+      "items": {
+       "$ref": "#/components/schemas/RevenueAccount"
+      },
+      "maxItems": 25,
+      "title": "Accounts",
+      "type": "array"
+     },
+     "loss": {
+      "$ref": "#/components/schemas/CustomerLoss"
+     },
+     "scenario_id": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Scenario Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "scenario_id",
+     "accounts"
+    ],
+    "title": "ConcentrationRequest",
+    "type": "object"
+   },
+   "ConcentrationSave": {
+    "additionalProperties": false,
+    "properties": {
+     "accounts": {
+      "items": {
+       "$ref": "#/components/schemas/RevenueAccount"
+      },
+      "maxItems": 25,
+      "title": "Accounts",
+      "type": "array"
+     },
+     "label": {
+      "default": "",
+      "maxLength": 120,
+      "title": "Label",
+      "type": "string"
+     },
+     "loss": {
+      "$ref": "#/components/schemas/CustomerLoss"
+     },
+     "scenario_id": {
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Scenario Id",
+      "type": "string"
+     }
+    },
+    "required": [
+     "scenario_id",
+     "accounts"
+    ],
+    "title": "ConcentrationSave",
+    "type": "object"
+   },
+   "CustomerLoss": {
+    "additionalProperties": false,
+    "properties": {
+     "account_ids": {
+      "items": {
+       "type": "string"
+      },
+      "maxItems": 25,
+      "title": "Account Ids",
+      "type": "array"
+     },
+     "month": {
+      "default": 1,
+      "maximum": 24.0,
+      "minimum": 1.0,
+      "title": "Month",
+      "type": "integer"
+     }
+    },
+    "title": "CustomerLoss",
+    "type": "object"
+   },
    "ExperimentCreate": {
     "additionalProperties": false,
     "properties": {
@@ -786,6 +870,43 @@
      "venture_id"
     ],
     "title": "ResearchRunCreate",
+    "type": "object"
+   },
+   "RevenueAccount": {
+    "additionalProperties": false,
+    "properties": {
+     "id": {
+      "maxLength": 60,
+      "minLength": 1,
+      "title": "Id",
+      "type": "string"
+     },
+     "kind": {
+      "default": "CUSTOMER",
+      "enum": [
+       "CUSTOMER",
+       "SEGMENT"
+      ],
+      "title": "Kind",
+      "type": "string"
+     },
+     "monthly_revenue": {
+      "maxLength": 20,
+      "title": "Monthly Revenue",
+      "type": "string"
+     },
+     "name": {
+      "maxLength": 120,
+      "title": "Name",
+      "type": "string"
+     }
+    },
+    "required": [
+     "id",
+     "name",
+     "monthly_revenue"
+    ],
+    "title": "RevenueAccount",
     "type": "object"
    },
    "ScenarioCreate": {
@@ -2141,6 +2262,150 @@
      }
     },
     "summary": "Propose Claim"
+   }
+  },
+  "/api/v1/ventures/{vid}/concentration": {
+   "post": {
+    "operationId": "preview_concentration_api_v1_ventures__vid__concentration_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "vid",
+      "required": true,
+      "schema": {
+       "title": "Vid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ConcentrationRequest"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Preview Concentration Api V1 Ventures  Vid  Concentration Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Preview Concentration"
+   }
+  },
+  "/api/v1/ventures/{vid}/concentration-analyses": {
+   "get": {
+    "operationId": "list_concentration_api_v1_ventures__vid__concentration_analyses_get",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "vid",
+      "required": true,
+      "schema": {
+       "title": "Vid",
+       "type": "string"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "additionalProperties": true,
+          "type": "object"
+         },
+         "title": "Response List Concentration Api V1 Ventures  Vid  Concentration Analyses Get",
+         "type": "array"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "List Concentration"
+   },
+   "post": {
+    "operationId": "save_concentration_api_v1_ventures__vid__concentration_analyses_post",
+    "parameters": [
+     {
+      "in": "path",
+      "name": "vid",
+      "required": true,
+      "schema": {
+       "title": "Vid",
+       "type": "string"
+      }
+     }
+    ],
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ConcentrationSave"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": true,
+         "title": "Response Save Concentration Api V1 Ventures  Vid  Concentration Analyses Post",
+         "type": "object"
+        }
+       }
+      },
+      "description": "Successful Response"
+     },
+     "422": {
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      },
+      "description": "Validation Error"
+     }
+    },
+    "summary": "Save Concentration"
    }
   },
   "/api/v1/ventures/{vid}/decisions": {

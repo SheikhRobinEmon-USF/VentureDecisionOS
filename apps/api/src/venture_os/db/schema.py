@@ -237,6 +237,21 @@ research_budget_plans = Table(
     Column("created_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
 )
 
+concentration_analyses = Table(
+    "concentration_analyses",
+    metadata,
+    Column("id", Text, primary_key=True),
+    Column("venture_id", Text, ForeignKey("ventures.id", ondelete="CASCADE"), nullable=False),
+    # The scenario version is referenced, never copied back or changed.
+    Column("scenario_id", Text, nullable=False),
+    Column("label", Text, nullable=False),
+    Column("inputs_hash", Text, nullable=False),
+    Column("engine_version", Text, nullable=False),
+    Column("request", JSONB, nullable=False),
+    Column("result", JSONB, nullable=False),
+    Column("created_at", DateTime(timezone=True), nullable=False, server_default=func.now()),
+)
+
 audit_log = Table(
     "audit_log",
     metadata,
@@ -259,6 +274,7 @@ APPEND_ONLY = (
     "forecast_outcomes",
     "decisions",
     "research_budget_plans",
+    "concentration_analyses",
     "audit_log",
 )
 
