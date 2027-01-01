@@ -1,73 +1,71 @@
 # Venture Decision OS
 
-An evidence-first venture research workbench. Give it a business idea, a market (United States and/or Bangladesh) and constraints; it keeps sourced facts apart from assumptions, lets independent reviewers disagree in the open, runs deterministic economics in the right currency units, locks forecasts you cannot quietly rewrite, and produces a decision you can audit.
+A research workbench for evaluating early-stage venture ideas in the United States and Bangladesh. Each venture has claims checked against saved sources, reviewer verdicts with audited citations, a 24-month cash model, experiments, forecasts and a rule-based recommendation.
 
-> Know what the evidence says, what it doesn't say, what assumptions matter most, and what to test next.
+It runs in two modes: a local app (Next.js, FastAPI, PostgreSQL, optional Ollama) and a static public demo that runs the same TypeScript engines in the browser.
 
 ![Landing](docs/screenshots/01-landing.png)
 
-| Research: verification donut and treemap | Economics: map and US = 100 index |
+| Research Dossier | Economics Lab |
 | --- | --- |
 | ![Research charts](docs/screenshots/10-charts-research.png) | ![Economics map](docs/screenshots/11-charts-economics-map.png) |
-| **Review: verdict heat map** | **Simulator: cash, customers, stacked costs** |
+| **AI Review Board** | **Venture Simulator** |
 | ![Review heat map](docs/screenshots/12-charts-review-heatmap.png) | ![Simulator charts](docs/screenshots/13-charts-simulator.png) |
 
-## What is real and what is not
+## Data in this repository
 
-| Item | Status |
+| Item | Source |
 | --- | --- |
-| ClinicFlow, Shonar Budget, AuditBridge | Fictional ventures. Internal assumptions are simulated and labeled. |
-| US and Bangladesh indicators (FX, PPP, GDP and GNI per capita, population, Internet use, account ownership) | Real. Pinned World Bank Indicators API snapshot with retrieval time, reporting period and SHA-256 digests. |
-| Competitors | ClinicFlow compares NexHealth and Weave on online booking using linked official vendor pages. Booking observations are unverified because the page text could not be retained under the vendors' terms. The workflow price is Unknown for both. Shonar Budget and AuditBridge use mock archetypes. |
-| Review rounds in the seed and public demo | Authored synthetic fixtures. No model produced them; they are labeled that way everywhere. |
-| Live model reviews | Local mode with Ollama (and an optional opt-in hosted family). Not run in the public demo. |
-| Forecast outcomes in the demo | Illustrative, never presented as observed evidence. |
-| Success probability | Deliberately not computed. Forecast probabilities are labeled UNCALIBRATED. |
+| ClinicFlow, Shonar Budget, AuditBridge | Fictional sample ventures. Their assumptions are simulated and labeled as such. |
+| US and Bangladesh indicators (FX, PPP, GDP and GNI per capita, population, Internet use, account ownership) | World Bank Indicators API snapshot, stored with retrieval time, period and SHA-256 digest. |
+| Competitors | ClinicFlow compares NexHealth and Weave using links to their official pages. The booking observations are unverified because the page text could not be stored under the vendors' terms, and workflow prices are unknown. Shonar Budget and AuditBridge use unnamed example competitors. |
+| Review rounds in the seed data and demo | Written by hand. No model produced them. |
+| Live model reviews | Local mode with Ollama, plus an optional hosted reviewer. Not available in the demo. |
+| Forecast outcomes in the demo | Illustrative. |
+| Success probability | Not computed. Forecast probabilities are labeled uncalibrated. |
 
-## Work on many ideas at once
+## Modes
 
-The sidebar lists every venture you are working on, most recently opened first, like a chat history. **New venture** starts one from a name, an idea and markets; search, rename and delete are inline. Each venture keeps its own claims, sources, scenarios, reviews, forecasts and decisions, and switching keeps you in the same workspace.
-
-## Two runtime modes, one UI
-
-- **Local full mode**: Next.js (static export) in the browser talks to FastAPI on `127.0.0.1:8000`, backed by PostgreSQL, a durable research job worker, SSRF-hardened source ingestion, DuckDB analytical read models and optional Ollama or hosted reviewers.
-- **Public demo**: the same UI built with `NEXT_PUBLIC_APP_MODE=demo`. It loads the pinned seed JSON, runs the same deterministic engines in TypeScript (parity-tested against Python), keeps changes in `localStorage`, and never contacts a backend or model.
+- **Local**: the Next.js static export talks to FastAPI on `127.0.0.1:8000`, with PostgreSQL, a research job worker, restricted source fetching, DuckDB read models and optional Ollama or hosted reviewers.
+- **Public demo**: the same UI built with `NEXT_PUBLIC_APP_MODE=demo`. It loads the seed JSON, runs the TypeScript engines (tested for parity with Python), stores changes in `localStorage` and makes no network calls to a backend or model.
 
 See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-## Assumption Breakpoint Analysis
+## Features
 
-The Simulator finds the closest cash-viability boundary for price, variable cost, fixed costs, customer acquisition cost, new customers and churn. It keeps the other inputs fixed and reports adjacent values where the lowest month-end cash balance changes sign. Use **Claim evidence** to attach a venture claim and save the association in a new scenario version. Editing that input clears its association so you can review the claim against the new value.
+### Multiple ventures
 
-Money moves in local-currency cents. Expected customers and the churn fraction move in increments of 0.0001. The search extends down toward zero and up to the greater of four times the current input or 10,000 for monetary inputs and 100 for new customers. Churn is bounded at 100%. The Simulator reports when no boundary is found in the searched range or the search reaches its work limit. Local API clients can opt in with `POST /api/v1/economics/compute?include_breakpoints=true`.
+The sidebar lists ventures by last opened. Create, search, rename and delete them there. Each venture has its own claims, sources, scenarios, reviews, forecasts and decisions, and switching ventures keeps the current workspace open.
 
-## Evidence Expiration Monitor
+### Assumption breakpoints
 
-Open **Research Dossier → Evidence expiration** to inspect review deadlines and the claims and assumptions that depend on each record. The policy uses the cited snapshot's capture date, with 90 days for official vendor pages, 365 days for official datasets, and 180 days for other evidence. A deadline is due soon within 30 days and expired on its review date. Missing or unusable capture dates are Unknown. A replacement snapshot starts a new deadline for claims that cite it.
+For price, variable cost, fixed costs, acquisition cost, new customers and churn, the Simulator finds the nearest value at which the lowest month-end cash balance changes sign, holding the other inputs fixed. An input can be linked to a claim; the link is saved with a new scenario version and cleared when the input is edited.
 
-The **Decision Room** flags current and saved decisions whose supporting evidence has expired. It reports the share of tracked saved decisions with current supporting evidence. Earlier decisions without recorded freshness data appear separately. Original claims, recommendations, and forecast hashes are preserved. Markdown and JSON dossiers include the current expiration assessment. The demo checks its pinned evidence locally.
+Money steps in cents; customers and churn step in 0.0001. The search runs from zero to the larger of four times the current value or 10,000 (100 for new customers), with churn capped at 100%. If no boundary is found in range, or the search hits its work limit, the Simulator says so. API clients can request breakpoints with `POST /api/v1/economics/compute?include_breakpoints=true`.
 
-## Cross-Venture Research Budget Planner
+### Evidence expiration
 
-Open **Validation & Forecasts → Plan research budget across ventures** (`/validation/budget/`). Pick up to five ventures; the planner suggests one candidate test per uncertain key assumption (critical, material, and not verified, or verified with expired evidence), reusing existing experiments where they test that assumption. Enter each test's cost, effort hours and a 0 to 100 information-value score, then one budget in a single currency (USD or BDT, never converted). The planner checks every combination of up to 15 eligible tests and recommends the set with the highest total score that fits both the cost and the effort limit, with at most one test per assumption. Ties break on lower cost, lower effort, more ventures covered, then test ID. Every excluded test states why (supported claim, invalid input, exceeds a limit alone, duplicate assumption, or the extra budget or hours it would need), and the plan reports remaining capacity and how many key assumptions are covered.
+**Research Dossier, Evidence expiration** lists review dates for each snapshot and the claims that depend on it. Review periods run from the capture date: 90 days for vendor pages, 365 for official datasets and 180 for everything else. Records are due soon within 30 days of that date and expired after it; a missing capture date shows as Unknown. A new snapshot restarts the period for the claims that cite it.
 
-Saved plans are append-only (a PostgreSQL trigger in local mode, browser storage in the demo): a new budget creates a new plan and earlier plans, forecasts and decisions are never edited. Each selected test carries its claim, evidence, experiment and the venture's latest decision snapshot ID. Scores are the user's relative priorities, not calibrated returns. **Fill illustrative numbers** loads made-up, SIMULATED values for the fictional seed ventures.
+The Decision Room flags current and saved decisions that rely on expired evidence and reports the share of saved decisions still supported by current evidence. Exported dossiers include the assessment.
+
+### Research budget
+
+**Validation & Forecasts, Research budget** (`/validation/budget/`) plans tests across up to five ventures. It suggests one test per uncertain key assumption (critical, material and not verified, or verified with expired evidence), reusing existing experiments where they fit. You enter cost, hours and a 0 to 100 priority score per test and one budget in USD or BDT (costs are not converted). The planner checks every combination of up to 15 tests and returns the highest-scoring set within both limits, with at most one test per assumption. Ties go to lower cost, then lower effort, then more ventures covered, then test ID. Each excluded test shows the reason.
+
+Saved plans cannot be edited (a PostgreSQL trigger locally, browser storage in the demo). **Fill illustrative numbers** fills the sample ventures with example values labeled Simulated.
 
 ![Research budget planner](docs/screenshots/16-research-budget-plan.png)
 
-## Validation Dependency Planner
+### Experiment order
 
-Each experiment can name prerequisite experiments in the same venture (**Define a new experiment → Prerequisites**, or **Edit prerequisites** in the planner). A prerequisite counts as satisfied only when the upstream experiment SUCCEEDED with a CONFIRMED outcome. Until then the downstream test cannot be started or given a result: the API answers 409 `PREREQUISITE_UNMET` and the demo refuses the same way, naming each missing upstream test. Planning ahead (PROPOSED or PLANNED) is always allowed.
+Experiments can list prerequisite experiments in the same venture. A prerequisite is met only when the upstream experiment succeeded with a confirmed outcome. Until then the downstream experiment cannot start or record a result; the API returns 409 `PREREQUISITE_UNMET` and the demo refuses the same way. Planning (Proposed or Planned) is always allowed.
 
-The **Validation dependency planner** card in Validation & Forecasts shows:
-- a deterministic execution order: every test after all of its prerequisites, ties broken by the experiment log (creation time, then ID), with stages (one more than the deepest prerequisite) and a layered dependency graph;
-- each test's state: Ready, Waiting, Running, Satisfied, Awaiting confirmation (succeeded but not CONFIRMED), Closed (failed, inconclusive or abandoned) or Blocked (an upstream test closed without evidence);
-- the next eligible research activity (a PLANNED test that is Ready, else any Ready test); the Decision Room's next experiment uses the same rule;
-- the KPI: of the tests started since start checks were recorded, how many started with every prerequisite satisfied. Starts recorded before this feature are counted as unrecorded, not as satisfied.
+The **Experiment order** card shows a topological order with stages, a dependency graph, each experiment's state (Ready, Waiting, Running, Satisfied, Awaiting confirmation, Closed or Blocked) and the next test to run, which the Decision Room also uses. It also reports how many started experiments had their prerequisites met at the time; starts recorded before this feature existed are counted separately.
 
-Self links, duplicate or unknown IDs and circular dependencies are rejected on create and on edit (422 `INVALID_DEPENDENCY` with the exact loop, for example `circular dependency: cf-exp-0 -> cf-exp-1 -> cf-exp-0`), and nothing is stored. Link changes are written to the audit trail. Decisions, forecast versions and outcomes are never touched. ClinicFlow's seed now has two fictional upstream tests (front-desk time study, practice-suite integration check) that the paid pilot depends on. An existing local database keeps its experiments; use **Settings → Reset local workspace** (or **Reset demo data** in the demo) to load the new seed.
+Self links, unknown or duplicate IDs and cycles are rejected with 422 `INVALID_DEPENDENCY` and the loop, for example `cf-exp-0 -> cf-exp-1 -> cf-exp-0`. Link changes go to the audit trail. ClinicFlow's seed has two upstream tests (a front-desk time study and an integration check) before its paid pilot; reset the workspace in Settings to load them into an existing database.
 
-![Validation dependency planner](docs/screenshots/18-validation-dependency-plan.png)
+![Experiment order](docs/screenshots/18-validation-dependency-plan.png)
 
 ## Quick start (local full mode)
 
@@ -104,7 +102,7 @@ For an existing local workspace, run `make migrate seed` to add the ClinicFlow c
 ollama pull qwen3:4b
 ```
 
-Set `OLLAMA_MARKET_MODEL=qwen3:4b` (and optionally `OLLAMA_SKEPTIC_MODEL`) in `.env`, restart the API, and press **Start new review round** in the AI Review Board. Reviewers run sequentially to suit a 16 GB Mac. A second, genuinely different model family (for example an opt-in hosted reviewer) is required before the board can show `ALIGNED`; one family is shown as `LIMITED_INDEPENDENCE`. Any installed 3B to 4B model works; check its license before use.
+Set `OLLAMA_MARKET_MODEL=qwen3:4b` (and optionally `OLLAMA_SKEPTIC_MODEL`) in `.env`, restart the API, and press **Start new review round** in the AI Review Board. Reviewers run one at a time, which suits a 16 GB machine. An Aligned status needs a second, different model family (for example the optional hosted reviewer); with one family the board shows `LIMITED_INDEPENDENCE`. Any 3B to 4B model works; check its license first.
 
 ## Public demo
 
