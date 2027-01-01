@@ -11,3 +11,4 @@ export * from "./export";
 export * from "./evidence-freshness";
 export * from "./research-budget";
 export * from "./validation-dependencies";
+export * from "./concentration";

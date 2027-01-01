@@ -1,0 +1,2524 @@
+{
+ "label": "SIMULATED",
+ "note": "Fictional revenue mixes and scenarios for engine tests. The hand_ cases were worked out by hand; every case is also checked against an independent exact-fraction oracle.",
+ "cases": [
+  {
+   "name": "hand_lose_largest_month4",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 6,
+     "starting_customers": "10",
+     "new_customers_per_month": "0",
+     "monthly_churn_rate": "0",
+     "price_per_customer_monthly": "100",
+     "variable_cost_per_customer_monthly": "20",
+     "fixed_costs_monthly": "500",
+     "cac_per_new_customer": "0",
+     "starting_cash": "1000"
+    },
+    "accounts": [
+     {
+      "id": "a",
+      "name": "Customer A",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "400"
+     },
+     {
+      "id": "b",
+      "name": "Customer B",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "300"
+     },
+     {
+      "id": "c",
+      "name": "Customer C",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "200"
+     },
+     {
+      "id": "d",
+      "name": "Other customers",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "100"
+     }
+    ],
+    "loss": {
+     "account_ids": [
+      "a"
+     ],
+     "month": 4
+    }
+   },
+   "expected": {
+    "largest_share": "0.4000",
+    "top3_share": "0.9000",
+    "hhi": "3000.00",
+    "accounts_for_half": 2,
+    "level": "HIGH",
+    "base_ending_cash": "2800.00",
+    "lost_revenue": "1200.00",
+    "ending_cash_after": "1840.00",
+    "ending_cash_change": "-960.00",
+    "cash_out_month": null
+   }
+  },
+  {
+   "name": "hand_no_loss_selected",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 6,
+     "starting_customers": "10",
+     "new_customers_per_month": "0",
+     "monthly_churn_rate": "0",
+     "price_per_customer_monthly": "100",
+     "variable_cost_per_customer_monthly": "20",
+     "fixed_costs_monthly": "500",
+     "cac_per_new_customer": "0",
+     "starting_cash": "1000"
+    },
+    "accounts": [
+     {
+      "id": "a",
+      "name": "Customer A",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "400"
+     },
+     {
+      "id": "b",
+      "name": "Customer B",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "300"
+     },
+     {
+      "id": "c",
+      "name": "Customer C",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "200"
+     },
+     {
+      "id": "d",
+      "name": "Other customers",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "100"
+     }
+    ],
+    "loss": {
+     "account_ids": [],
+     "month": 1
+    }
+   },
+   "expected": {
+    "largest_share": "0.4000",
+    "hhi": "3000.00",
+    "base_ending_cash": "2800.00",
+    "loss": null,
+    "single_largest_change": "-1920.00"
+   }
+  },
+  {
+   "name": "hand_lose_two_month1",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 6,
+     "starting_customers": "10",
+     "new_customers_per_month": "0",
+     "monthly_churn_rate": "0",
+     "price_per_customer_monthly": "100",
+     "variable_cost_per_customer_monthly": "20",
+     "fixed_costs_monthly": "500",
+     "cac_per_new_customer": "0",
+     "starting_cash": "1000"
+    },
+    "accounts": [
+     {
+      "id": "a",
+      "name": "Customer A",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "400"
+     },
+     {
+      "id": "b",
+      "name": "Customer B",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "300"
+     },
+     {
+      "id": "c",
+      "name": "Customer C",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "200"
+     },
+     {
+      "id": "d",
+      "name": "Other customers",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "100"
+     }
+    ],
+    "loss": {
+     "account_ids": [
+      "b",
+      "a"
+     ],
+     "month": 1
+    }
+   },
+   "expected": {
+    "lost_revenue": "4200.00",
+    "ending_cash_after": "-560.00",
+    "ending_cash_change": "-3360.00",
+    "cash_out_month": 4,
+    "lost_share": "0.7000"
+   }
+  },
+  {
+   "name": "hand_lose_everything",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 6,
+     "starting_customers": "10",
+     "new_customers_per_month": "0",
+     "monthly_churn_rate": "0",
+     "price_per_customer_monthly": "100",
+     "variable_cost_per_customer_monthly": "20",
+     "fixed_costs_monthly": "500",
+     "cac_per_new_customer": "0",
+     "starting_cash": "1000"
+    },
+    "accounts": [
+     {
+      "id": "a",
+      "name": "Customer A",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "400"
+     },
+     {
+      "id": "b",
+      "name": "Customer B",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "300"
+     },
+     {
+      "id": "c",
+      "name": "Customer C",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "200"
+     },
+     {
+      "id": "d",
+      "name": "Other customers",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "100"
+     }
+    ],
+    "loss": {
+     "account_ids": [
+      "a",
+      "b",
+      "c",
+      "d"
+     ],
+     "month": 1
+    }
+   },
+   "expected": {
+    "lost_revenue": "6000.00",
+    "ending_cash_after": "-2000.00",
+    "cash_out_month": 3,
+    "lost_share": "1.0000"
+   }
+  },
+  {
+   "name": "hand_lose_last_month",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 6,
+     "starting_customers": "10",
+     "new_customers_per_month": "0",
+     "monthly_churn_rate": "0",
+     "price_per_customer_monthly": "100",
+     "variable_cost_per_customer_monthly": "20",
+     "fixed_costs_monthly": "500",
+     "cac_per_new_customer": "0",
+     "starting_cash": "1000"
+    },
+    "accounts": [
+     {
+      "id": "a",
+      "name": "Customer A",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "400"
+     },
+     {
+      "id": "b",
+      "name": "Customer B",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "300"
+     },
+     {
+      "id": "c",
+      "name": "Customer C",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "200"
+     },
+     {
+      "id": "d",
+      "name": "Other customers",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "100"
+     }
+    ],
+    "loss": {
+     "account_ids": [
+      "d"
+     ],
+     "month": 6
+    }
+   },
+   "expected": {
+    "lost_revenue": "100.00",
+    "ending_cash_after": "2720.00",
+    "ending_cash_change": "-80.00"
+   }
+  },
+  {
+   "name": "hand_even_mix_low",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 6,
+     "starting_customers": "10",
+     "new_customers_per_month": "0",
+     "monthly_churn_rate": "0",
+     "price_per_customer_monthly": "100",
+     "variable_cost_per_customer_monthly": "20",
+     "fixed_costs_monthly": "500",
+     "cac_per_new_customer": "0",
+     "starting_cash": "1000"
+    },
+    "accounts": [
+     {
+      "id": "s01",
+      "name": "Segment 1",
+      "kind": "SEGMENT",
+      "monthly_revenue": "50"
+     },
+     {
+      "id": "s02",
+      "name": "Segment 2",
+      "kind": "SEGMENT",
+      "monthly_revenue": "50"
+     },
+     {
+      "id": "s03",
+      "name": "Segment 3",
+      "kind": "SEGMENT",
+      "monthly_revenue": "50"
+     },
+     {
+      "id": "s04",
+      "name": "Segment 4",
+      "kind": "SEGMENT",
+      "monthly_revenue": "50"
+     },
+     {
+      "id": "s05",
+      "name": "Segment 5",
+      "kind": "SEGMENT",
+      "monthly_revenue": "50"
+     },
+     {
+      "id": "s06",
+      "name": "Segment 6",
+      "kind": "SEGMENT",
+      "monthly_revenue": "50"
+     },
+     {
+      "id": "s07",
+      "name": "Segment 7",
+      "kind": "SEGMENT",
+      "monthly_revenue": "50"
+     },
+     {
+      "id": "s08",
+      "name": "Segment 8",
+      "kind": "SEGMENT",
+      "monthly_revenue": "50"
+     },
+     {
+      "id": "s09",
+      "name": "Segment 9",
+      "kind": "SEGMENT",
+      "monthly_revenue": "50"
+     },
+     {
+      "id": "s10",
+      "name": "Segment 10",
+      "kind": "SEGMENT",
+      "monthly_revenue": "50"
+     },
+     {
+      "id": "s11",
+      "name": "Segment 11",
+      "kind": "SEGMENT",
+      "monthly_revenue": "50"
+     },
+     {
+      "id": "s12",
+      "name": "Segment 12",
+      "kind": "SEGMENT",
+      "monthly_revenue": "50"
+     },
+     {
+      "id": "s13",
+      "name": "Segment 13",
+      "kind": "SEGMENT",
+      "monthly_revenue": "50"
+     },
+     {
+      "id": "s14",
+      "name": "Segment 14",
+      "kind": "SEGMENT",
+      "monthly_revenue": "50"
+     },
+     {
+      "id": "s15",
+      "name": "Segment 15",
+      "kind": "SEGMENT",
+      "monthly_revenue": "50"
+     },
+     {
+      "id": "s16",
+      "name": "Segment 16",
+      "kind": "SEGMENT",
+      "monthly_revenue": "50"
+     },
+     {
+      "id": "s17",
+      "name": "Segment 17",
+      "kind": "SEGMENT",
+      "monthly_revenue": "50"
+     },
+     {
+      "id": "s18",
+      "name": "Segment 18",
+      "kind": "SEGMENT",
+      "monthly_revenue": "50"
+     },
+     {
+      "id": "s19",
+      "name": "Segment 19",
+      "kind": "SEGMENT",
+      "monthly_revenue": "50"
+     },
+     {
+      "id": "s20",
+      "name": "Segment 20",
+      "kind": "SEGMENT",
+      "monthly_revenue": "50"
+     }
+    ],
+    "loss": {
+     "account_ids": [
+      "s01"
+     ],
+     "month": 1
+    }
+   },
+   "expected": {
+    "largest_share": "0.0500",
+    "hhi": "500.00",
+    "level": "LOW",
+    "accounts_for_half": 10,
+    "lost_revenue": "300.00",
+    "ending_cash_after": "2560.00"
+   }
+  },
+  {
+   "name": "hand_single_account",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 6,
+     "starting_customers": "10",
+     "new_customers_per_month": "0",
+     "monthly_churn_rate": "0",
+     "price_per_customer_monthly": "100",
+     "variable_cost_per_customer_monthly": "20",
+     "fixed_costs_monthly": "500",
+     "cac_per_new_customer": "0",
+     "starting_cash": "1000"
+    },
+    "accounts": [
+     {
+      "id": "only",
+      "name": "Anchor customer",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1000"
+     }
+    ],
+    "loss": {
+     "account_ids": [
+      "only"
+     ],
+     "month": 2
+    }
+   },
+   "expected": {
+    "largest_share": "1.0000",
+    "hhi": "10000.00",
+    "top3_share": "1.0000",
+    "accounts_for_half": 1,
+    "level": "HIGH",
+    "ending_cash_after": "-1200.00",
+    "cash_out_month": 4
+   }
+  },
+  {
+   "name": "hand_tie_breaks_on_id",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 6,
+     "starting_customers": "10",
+     "new_customers_per_month": "0",
+     "monthly_churn_rate": "0",
+     "price_per_customer_monthly": "100",
+     "variable_cost_per_customer_monthly": "20",
+     "fixed_costs_monthly": "500",
+     "cac_per_new_customer": "0",
+     "starting_cash": "1000"
+    },
+    "accounts": [
+     {
+      "id": "z",
+      "name": "Zeta",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "250"
+     },
+     {
+      "id": "m",
+      "name": "Mu",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "250"
+     },
+     {
+      "id": "k",
+      "name": "Kappa",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "500"
+     }
+    ],
+    "loss": {
+     "account_ids": [
+      "z"
+     ],
+     "month": 1
+    }
+   },
+   "expected": {
+    "order": [
+     "k",
+     "m",
+     "z"
+    ],
+    "largest_share": "0.5000",
+    "hhi": "3750.00"
+   }
+  },
+  {
+   "name": "hand_moderate_boundary",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 6,
+     "starting_customers": "10",
+     "new_customers_per_month": "0",
+     "monthly_churn_rate": "0",
+     "price_per_customer_monthly": "100",
+     "variable_cost_per_customer_monthly": "20",
+     "fixed_costs_monthly": "500",
+     "cac_per_new_customer": "0",
+     "starting_cash": "1000"
+    },
+    "accounts": [
+     {
+      "id": "a",
+      "name": "A",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "10"
+     },
+     {
+      "id": "o1",
+      "name": "Other 1",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "10"
+     },
+     {
+      "id": "o2",
+      "name": "Other 2",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "10"
+     },
+     {
+      "id": "o3",
+      "name": "Other 3",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "10"
+     },
+     {
+      "id": "o4",
+      "name": "Other 4",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "10"
+     },
+     {
+      "id": "o5",
+      "name": "Other 5",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "10"
+     },
+     {
+      "id": "o6",
+      "name": "Other 6",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "10"
+     },
+     {
+      "id": "o7",
+      "name": "Other 7",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "10"
+     },
+     {
+      "id": "o8",
+      "name": "Other 8",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "10"
+     },
+     {
+      "id": "o9",
+      "name": "Other 9",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "10"
+     }
+    ],
+    "loss": {
+     "account_ids": [],
+     "month": 3
+    }
+   },
+   "expected": {
+    "largest_share": "0.1000",
+    "level": "MODERATE"
+   }
+  },
+  {
+   "name": "hand_high_boundary",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 6,
+     "starting_customers": "10",
+     "new_customers_per_month": "0",
+     "monthly_churn_rate": "0",
+     "price_per_customer_monthly": "100",
+     "variable_cost_per_customer_monthly": "20",
+     "fixed_costs_monthly": "500",
+     "cac_per_new_customer": "0",
+     "starting_cash": "1000"
+    },
+    "accounts": [
+     {
+      "id": "a",
+      "name": "A",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "25"
+     },
+     {
+      "id": "b",
+      "name": "B",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "75"
+     }
+    ],
+    "loss": {
+     "account_ids": [],
+     "month": 1
+    }
+   },
+   "expected": {
+    "largest_share": "0.7500",
+    "level": "HIGH",
+    "order": [
+     "b",
+     "a"
+    ]
+   }
+  },
+  {
+   "name": "hand_zero_revenue_entry",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 6,
+     "starting_customers": "10",
+     "new_customers_per_month": "0",
+     "monthly_churn_rate": "0",
+     "price_per_customer_monthly": "100",
+     "variable_cost_per_customer_monthly": "20",
+     "fixed_costs_monthly": "500",
+     "cac_per_new_customer": "0",
+     "starting_cash": "1000"
+    },
+    "accounts": [
+     {
+      "id": "a",
+      "name": "A",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "900"
+     },
+     {
+      "id": "pilot",
+      "name": "Unpaid pilot",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "0"
+     },
+     {
+      "id": "b",
+      "name": "B",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "100"
+     }
+    ],
+    "loss": {
+     "account_ids": [
+      "pilot"
+     ],
+     "month": 1
+    }
+   },
+   "expected": {
+    "lost_revenue": "0.00",
+    "ending_cash_change": "0.00",
+    "lost_share": "0.0000"
+   }
+  },
+  {
+   "name": "hand_thirds_rounding",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 6,
+     "starting_customers": "10",
+     "new_customers_per_month": "0",
+     "monthly_churn_rate": "0",
+     "price_per_customer_monthly": "100",
+     "variable_cost_per_customer_monthly": "20",
+     "fixed_costs_monthly": "500",
+     "cac_per_new_customer": "0",
+     "starting_cash": "1000"
+    },
+    "accounts": [
+     {
+      "id": "a",
+      "name": "A",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     },
+     {
+      "id": "b",
+      "name": "B",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     },
+     {
+      "id": "c",
+      "name": "C",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     }
+    ],
+    "loss": {
+     "account_ids": [
+      "a"
+     ],
+     "month": 1
+    }
+   },
+   "expected": {
+    "largest_share": "0.3333",
+    "top3_share": "1.0000",
+    "hhi": "3333.33",
+    "lost_revenue": "1999.98"
+   }
+  },
+  {
+   "name": "growth_lose_largest_m1",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 24,
+     "starting_customers": "0",
+     "new_customers_per_month": "3",
+     "new_customer_growth_rate_monthly": "0.02",
+     "monthly_churn_rate": "0.04",
+     "price_per_customer_monthly": "119",
+     "variable_cost_per_customer_monthly": "18",
+     "fixed_costs_monthly": "6500",
+     "cac_per_new_customer": "1400",
+     "starting_cash": "60000",
+     "step_costs": [
+      {
+       "label": "Support hire",
+       "every_customers": "80",
+       "monthly_cost": "4200"
+      }
+     ]
+    },
+    "accounts": [
+     {
+      "id": "acme",
+      "name": "Regional dental group",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "5200"
+     },
+     {
+      "id": "bay",
+      "name": "Bay clinics",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "2100"
+     },
+     {
+      "id": "cen",
+      "name": "Central smiles",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1300"
+     },
+     {
+      "id": "rest",
+      "name": "Other practices",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "3400"
+     }
+    ],
+    "loss": {
+     "account_ids": [
+      "acme"
+     ],
+     "month": 1
+    }
+   }
+  },
+  {
+   "name": "growth_lose_largest_m12",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 24,
+     "starting_customers": "0",
+     "new_customers_per_month": "3",
+     "new_customer_growth_rate_monthly": "0.02",
+     "monthly_churn_rate": "0.04",
+     "price_per_customer_monthly": "119",
+     "variable_cost_per_customer_monthly": "18",
+     "fixed_costs_monthly": "6500",
+     "cac_per_new_customer": "1400",
+     "starting_cash": "60000",
+     "step_costs": [
+      {
+       "label": "Support hire",
+       "every_customers": "80",
+       "monthly_cost": "4200"
+      }
+     ]
+    },
+    "accounts": [
+     {
+      "id": "acme",
+      "name": "Regional dental group",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "5200"
+     },
+     {
+      "id": "bay",
+      "name": "Bay clinics",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "2100"
+     },
+     {
+      "id": "cen",
+      "name": "Central smiles",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1300"
+     },
+     {
+      "id": "rest",
+      "name": "Other practices",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "3400"
+     }
+    ],
+    "loss": {
+     "account_ids": [
+      "acme"
+     ],
+     "month": 12
+    }
+   }
+  },
+  {
+   "name": "growth_lose_two_m6",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 24,
+     "starting_customers": "0",
+     "new_customers_per_month": "3",
+     "new_customer_growth_rate_monthly": "0.02",
+     "monthly_churn_rate": "0.04",
+     "price_per_customer_monthly": "119",
+     "variable_cost_per_customer_monthly": "18",
+     "fixed_costs_monthly": "6500",
+     "cac_per_new_customer": "1400",
+     "starting_cash": "60000",
+     "step_costs": [
+      {
+       "label": "Support hire",
+       "every_customers": "80",
+       "monthly_cost": "4200"
+      }
+     ]
+    },
+    "accounts": [
+     {
+      "id": "acme",
+      "name": "Regional dental group",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "5200"
+     },
+     {
+      "id": "bay",
+      "name": "Bay clinics",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "2100"
+     },
+     {
+      "id": "cen",
+      "name": "Central smiles",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1300"
+     },
+     {
+      "id": "rest",
+      "name": "Other practices",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "3400"
+     }
+    ],
+    "loss": {
+     "account_ids": [
+      "bay",
+      "cen"
+     ],
+     "month": 6
+    }
+   }
+  },
+  {
+   "name": "growth_dominant_contract",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 24,
+     "starting_customers": "0",
+     "new_customers_per_month": "3",
+     "new_customer_growth_rate_monthly": "0.02",
+     "monthly_churn_rate": "0.04",
+     "price_per_customer_monthly": "119",
+     "variable_cost_per_customer_monthly": "18",
+     "fixed_costs_monthly": "6500",
+     "cac_per_new_customer": "1400",
+     "starting_cash": "60000",
+     "step_costs": [
+      {
+       "label": "Support hire",
+       "every_customers": "80",
+       "monthly_cost": "4200"
+      }
+     ]
+    },
+    "accounts": [
+     {
+      "id": "dso",
+      "name": "DSO contract",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "9000"
+     },
+     {
+      "id": "rest",
+      "name": "Independent practices",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1000"
+     }
+    ],
+    "loss": {
+     "account_ids": [
+      "dso"
+     ],
+     "month": 9
+    }
+   }
+  },
+  {
+   "name": "growth_no_loss",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 24,
+     "starting_customers": "0",
+     "new_customers_per_month": "3",
+     "new_customer_growth_rate_monthly": "0.02",
+     "monthly_churn_rate": "0.04",
+     "price_per_customer_monthly": "119",
+     "variable_cost_per_customer_monthly": "18",
+     "fixed_costs_monthly": "6500",
+     "cac_per_new_customer": "1400",
+     "starting_cash": "60000",
+     "step_costs": [
+      {
+       "label": "Support hire",
+       "every_customers": "80",
+       "monthly_cost": "4200"
+      }
+     ]
+    },
+    "accounts": [
+     {
+      "id": "dso",
+      "name": "DSO contract",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "9000"
+     },
+     {
+      "id": "rest",
+      "name": "Independent practices",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1000"
+     }
+    ],
+    "loss": {
+     "account_ids": [],
+     "month": 24
+    }
+   }
+  },
+  {
+   "name": "bdt_lose_partner_m3",
+   "request": {
+    "scenario": {
+     "currency": "BDT",
+     "months": 18,
+     "starting_customers": "40",
+     "new_customers_per_month": "12",
+     "monthly_churn_rate": "0.035",
+     "price_per_customer_monthly": "2400",
+     "variable_cost_per_customer_monthly": "310.50",
+     "fixed_costs_monthly": "95000",
+     "cac_per_new_customer": "1800",
+     "starting_cash": "900000",
+     "fx": {
+      "usd_to_local": "121.5",
+      "rate_date": "2026-11-29",
+      "source_id": "fixture"
+     }
+    },
+    "accounts": [
+     {
+      "id": "mfs",
+      "name": "Mobile money partner",
+      "kind": "SEGMENT",
+      "monthly_revenue": "60000"
+     },
+     {
+      "id": "ngo",
+      "name": "NGO program",
+      "kind": "SEGMENT",
+      "monthly_revenue": "45000.50"
+     },
+     {
+      "id": "sme",
+      "name": "Small merchants",
+      "kind": "SEGMENT",
+      "monthly_revenue": "30000"
+     },
+     {
+      "id": "ret",
+      "name": "Retail users",
+      "kind": "SEGMENT",
+      "monthly_revenue": "15000"
+     }
+    ],
+    "loss": {
+     "account_ids": [
+      "mfs"
+     ],
+     "month": 3
+    }
+   }
+  },
+  {
+   "name": "bdt_lose_ngo_m18",
+   "request": {
+    "scenario": {
+     "currency": "BDT",
+     "months": 18,
+     "starting_customers": "40",
+     "new_customers_per_month": "12",
+     "monthly_churn_rate": "0.035",
+     "price_per_customer_monthly": "2400",
+     "variable_cost_per_customer_monthly": "310.50",
+     "fixed_costs_monthly": "95000",
+     "cac_per_new_customer": "1800",
+     "starting_cash": "900000",
+     "fx": {
+      "usd_to_local": "121.5",
+      "rate_date": "2026-11-29",
+      "source_id": "fixture"
+     }
+    },
+    "accounts": [
+     {
+      "id": "mfs",
+      "name": "Mobile money partner",
+      "kind": "SEGMENT",
+      "monthly_revenue": "60000"
+     },
+     {
+      "id": "ngo",
+      "name": "NGO program",
+      "kind": "SEGMENT",
+      "monthly_revenue": "45000.50"
+     },
+     {
+      "id": "sme",
+      "name": "Small merchants",
+      "kind": "SEGMENT",
+      "monthly_revenue": "30000"
+     },
+     {
+      "id": "ret",
+      "name": "Retail users",
+      "kind": "SEGMENT",
+      "monthly_revenue": "15000"
+     }
+    ],
+    "loss": {
+     "account_ids": [
+      "ngo"
+     ],
+     "month": 18
+    }
+   }
+  },
+  {
+   "name": "bdt_lose_three_m10",
+   "request": {
+    "scenario": {
+     "currency": "BDT",
+     "months": 18,
+     "starting_customers": "40",
+     "new_customers_per_month": "12",
+     "monthly_churn_rate": "0.035",
+     "price_per_customer_monthly": "2400",
+     "variable_cost_per_customer_monthly": "310.50",
+     "fixed_costs_monthly": "95000",
+     "cac_per_new_customer": "1800",
+     "starting_cash": "900000",
+     "fx": {
+      "usd_to_local": "121.5",
+      "rate_date": "2026-11-29",
+      "source_id": "fixture"
+     }
+    },
+    "accounts": [
+     {
+      "id": "mfs",
+      "name": "Mobile money partner",
+      "kind": "SEGMENT",
+      "monthly_revenue": "60000"
+     },
+     {
+      "id": "ngo",
+      "name": "NGO program",
+      "kind": "SEGMENT",
+      "monthly_revenue": "45000.50"
+     },
+     {
+      "id": "sme",
+      "name": "Small merchants",
+      "kind": "SEGMENT",
+      "monthly_revenue": "30000"
+     },
+     {
+      "id": "ret",
+      "name": "Retail users",
+      "kind": "SEGMENT",
+      "monthly_revenue": "15000"
+     }
+    ],
+    "loss": {
+     "account_ids": [
+      "mfs",
+      "ngo",
+      "sme"
+     ],
+     "month": 10
+    }
+   }
+  },
+  {
+   "name": "profitable_lose_largest",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 12,
+     "starting_customers": "200",
+     "new_customers_per_month": "10",
+     "monthly_churn_rate": "0.02",
+     "price_per_customer_monthly": "49.99",
+     "variable_cost_per_customer_monthly": "7.25",
+     "fixed_costs_monthly": "4000",
+     "cac_per_new_customer": "150",
+     "starting_cash": "5000"
+    },
+    "accounts": [
+     {
+      "id": "acme",
+      "name": "Regional dental group",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "5200"
+     },
+     {
+      "id": "bay",
+      "name": "Bay clinics",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "2100"
+     },
+     {
+      "id": "cen",
+      "name": "Central smiles",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1300"
+     },
+     {
+      "id": "rest",
+      "name": "Other practices",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "3400"
+     }
+    ],
+    "loss": {
+     "account_ids": [
+      "acme"
+     ],
+     "month": 2
+    }
+   }
+  },
+  {
+   "name": "profitable_25_accounts",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 12,
+     "starting_customers": "200",
+     "new_customers_per_month": "10",
+     "monthly_churn_rate": "0.02",
+     "price_per_customer_monthly": "49.99",
+     "variable_cost_per_customer_monthly": "7.25",
+     "fixed_costs_monthly": "4000",
+     "cac_per_new_customer": "150",
+     "starting_cash": "5000"
+    },
+    "accounts": [
+     {
+      "id": "c00",
+      "name": "Customer 0",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1000"
+     },
+     {
+      "id": "c01",
+      "name": "Customer 1",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1137"
+     },
+     {
+      "id": "c02",
+      "name": "Customer 2",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1274"
+     },
+     {
+      "id": "c03",
+      "name": "Customer 3",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1411"
+     },
+     {
+      "id": "c04",
+      "name": "Customer 4",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1548"
+     },
+     {
+      "id": "c05",
+      "name": "Customer 5",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1685"
+     },
+     {
+      "id": "c06",
+      "name": "Customer 6",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1822"
+     },
+     {
+      "id": "c07",
+      "name": "Customer 7",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1959"
+     },
+     {
+      "id": "c08",
+      "name": "Customer 8",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "2096"
+     },
+     {
+      "id": "c09",
+      "name": "Customer 9",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "2233"
+     },
+     {
+      "id": "c10",
+      "name": "Customer 10",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "2370"
+     },
+     {
+      "id": "c11",
+      "name": "Customer 11",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "2507"
+     },
+     {
+      "id": "c12",
+      "name": "Customer 12",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "2644"
+     },
+     {
+      "id": "c13",
+      "name": "Customer 13",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "2781"
+     },
+     {
+      "id": "c14",
+      "name": "Customer 14",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "2918"
+     },
+     {
+      "id": "c15",
+      "name": "Customer 15",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "3055"
+     },
+     {
+      "id": "c16",
+      "name": "Customer 16",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "3192"
+     },
+     {
+      "id": "c17",
+      "name": "Customer 17",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "3329"
+     },
+     {
+      "id": "c18",
+      "name": "Customer 18",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "3466"
+     },
+     {
+      "id": "c19",
+      "name": "Customer 19",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "3603"
+     },
+     {
+      "id": "c20",
+      "name": "Customer 20",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "3740"
+     },
+     {
+      "id": "c21",
+      "name": "Customer 21",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "3877"
+     },
+     {
+      "id": "c22",
+      "name": "Customer 22",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "4014"
+     },
+     {
+      "id": "c23",
+      "name": "Customer 23",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "4151"
+     },
+     {
+      "id": "c24",
+      "name": "Customer 24",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "4288"
+     }
+    ],
+    "loss": {
+     "account_ids": [
+      "c24",
+      "c23"
+     ],
+     "month": 5
+    }
+   }
+  },
+  {
+   "name": "profitable_25_no_loss",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 12,
+     "starting_customers": "200",
+     "new_customers_per_month": "10",
+     "monthly_churn_rate": "0.02",
+     "price_per_customer_monthly": "49.99",
+     "variable_cost_per_customer_monthly": "7.25",
+     "fixed_costs_monthly": "4000",
+     "cac_per_new_customer": "150",
+     "starting_cash": "5000"
+    },
+    "accounts": [
+     {
+      "id": "c00",
+      "name": "Customer 0",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1000"
+     },
+     {
+      "id": "c01",
+      "name": "Customer 1",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1137"
+     },
+     {
+      "id": "c02",
+      "name": "Customer 2",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1274"
+     },
+     {
+      "id": "c03",
+      "name": "Customer 3",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1411"
+     },
+     {
+      "id": "c04",
+      "name": "Customer 4",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1548"
+     },
+     {
+      "id": "c05",
+      "name": "Customer 5",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1685"
+     },
+     {
+      "id": "c06",
+      "name": "Customer 6",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1822"
+     },
+     {
+      "id": "c07",
+      "name": "Customer 7",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1959"
+     },
+     {
+      "id": "c08",
+      "name": "Customer 8",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "2096"
+     },
+     {
+      "id": "c09",
+      "name": "Customer 9",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "2233"
+     },
+     {
+      "id": "c10",
+      "name": "Customer 10",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "2370"
+     },
+     {
+      "id": "c11",
+      "name": "Customer 11",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "2507"
+     },
+     {
+      "id": "c12",
+      "name": "Customer 12",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "2644"
+     },
+     {
+      "id": "c13",
+      "name": "Customer 13",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "2781"
+     },
+     {
+      "id": "c14",
+      "name": "Customer 14",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "2918"
+     },
+     {
+      "id": "c15",
+      "name": "Customer 15",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "3055"
+     },
+     {
+      "id": "c16",
+      "name": "Customer 16",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "3192"
+     },
+     {
+      "id": "c17",
+      "name": "Customer 17",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "3329"
+     },
+     {
+      "id": "c18",
+      "name": "Customer 18",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "3466"
+     },
+     {
+      "id": "c19",
+      "name": "Customer 19",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "3603"
+     },
+     {
+      "id": "c20",
+      "name": "Customer 20",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "3740"
+     },
+     {
+      "id": "c21",
+      "name": "Customer 21",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "3877"
+     },
+     {
+      "id": "c22",
+      "name": "Customer 22",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "4014"
+     },
+     {
+      "id": "c23",
+      "name": "Customer 23",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "4151"
+     },
+     {
+      "id": "c24",
+      "name": "Customer 24",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "4288"
+     }
+    ],
+    "loss": {
+     "account_ids": [],
+     "month": 12
+    }
+   }
+  },
+  {
+   "name": "small_25_accounts_all_but_one",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 6,
+     "starting_customers": "10",
+     "new_customers_per_month": "0",
+     "monthly_churn_rate": "0",
+     "price_per_customer_monthly": "100",
+     "variable_cost_per_customer_monthly": "20",
+     "fixed_costs_monthly": "500",
+     "cac_per_new_customer": "0",
+     "starting_cash": "1000"
+    },
+    "accounts": [
+     {
+      "id": "c00",
+      "name": "Customer 0",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1000"
+     },
+     {
+      "id": "c01",
+      "name": "Customer 1",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1137"
+     },
+     {
+      "id": "c02",
+      "name": "Customer 2",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1274"
+     },
+     {
+      "id": "c03",
+      "name": "Customer 3",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1411"
+     },
+     {
+      "id": "c04",
+      "name": "Customer 4",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1548"
+     },
+     {
+      "id": "c05",
+      "name": "Customer 5",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1685"
+     },
+     {
+      "id": "c06",
+      "name": "Customer 6",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1822"
+     },
+     {
+      "id": "c07",
+      "name": "Customer 7",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1959"
+     },
+     {
+      "id": "c08",
+      "name": "Customer 8",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "2096"
+     },
+     {
+      "id": "c09",
+      "name": "Customer 9",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "2233"
+     },
+     {
+      "id": "c10",
+      "name": "Customer 10",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "2370"
+     },
+     {
+      "id": "c11",
+      "name": "Customer 11",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "2507"
+     },
+     {
+      "id": "c12",
+      "name": "Customer 12",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "2644"
+     },
+     {
+      "id": "c13",
+      "name": "Customer 13",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "2781"
+     },
+     {
+      "id": "c14",
+      "name": "Customer 14",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "2918"
+     },
+     {
+      "id": "c15",
+      "name": "Customer 15",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "3055"
+     },
+     {
+      "id": "c16",
+      "name": "Customer 16",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "3192"
+     },
+     {
+      "id": "c17",
+      "name": "Customer 17",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "3329"
+     },
+     {
+      "id": "c18",
+      "name": "Customer 18",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "3466"
+     },
+     {
+      "id": "c19",
+      "name": "Customer 19",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "3603"
+     },
+     {
+      "id": "c20",
+      "name": "Customer 20",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "3740"
+     },
+     {
+      "id": "c21",
+      "name": "Customer 21",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "3877"
+     },
+     {
+      "id": "c22",
+      "name": "Customer 22",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "4014"
+     },
+     {
+      "id": "c23",
+      "name": "Customer 23",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "4151"
+     },
+     {
+      "id": "c24",
+      "name": "Customer 24",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "4288"
+     }
+    ],
+    "loss": {
+     "account_ids": [
+      "c00",
+      "c01",
+      "c02",
+      "c03",
+      "c04",
+      "c05",
+      "c06",
+      "c07",
+      "c08",
+      "c09",
+      "c10",
+      "c11",
+      "c12",
+      "c13",
+      "c14",
+      "c15",
+      "c16",
+      "c17",
+      "c18",
+      "c19",
+      "c20",
+      "c21",
+      "c22",
+      "c23"
+     ],
+     "month": 3
+    }
+   }
+  },
+  {
+   "name": "bdt_single_segment",
+   "request": {
+    "scenario": {
+     "currency": "BDT",
+     "months": 18,
+     "starting_customers": "40",
+     "new_customers_per_month": "12",
+     "monthly_churn_rate": "0.035",
+     "price_per_customer_monthly": "2400",
+     "variable_cost_per_customer_monthly": "310.50",
+     "fixed_costs_monthly": "95000",
+     "cac_per_new_customer": "1800",
+     "starting_cash": "900000",
+     "fx": {
+      "usd_to_local": "121.5",
+      "rate_date": "2026-11-29",
+      "source_id": "fixture"
+     }
+    },
+    "accounts": [
+     {
+      "id": "all",
+      "name": "All merchants",
+      "kind": "SEGMENT",
+      "monthly_revenue": "120000"
+     }
+    ],
+    "loss": {
+     "account_ids": [
+      "all"
+     ],
+     "month": 1
+    }
+   }
+  }
+ ],
+ "errors": [
+  {
+   "name": "no_accounts",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 6,
+     "starting_customers": "10",
+     "new_customers_per_month": "0",
+     "monthly_churn_rate": "0",
+     "price_per_customer_monthly": "100",
+     "variable_cost_per_customer_monthly": "20",
+     "fixed_costs_monthly": "500",
+     "cac_per_new_customer": "0",
+     "starting_cash": "1000"
+    },
+    "accounts": [],
+    "loss": {
+     "account_ids": [],
+     "month": 1
+    }
+   },
+   "error": "add at least one customer or segment"
+  },
+  {
+   "name": "too_many",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 6,
+     "starting_customers": "10",
+     "new_customers_per_month": "0",
+     "monthly_churn_rate": "0",
+     "price_per_customer_monthly": "100",
+     "variable_cost_per_customer_monthly": "20",
+     "fixed_costs_monthly": "500",
+     "cac_per_new_customer": "0",
+     "starting_cash": "1000"
+    },
+    "accounts": [
+     {
+      "id": "x0",
+      "name": "X 0",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     },
+     {
+      "id": "x1",
+      "name": "X 1",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     },
+     {
+      "id": "x2",
+      "name": "X 2",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     },
+     {
+      "id": "x3",
+      "name": "X 3",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     },
+     {
+      "id": "x4",
+      "name": "X 4",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     },
+     {
+      "id": "x5",
+      "name": "X 5",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     },
+     {
+      "id": "x6",
+      "name": "X 6",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     },
+     {
+      "id": "x7",
+      "name": "X 7",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     },
+     {
+      "id": "x8",
+      "name": "X 8",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     },
+     {
+      "id": "x9",
+      "name": "X 9",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     },
+     {
+      "id": "x10",
+      "name": "X 10",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     },
+     {
+      "id": "x11",
+      "name": "X 11",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     },
+     {
+      "id": "x12",
+      "name": "X 12",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     },
+     {
+      "id": "x13",
+      "name": "X 13",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     },
+     {
+      "id": "x14",
+      "name": "X 14",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     },
+     {
+      "id": "x15",
+      "name": "X 15",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     },
+     {
+      "id": "x16",
+      "name": "X 16",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     },
+     {
+      "id": "x17",
+      "name": "X 17",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     },
+     {
+      "id": "x18",
+      "name": "X 18",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     },
+     {
+      "id": "x19",
+      "name": "X 19",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     },
+     {
+      "id": "x20",
+      "name": "X 20",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     },
+     {
+      "id": "x21",
+      "name": "X 21",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     },
+     {
+      "id": "x22",
+      "name": "X 22",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     },
+     {
+      "id": "x23",
+      "name": "X 23",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     },
+     {
+      "id": "x24",
+      "name": "X 24",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     },
+     {
+      "id": "x25",
+      "name": "X 25",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     }
+    ],
+    "loss": {
+     "account_ids": [],
+     "month": 1
+    }
+   },
+   "error": "at most 25"
+  },
+  {
+   "name": "duplicate_id",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 6,
+     "starting_customers": "10",
+     "new_customers_per_month": "0",
+     "monthly_churn_rate": "0",
+     "price_per_customer_monthly": "100",
+     "variable_cost_per_customer_monthly": "20",
+     "fixed_costs_monthly": "500",
+     "cac_per_new_customer": "0",
+     "starting_cash": "1000"
+    },
+    "accounts": [
+     {
+      "id": "a",
+      "name": "A",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     },
+     {
+      "id": "a",
+      "name": "A2",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "2"
+     }
+    ],
+    "loss": {
+     "account_ids": [],
+     "month": 1
+    }
+   },
+   "error": "duplicate account id a"
+  },
+  {
+   "name": "missing_name",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 6,
+     "starting_customers": "10",
+     "new_customers_per_month": "0",
+     "monthly_churn_rate": "0",
+     "price_per_customer_monthly": "100",
+     "variable_cost_per_customer_monthly": "20",
+     "fixed_costs_monthly": "500",
+     "cac_per_new_customer": "0",
+     "starting_cash": "1000"
+    },
+    "accounts": [
+     {
+      "id": "a",
+      "name": "",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1"
+     }
+    ],
+    "loss": {
+     "account_ids": [],
+     "month": 1
+    }
+   },
+   "error": "a needs a name"
+  },
+  {
+   "name": "bad_kind",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 6,
+     "starting_customers": "10",
+     "new_customers_per_month": "0",
+     "monthly_churn_rate": "0",
+     "price_per_customer_monthly": "100",
+     "variable_cost_per_customer_monthly": "20",
+     "fixed_costs_monthly": "500",
+     "cac_per_new_customer": "0",
+     "starting_cash": "1000"
+    },
+    "accounts": [
+     {
+      "id": "a",
+      "name": "A",
+      "kind": "REGION",
+      "monthly_revenue": "1"
+     }
+    ],
+    "loss": {
+     "account_ids": [],
+     "month": 1
+    }
+   },
+   "error": "kind must be CUSTOMER or SEGMENT"
+  },
+  {
+   "name": "negative",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 6,
+     "starting_customers": "10",
+     "new_customers_per_month": "0",
+     "monthly_churn_rate": "0",
+     "price_per_customer_monthly": "100",
+     "variable_cost_per_customer_monthly": "20",
+     "fixed_costs_monthly": "500",
+     "cac_per_new_customer": "0",
+     "starting_cash": "1000"
+    },
+    "accounts": [
+     {
+      "id": "a",
+      "name": "A",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "-1"
+     }
+    ],
+    "loss": {
+     "account_ids": [],
+     "month": 1
+    }
+   },
+   "error": "must be zero or more"
+  },
+  {
+   "name": "three_decimals",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 6,
+     "starting_customers": "10",
+     "new_customers_per_month": "0",
+     "monthly_churn_rate": "0",
+     "price_per_customer_monthly": "100",
+     "variable_cost_per_customer_monthly": "20",
+     "fixed_costs_monthly": "500",
+     "cac_per_new_customer": "0",
+     "starting_cash": "1000"
+    },
+    "accounts": [
+     {
+      "id": "a",
+      "name": "A",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "1.005"
+     }
+    ],
+    "loss": {
+     "account_ids": [],
+     "month": 1
+    }
+   },
+   "error": "more than 2 decimal places"
+  },
+  {
+   "name": "not_a_number",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 6,
+     "starting_customers": "10",
+     "new_customers_per_month": "0",
+     "monthly_churn_rate": "0",
+     "price_per_customer_monthly": "100",
+     "variable_cost_per_customer_monthly": "20",
+     "fixed_costs_monthly": "500",
+     "cac_per_new_customer": "0",
+     "starting_cash": "1000"
+    },
+    "accounts": [
+     {
+      "id": "a",
+      "name": "A",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "ten"
+     }
+    ],
+    "loss": {
+     "account_ids": [],
+     "month": 1
+    }
+   },
+   "error": "is not a number"
+  },
+  {
+   "name": "float_amount",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 6,
+     "starting_customers": "10",
+     "new_customers_per_month": "0",
+     "monthly_churn_rate": "0",
+     "price_per_customer_monthly": "100",
+     "variable_cost_per_customer_monthly": "20",
+     "fixed_costs_monthly": "500",
+     "cac_per_new_customer": "0",
+     "starting_cash": "1000"
+    },
+    "accounts": [
+     {
+      "id": "a",
+      "name": "A",
+      "kind": "CUSTOMER",
+      "monthly_revenue": 10.5
+     }
+    ],
+    "loss": {
+     "account_ids": [],
+     "month": 1
+    }
+   },
+   "error": "must be a decimal string"
+  },
+  {
+   "name": "zero_total",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 6,
+     "starting_customers": "10",
+     "new_customers_per_month": "0",
+     "monthly_churn_rate": "0",
+     "price_per_customer_monthly": "100",
+     "variable_cost_per_customer_monthly": "20",
+     "fixed_costs_monthly": "500",
+     "cac_per_new_customer": "0",
+     "starting_cash": "1000"
+    },
+    "accounts": [
+     {
+      "id": "a",
+      "name": "A",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "0"
+     },
+     {
+      "id": "b",
+      "name": "B",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "0"
+     }
+    ],
+    "loss": {
+     "account_ids": [],
+     "month": 1
+    }
+   },
+   "error": "total monthly revenue must be greater than zero"
+  },
+  {
+   "name": "unknown_lost",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 6,
+     "starting_customers": "10",
+     "new_customers_per_month": "0",
+     "monthly_churn_rate": "0",
+     "price_per_customer_monthly": "100",
+     "variable_cost_per_customer_monthly": "20",
+     "fixed_costs_monthly": "500",
+     "cac_per_new_customer": "0",
+     "starting_cash": "1000"
+    },
+    "accounts": [
+     {
+      "id": "a",
+      "name": "Customer A",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "400"
+     },
+     {
+      "id": "b",
+      "name": "Customer B",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "300"
+     },
+     {
+      "id": "c",
+      "name": "Customer C",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "200"
+     },
+     {
+      "id": "d",
+      "name": "Other customers",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "100"
+     }
+    ],
+    "loss": {
+     "account_ids": [
+      "q"
+     ],
+     "month": 1
+    }
+   },
+   "error": "unknown account q in loss"
+  },
+  {
+   "name": "lost_twice",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 6,
+     "starting_customers": "10",
+     "new_customers_per_month": "0",
+     "monthly_churn_rate": "0",
+     "price_per_customer_monthly": "100",
+     "variable_cost_per_customer_monthly": "20",
+     "fixed_costs_monthly": "500",
+     "cac_per_new_customer": "0",
+     "starting_cash": "1000"
+    },
+    "accounts": [
+     {
+      "id": "a",
+      "name": "Customer A",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "400"
+     },
+     {
+      "id": "b",
+      "name": "Customer B",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "300"
+     },
+     {
+      "id": "c",
+      "name": "Customer C",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "200"
+     },
+     {
+      "id": "d",
+      "name": "Other customers",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "100"
+     }
+    ],
+    "loss": {
+     "account_ids": [
+      "a",
+      "a"
+     ],
+     "month": 1
+    }
+   },
+   "error": "a lost account is listed twice"
+  },
+  {
+   "name": "month_zero",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 6,
+     "starting_customers": "10",
+     "new_customers_per_month": "0",
+     "monthly_churn_rate": "0",
+     "price_per_customer_monthly": "100",
+     "variable_cost_per_customer_monthly": "20",
+     "fixed_costs_monthly": "500",
+     "cac_per_new_customer": "0",
+     "starting_cash": "1000"
+    },
+    "accounts": [
+     {
+      "id": "a",
+      "name": "Customer A",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "400"
+     },
+     {
+      "id": "b",
+      "name": "Customer B",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "300"
+     },
+     {
+      "id": "c",
+      "name": "Customer C",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "200"
+     },
+     {
+      "id": "d",
+      "name": "Other customers",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "100"
+     }
+    ],
+    "loss": {
+     "account_ids": [
+      "a"
+     ],
+     "month": 0
+    }
+   },
+   "error": "loss month must be between 1 and 6"
+  },
+  {
+   "name": "month_past_horizon",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 6,
+     "starting_customers": "10",
+     "new_customers_per_month": "0",
+     "monthly_churn_rate": "0",
+     "price_per_customer_monthly": "100",
+     "variable_cost_per_customer_monthly": "20",
+     "fixed_costs_monthly": "500",
+     "cac_per_new_customer": "0",
+     "starting_cash": "1000"
+    },
+    "accounts": [
+     {
+      "id": "a",
+      "name": "Customer A",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "400"
+     },
+     {
+      "id": "b",
+      "name": "Customer B",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "300"
+     },
+     {
+      "id": "c",
+      "name": "Customer C",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "200"
+     },
+     {
+      "id": "d",
+      "name": "Other customers",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "100"
+     }
+    ],
+    "loss": {
+     "account_ids": [
+      "a"
+     ],
+     "month": 7
+    }
+   },
+   "error": "loss month must be between 1 and 6"
+  },
+  {
+   "name": "bad_scenario",
+   "request": {
+    "scenario": {
+     "currency": "USD",
+     "months": 3,
+     "starting_customers": "10",
+     "new_customers_per_month": "0",
+     "monthly_churn_rate": "0",
+     "price_per_customer_monthly": "100",
+     "variable_cost_per_customer_monthly": "20",
+     "fixed_costs_monthly": "500",
+     "cac_per_new_customer": "0",
+     "starting_cash": "1000"
+    },
+    "accounts": [
+     {
+      "id": "a",
+      "name": "Customer A",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "400"
+     },
+     {
+      "id": "b",
+      "name": "Customer B",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "300"
+     },
+     {
+      "id": "c",
+      "name": "Customer C",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "200"
+     },
+     {
+      "id": "d",
+      "name": "Other customers",
+      "kind": "CUSTOMER",
+      "monthly_revenue": "100"
+     }
+    ],
+    "loss": {
+     "account_ids": [],
+     "month": 1
+    }
+   },
+   "error": "scenario: months must be an integer between 6 and 24"
+  }
+ ]
+}

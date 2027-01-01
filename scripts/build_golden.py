@@ -7,6 +7,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "apps/api/src"))
 
+from venture_os.services.concentration import ConcentrationError, analyze_concentration
 from venture_os.services.dossier import evaluate_venture
 from venture_os.services.economics import ScenarioError, assumption_breakpoints, run_scenario
 from venture_os.services.evidence import verify_claim
@@ -181,7 +182,18 @@ def deps(experiments):
         return {"error": str(exc)}
 
 
+CONC = json.loads((ROOT / "tests/fixtures/concentration_fixtures.json").read_text())
+
+
+def conc(request):
+    try:
+        return {"ok": analyze_concentration(request)}
+    except ConcentrationError as exc:
+        return {"error": str(exc)}
+
+
 golden = {
+    "concentration": {c["name"]: conc(c["request"]) for c in CONC["cases"] + CONC["errors"]},
     "validation_dependencies": {c["name"]: deps(c["experiments"]) for c in DEPS["valid"] + DEPS["rejected"]},
     "research_budget": {c["name"]: plan(c["request"]) for c in BUDGET["cases"] + BUDGET["errors"]},
     "ventures": {v["id"]: evaluate_venture(v, evidence=dated_evidence) for v in seed["ventures"]},

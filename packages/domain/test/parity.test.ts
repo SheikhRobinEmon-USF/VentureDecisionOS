@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { DependencyError, planDependencies, type DependencyExperiment, BudgetError, planResearchBudget, type BudgetRequest, type PlannerContext, assumptionBreakpoints, decisionFreshnessHistory, dossierMarkdown, evaluateVenture, evidenceFreshness, lockVersion, runScenario, ScenarioError, verifyClaim, verifyChain, type SeedData, type ScenarioInputs } from "../src";
+import { analyzeConcentration, ConcentrationError, type ConcentrationRequest, DependencyError, planDependencies, type DependencyExperiment, BudgetError, planResearchBudget, type BudgetRequest, type PlannerContext, assumptionBreakpoints, decisionFreshnessHistory, dossierMarkdown, evaluateVenture, evidenceFreshness, lockVersion, runScenario, ScenarioError, verifyClaim, verifyChain, type SeedData, type ScenarioInputs } from "../src";
 
 const root = new URL("../../../", import.meta.url);
 const seed = JSON.parse(readFileSync(new URL("packages/fixtures/seed/ventures.json", root), "utf8")) as SeedData;
@@ -118,4 +118,14 @@ describe("validation dependency planner parity", () => {
   const deps = JSON.parse(readFileSync(new URL("tests/fixtures/validation_dependency_fixtures.json", root), "utf8")) as { valid: { name: string; experiments: DependencyExperiment[] }[]; rejected: { name: string; experiments: DependencyExperiment[] }[] };
   const plan = (x: DependencyExperiment[]) => { try { return { ok: planDependencies(x) }; } catch (e) { if (e instanceof DependencyError) return { error: e.message }; throw e; } };
   for (const c of [...deps.valid, ...deps.rejected]) it(`dependencies: ${c.name}`, () => expect(plan(c.experiments)).toEqual(golden.validation_dependencies[c.name]));
+});
+
+describe("customer concentration parity", () => {
+  const conc = JSON.parse(readFileSync(new URL("tests/fixtures/concentration_fixtures.json", root), "utf8")) as { cases: { name: string; request: ConcentrationRequest }[]; errors: { name: string; request: ConcentrationRequest }[] };
+  const run = (r: ConcentrationRequest) => { try { return { ok: analyzeConcentration(r) }; } catch (e) { if (e instanceof ConcentrationError) return { error: e.message }; throw e; } };
+  for (const c of [...conc.cases, ...conc.errors]) it(`concentration: ${c.name}`, () => expect(run(c.request)).toEqual(golden.concentration[c.name]));
+  it("is independent of account order", () => {
+    const c = conc.cases[13];
+    expect(run({ ...c.request, accounts: [...c.request.accounts].reverse() })).toEqual(golden.concentration[c.name]);
+  });
 });
