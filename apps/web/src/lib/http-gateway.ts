@@ -2,7 +2,7 @@
 import type { Claim, Evidence, Experiment, ForecastVersion, Outcome, ReviewRound, RoundEvaluation, Scenario, ScenarioInputs, ScenarioResult, Snapshot, Venture, VentureEvaluation } from "@vdos/domain";
 import { path as P } from "@vdos/contracts";
 import { API_BASE } from "./config";
-import { GatewayError, type SavedBudgetPlan, type Capabilities, type DataGateway, type DecisionSnapshot, type ResearchRun, type VentureSummary } from "./gateway";
+import { GatewayError, type SavedBudgetPlan, type ConcentrationInput, type ConcentrationAnalysis, type SavedConcentration, type Capabilities, type DataGateway, type DecisionSnapshot, type ResearchRun, type VentureSummary } from "./gateway";
 
 async function req<T>(path: string, init?: RequestInit & { json?: unknown; raw?: boolean }): Promise<T> {
   let res: Response;
@@ -59,5 +59,8 @@ export class HttpGateway implements DataGateway {
   planResearchBudget(r: Parameters<DataGateway["planResearchBudget"]>[0]) { return req<Awaited<ReturnType<DataGateway["planResearchBudget"]>>>(P("planResearchBudget"), { method: "POST", json: r }); }
   saveResearchBudget(r: Parameters<DataGateway["saveResearchBudget"]>[0]) { return req<SavedBudgetPlan>(P("saveResearchBudget"), { method: "POST", json: r }); }
   listResearchBudgets() { return req<SavedBudgetPlan[]>(P("listResearchBudgets")); }
+  previewConcentration(vid: string, input: ConcentrationInput) { return req<ConcentrationAnalysis>(P("previewConcentration", { vid }), { method: "POST", json: input }); }
+  saveConcentration(vid: string, input: ConcentrationInput & { label?: string }) { return req<SavedConcentration>(P("saveConcentration", { vid }), { method: "POST", json: input }); }
+  listConcentration(vid: string) { return req<SavedConcentration[]>(P("listConcentration", { vid })); }
   async reset() { await req(P("reset"), { method: "POST" }); }
 }

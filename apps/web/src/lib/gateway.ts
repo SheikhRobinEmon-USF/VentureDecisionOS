@@ -1,4 +1,4 @@
-import type { BudgetPlan, BudgetRequest, DependencyPlan, Claim, Evidence, Experiment, Forecast, ForecastVersion, Outcome, ReviewRound, Scenario, ScenarioInputs, ScenarioResult, Venture, VentureEvaluation, RoundEvaluation, Snapshot } from "@vdos/domain";
+import type { BudgetPlan, BudgetRequest, ConcentrationResult, RevenueAccount, DependencyPlan, Claim, Evidence, Experiment, Forecast, ForecastVersion, Outcome, ReviewRound, Scenario, ScenarioInputs, ScenarioResult, Venture, VentureEvaluation, RoundEvaluation, Snapshot } from "@vdos/domain";
 
 export interface VentureSummary { id: string; name: string; label: string; idea: string; industry: string; countries: string[]; stage: string }
 export interface Capabilities {
@@ -19,6 +19,10 @@ export interface DecisionSnapshot { id: string; inputs_hash: string; recommendat
 export interface IdeaSuggestion { name: string; idea: string; industry: string; buyer: string; key_assumption: string }
 
 export interface SavedBudgetPlan { id: string; label: string; created_at: string; inputs_hash: string; request: BudgetRequest; result: BudgetPlan }
+
+export interface ConcentrationInput { scenario_id: string; accounts: RevenueAccount[]; loss: { account_ids: string[]; month: number } }
+export type ConcentrationAnalysis = ConcentrationResult & { scenario: { id: string; name: string; version: number } };
+export interface SavedConcentration { id: string; venture_id: string; scenario_id: string; label: string; created_at: string; inputs_hash: string; request: ConcentrationInput; result: ConcentrationAnalysis }
 
 export class GatewayError extends Error {
   constructor(public code: string, message: string, public status = 400) { super(message); }
@@ -57,5 +61,8 @@ export interface DataGateway {
   planResearchBudget(request: BudgetRequest): Promise<BudgetPlan>;
   saveResearchBudget(request: BudgetRequest & { label?: string }): Promise<SavedBudgetPlan>;
   listResearchBudgets(): Promise<SavedBudgetPlan[]>;
+  previewConcentration(ventureId: string, input: ConcentrationInput): Promise<ConcentrationAnalysis>;
+  saveConcentration(ventureId: string, input: ConcentrationInput & { label?: string }): Promise<SavedConcentration>;
+  listConcentration(ventureId: string): Promise<SavedConcentration[]>;
   reset(): Promise<void>;
 }

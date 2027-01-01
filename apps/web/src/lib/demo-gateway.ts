@@ -6,16 +6,16 @@
  */
 import {
   checkTransition, DependencyError, planDependencies, PrerequisiteUnmet, validateDependencyGraph,
-  BudgetError, buildPlannerContext, contentHash, planResearchBudget, type BudgetRequest,
+  analyzeConcentration, ConcentrationError, BudgetError, buildPlannerContext, contentHash, planResearchBudget, type BudgetRequest,
   decisionFreshnessHistory, dossierJson, dossierMarkdown, evaluateVenture, lockVersion, runScenario, ScenarioError, verifyClaim,
   type Claim, type Evidence, type Experiment, type Forecast, type ForecastVersion, type Outcome, type Scenario, type ScenarioInputs, type SeedData, type Venture,
 } from "@vdos/domain";
 import { asset } from "./config";
-import { GatewayError, type Capabilities, type DataGateway, type DecisionSnapshot, type SavedBudgetPlan } from "./gateway";
+import { GatewayError, type Capabilities, type DataGateway, type DecisionSnapshot, type SavedBudgetPlan, type ConcentrationInput, type ConcentrationAnalysis, type SavedConcentration } from "./gateway";
 
 const KEY = "vdos.demo.state.v1";
 const PRE_COMPARISON_SEED_SHA = "1e482c29eb0fa21a517d2a1c6709da9a7126cdc9f3a1eb9fd6775fd48885f709";
-interface State { seed_sha: string; ventures: Venture[]; decisions: Record<string, DecisionSnapshot[]>; budget_plans?: SavedBudgetPlan[] }
+interface State { seed_sha: string; ventures: Venture[]; decisions: Record<string, DecisionSnapshot[]>; budget_plans?: SavedBudgetPlan[]; concentration?: SavedConcentration[] }
 
 const uid = (p: string) => `${p}-local-${(globalThis.crypto?.randomUUID?.() ?? Math.random().toString(16).slice(2)).replace(/-/g, "").slice(0, 10)}`;
 const now = () => new Date().toISOString().replace(/\.\d{3}Z$/, "+00:00");
@@ -128,7 +128,7 @@ export class DemoGateway implements DataGateway {
     this.save(); return clone(v);
   }
   async deleteVenture(id: string) {
-    const s = await this.st(); s.ventures = s.ventures.filter((v) => v.id !== id); this.save();
+    const s = await this.st(); s.ventures = s.ventures.filter((v) => v.id !== id); s.concentration = (s.concentration ?? []).filter((x) => x.venture_id !== id); this.save();
   }
   async evidence(): Promise<Evidence[]> { return (await this.loadSeed()).seed.evidence; }
   async snapshot(id: string) {
@@ -280,6 +280,36 @@ export class DemoGateway implements DataGateway {
     return clone(saved);
   }
   async listResearchBudgets() { return clone([...((await this.st()).budget_plans ?? [])].reverse()); }
+  /** Same inputs the API loads: the venture's own saved scenario version. Scenarios are only read. */
+  async previewConcentration(ventureId: string, input: ConcentrationInput): Promise<ConcentrationAnalysis> {
+    const v = await this.v(ventureId);
+    const sc = v.scenarios.find((x) => x.id === input.scenario_id);
+    if (!sc) throw new GatewayError("NOT_FOUND", `not found: ${input.scenario_id}`, 404);
+    try {
+      return { ...analyzeConcentration({ ...input, scenario: sc.inputs }), scenario: { id: sc.id, name: sc.name, version: sc.version } };
+    } catch (e) {
+      if (e instanceof ConcentrationError) throw new GatewayError("INVALID_CONCENTRATION", e.message, 422);
+      throw e;
+    }
+  }
+  async saveConcentration(ventureId: string, { label, ...input }: ConcentrationInput & { label?: string }): Promise<SavedConcentration> {
+    const result = await this.previewConcentration(ventureId, input);
+    const s = await this.st();
+    const v = s.ventures.find((x) => x.id === ventureId)!;
+    const saved: SavedConcentration = {
+      id: uid("ca"), venture_id: ventureId, scenario_id: input.scenario_id, created_at: now(), inputs_hash: await contentHash(input), request: clone(input), result,
+      label: label?.trim() || `${result.scenario.name} v${result.scenario.version}, largest ${result.concentration.largest.name}`,
+    };
+    // Append-only: each analysis is a new record; the scenario and earlier analyses are never edited.
+    s.concentration = [...(s.concentration ?? []), saved];
+    this.audit(v, "concentration.analysis_saved", saved.id);
+    this.save();
+    return clone(saved);
+  }
+  async listConcentration(ventureId: string) {
+    await this.v(ventureId);
+    return clone([...((await this.st()).concentration ?? [])].filter((x) => x.venture_id === ventureId).reverse());
+  }
   async reset() {
     try { globalThis.localStorage?.removeItem(KEY); } catch { /* ignore */ }
     this.state = null;

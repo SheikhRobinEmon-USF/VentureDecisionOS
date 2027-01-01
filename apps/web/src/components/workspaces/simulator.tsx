@@ -1,5 +1,6 @@
 "use client";
-import { GitBranch, RotateCcw, Save } from "lucide-react";
+import { GitBranch, RotateCcw, Save, Users } from "lucide-react";
+import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { runScenario, ScenarioError, SENSITIVITY_DRIVERS, sensitivityFor, sortSensitivity, type AssumptionDriver, type ScenarioInputs, type ScenarioResult, type SensitivityEntry, type Venture } from "@vdos/domain";
 import { useVentureMutation } from "@/hooks/data";
@@ -213,7 +214,7 @@ function Inner({ v }: { v: Venture }) {
 /** Static heading, rendered into the exported HTML so it paints before the venture data loads. */
 export function SimulatorHeader() {
   return (
-    <SectionHeader title="Venture Simulator">
+    <SectionHeader title="Venture Simulator" actions={<Link href="/simulator/concentration/" className="btn"><Users size={15} aria-hidden />Customer concentration</Link>}>
         A 24-month cash model with break-even, runway and sensitivity. Edit the inputs to preview; saving adds a new version and keeps the earlier ones.
     </SectionHeader>
   );
