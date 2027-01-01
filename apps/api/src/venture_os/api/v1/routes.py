@@ -241,7 +241,7 @@ def indicators(countries: str = Query("US,BD")) -> dict[str, Any]:
     return {
         "countries": wanted,
         "observations": list(latest.values()),
-        "note": "Missing indicators are omitted, never zero-filled.",
+        "note": "Indicators without data are omitted.",
     }
 
 

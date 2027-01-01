@@ -21,13 +21,13 @@ import { cx } from "./ui";
 import { VentureSidebar } from "./venture-sidebar";
 
 export const WORKSPACES = [
-  { href: "/ideas", label: "Idea Discovery", icon: Lightbulb, blurb: "Catalog, new ventures, hypothetical ideas" },
-  { href: "/research", label: "Research Dossier", icon: BookOpenText, blurb: "Claims, sources, competitors, SWOT" },
-  { href: "/review", label: "AI Review Board", icon: Scale, blurb: "Independent reviews and dissent" },
-  { href: "/economics", label: "Economics Lab", icon: Landmark, blurb: "US and Bangladesh, FX versus PPP" },
-  { href: "/simulator", label: "Venture Simulator", icon: ChartLine, blurb: "24-month model and sensitivity" },
-  { href: "/validation", label: "Validation & Forecasts", icon: FlaskConical, blurb: "Experiments and locked forecasts" },
-  { href: "/decision", label: "Decision Room", icon: Compass, blurb: "Readiness, gates and export" },
+  { href: "/ideas", label: "Idea Discovery", icon: Lightbulb, blurb: "Compare ventures and start new ones" },
+  { href: "/research", label: "Research Dossier", icon: BookOpenText, blurb: "Claims, sources and competitors" },
+  { href: "/review", label: "AI Review Board", icon: Scale, blurb: "Reviewer verdicts and disagreements" },
+  { href: "/economics", label: "Economics Lab", icon: Landmark, blurb: "US and Bangladesh indicators and unit economics" },
+  { href: "/simulator", label: "Venture Simulator", icon: ChartLine, blurb: "24-month cash model and sensitivity" },
+  { href: "/validation", label: "Validation & Forecasts", icon: FlaskConical, blurb: "Experiments and forecasts" },
+  { href: "/decision", label: "Decision Room", icon: Compass, blurb: "Recommendation, readiness and export" },
 ] as const;
 
 function ModeBanner() {
@@ -35,8 +35,8 @@ function ModeBanner() {
   if (APP_MODE === "demo") {
     return (
       <div role="note" className="flex items-center justify-center gap-2 bg-amber px-4 py-1.5 text-center text-[0.74rem] font-semibold tracking-wide text-amber-ink">
-        <span className="font-mono">DEMO · recorded research + local interactive calculations</span>
-        <span className="hidden font-normal md:inline">Fictional ventures. No model runs. Data stays in this browser.</span>
+        <span className="font-mono">DEMO</span>
+        <span className="font-normal">Sample ventures are fictional. Your changes are saved only in this browser.</span>
       </div>
     );
   }
@@ -58,7 +58,7 @@ function VenturePicker() {
       <label htmlFor="venture-picker" className="eyebrow sr-only shrink-0 sm:not-sr-only">Venture</label>
       <select id="venture-picker" className="field max-w-[15rem] min-w-0 py-1.5! font-semibold" value={id ?? ""} onChange={(e) => select(e.target.value)} disabled={!list.data?.length}>
         {list.isLoading ? <option>Loading…</option> : null}
-        {list.data?.map((v) => <option key={v.id} value={v.id}>{v.name}{v.label === "SEEDED_FICTIONAL" ? " (fictional)" : ""}</option>)}
+        {list.data?.map((v) => <option key={v.id} value={v.id}>{v.name}</option>)}
       </select>
     </div>
   );
@@ -115,14 +115,13 @@ function NavLinksBase({ onNavigate, q, part }: { onNavigate?: () => void; q: str
   }
   return (
     <nav aria-label="Workspaces" className="flex shrink-0 flex-col gap-0.5">
-      {WORKSPACES.map((w, i) => {
+      {WORKSPACES.map((w) => {
         const Icon = w.icon;
         const on = active(w.href);
         return (
           <Link key={w.href} href={`${w.href}/${q}`} onClick={onNavigate} aria-current={on ? "page" : undefined}
             className={cx("group relative flex items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors", on ? "bg-surface-2 text-ink" : "text-ink-2 hover:bg-surface hover:text-ink")}>
             <span aria-hidden className={cx("absolute inset-y-2 left-0 w-[3px] rounded-full bg-amber transition-transform duration-200", on ? "scale-y-100" : "scale-y-0")} />
-            <span className="font-mono text-[0.65rem] text-faint">{String(i + 1).padStart(2, "0")}</span>
             <Icon size={17} aria-hidden className={on ? "text-amber" : "text-muted group-hover:text-ink-2"} />
             <span className="font-medium">{w.label}</span>
           </Link>
@@ -142,7 +141,6 @@ function Brand() {
       </svg>
       <span className="leading-none">
         <span className="block font-display text-[1.05rem] font-semibold text-ink">Venture Decision OS</span>
-        <span className="block font-mono text-[0.6rem] tracking-[0.18em] text-muted uppercase">evidence first</span>
       </span>
     </Link>
   );
@@ -200,7 +198,7 @@ function Chrome({ children }: { children: ReactNode }) {
             {children}
           </main>
           <footer className="border-t border-line px-4 py-4 text-xs text-muted md:px-8" data-print-hide>
-            Fictional demo ventures. Official indicators are cited with their period and source. Not financial, legal or investment advice.
+            Not financial, legal or investment advice.
           </footer>
         </div>
       </div>

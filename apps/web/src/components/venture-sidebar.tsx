@@ -66,7 +66,6 @@ function Row({ v, active, href, onNavigate }: { v: VentureSummary; active: boole
       <Link href={href} onClick={onNavigate} aria-current={active ? "true" : undefined} className={cx("flex min-w-0 flex-1 items-center gap-2 px-2.5 py-1.5 text-sm", active ? "text-ink" : "text-ink-2 hover:text-ink")}>
         <span aria-hidden className={cx("h-1.5 w-1.5 shrink-0 rounded-full", active ? "bg-amber" : seeded ? "bg-faint" : "bg-mineral")} />
         <span className="truncate">{v.name}</span>
-        {seeded ? <span className="sr-only">(fictional sample)</span> : null}
       </Link>
       <div className="flex shrink-0 items-center pr-1 opacity-0 transition-opacity group-focus-within:opacity-100 group-hover:opacity-100">
         <button type="button" className="rounded p-1 text-muted hover:bg-surface-3 hover:text-ink" aria-label={`Rename ${v.name}`} onClick={() => setMode("rename")}><Pencil size={13} /></button>

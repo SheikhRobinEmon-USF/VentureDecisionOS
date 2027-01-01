@@ -6,24 +6,24 @@ const stat = (page: import("@playwright/test").Page, label: string) => page.loca
 
 test("research budget planner: best feasible set, reasons, append-only history", async ({ page }) => {
   await page.goto("/validation/?venture=clinicflow");
-  await page.getByRole("link", { name: "Plan research budget across ventures" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Where should the next research hours go?");
+  await page.getByRole("link", { name: "Research budget" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Research budget");
   await expect(page.getByRole("link", { name: "Validation & Forecasts" })).toHaveAttribute("aria-current", "page");
   await expect(page.getByText("9 priced", { exact: false })).toHaveCount(0);
   await expect(page.getByText("Set a cost and an effort limit to see the plan")).toBeVisible();
 
   await page.getByRole("button", { name: "Fill illustrative numbers" }).click();
-  await expect(page.getByText("Illustrative costs, hours and scores: not estimates of real research costs.")).toBeVisible();
+  await expect(page.getByText("Example costs, hours and scores, not real estimates.")).toBeVisible();
   // Hand-checked against the brute-force oracle: ab-c06 + ab-c07 + cf-c04 + sb-c07.
   await expect(stat(page, "Total value score")).toHaveText("285.00");
   await expect(stat(page, "Cost used")).toHaveText("$1,500.00");
   await expect(stat(page, "Effort used")).toHaveText("49.00 h");
   await expect(stat(page, "Key assumptions covered")).toHaveText("4 of 9");
-  const selected = page.getByRole("table", { name: /Tests that fit both limits/ });
+  const selected = page.getByRole("table", { name: /highest-scoring set of tests/ });
   await expect(selected.locator("tbody tr")).toHaveCount(4);
   for (const id of ["ab-c06", "ab-c07", "cf-c04", "sb-c07"]) await expect(selected.locator("tbody tr", { hasText: id })).toHaveCount(1);
   await expect(page.getByText("adding it to the selection would need 800.00 USD more budget and 19.00 more hours")).toBeVisible();
-  await expect(page.getByText(/Every combination of the 9 eligible tests was checked \(512 combinations/)).toBeVisible();
+  await expect(page.getByText(/All 512 combinations of the 9 priced tests were checked/)).toBeVisible();
 
   // An alternative test for an assumption already selected is a duplicate, never a second count.
   await page.getByRole("button", { name: "Add alternative test for ab-c07" }).click();

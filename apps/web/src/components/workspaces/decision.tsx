@@ -14,11 +14,11 @@ import { Card, ClaimStatus, Field, Loading, Notice, Pill, SectionHeader, Stat, c
 import { DecisionBadge } from "./decision-parts";
 
 const GATES: { codes: string[]; title: string; text: string }[] = [
-  { codes: ["HOLD_LEGAL_SAFETY"], title: "Legal, safety or prohibited objective", text: "Hold and explain. Never presented as legal advice." },
-  { codes: ["MATERIAL_GAPS"], title: "Material evidence gaps", text: "INSUFFICIENT_EVIDENCE, or EXPERIMENT when a viable test with a success gate exists." },
-  { codes: ["FATAL_CONTRADICTION", "NEGATIVE_UNIT_ECONOMICS"], title: "Fatal contradiction or impossible economics", text: "STOP or PIVOT with rationale." },
-  { codes: ["OPEN_ASSUMPTIONS"], title: "Promising hypothesis with open assumptions", text: "EXPERIMENT." },
-  { codes: ["BUILD_CRITERIA_UNMET", "BUILD_CRITERIA_MET"], title: "Stage criteria and evidence thresholds", text: "BUILD only when every threshold is satisfied. No purely AI-generated approval." },
+  { codes: ["HOLD_LEGAL_SAFETY"], title: "Legal, safety or prohibited objective", text: "HOLD, with the reason. This is not legal advice." },
+  { codes: ["MATERIAL_GAPS"], title: "Material evidence gaps", text: "INSUFFICIENT EVIDENCE, or EXPERIMENT if a test with a success gate is defined." },
+  { codes: ["FATAL_CONTRADICTION", "NEGATIVE_UNIT_ECONOMICS"], title: "Fatal contradiction or negative unit economics", text: "STOP or PIVOT, with the reason." },
+  { codes: ["OPEN_ASSUMPTIONS"], title: "Open assumptions", text: "EXPERIMENT." },
+  { codes: ["BUILD_CRITERIA_UNMET", "BUILD_CRITERIA_MET"], title: "Stage criteria and evidence thresholds", text: "BUILD only when every threshold is met." },
 ];
 
 function DecisionGateList({ ev }: { ev: VentureEvaluation }) {
@@ -49,13 +49,13 @@ function Rubric({ v, ev, draft, setDraft }: { v: Venture; ev: VentureEvaluation;
         <Stat label="Readiness" value={r.scorable ? r.score : "Not scorable"} sub={r.display} tone={r.scorable ? "amber" : "warn"} />
         <Stat label="Evidence coverage" value={fmtPct(r.coverage, 0)} sub={`threshold ${fmtPct(r.coverage_threshold, 0)}`} />
         <Stat label="Confidence" value={ev.confidence.level} sub={ev.confidence.value ? `composite ${ev.confidence.value}` : ev.confidence.note} tone={ev.confidence.level === "LOW" || ev.confidence.level === "UNKNOWN" ? "warn" : "mineral"} />
-        <Stat label="Success probability" value="not computed" sub="No P0 success probability exists by design" />
+        <Stat label="Success probability" value="Not estimated" sub="The rubric does not predict success" />
       </div>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] lg:items-center">
         <ReadinessRadar r={r} />
         <div className="space-y-2 text-sm text-ink-2">
-          <p>The dashed outline is the level each dimension was given. The filled shape is what the rubric actually counts: only dimensions backed by verified or estimated evidence.</p>
-          <p>The gap between the two is the evidence still missing. A score appears only once counted dimensions cover {Number(r.coverage_threshold) * 100}% of the weight.</p>
+          <p>The dashed outline shows the level given to each dimension. The filled shape shows what counts toward the score: dimensions backed by verified or estimated evidence.</p>
+          <p>A score is shown once counted dimensions cover {Number(r.coverage_threshold) * 100}% of the total weight.</p>
         </div>
       </div>
       <div role="meter" aria-label="Evidence coverage" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Number(r.coverage) * 100)} className="relative h-2 overflow-hidden rounded-full bg-surface-3">
@@ -170,7 +170,7 @@ function Inner({ v }: { v: Venture }) {
       </div>
       {whatIf ? <Notice tone="warn" title="What-if preview">This view reflects unsaved rubric changes. Saved recommendation: {human(saved.data.decision.recommendation)}.</Notice> : null}
       <div className="grid gap-6 lg:grid-cols-[1.3fr_1fr]">
-        <Card eyebrow={`System recommendation, gate ${d.decision_version}`}>
+        <Card eyebrow="Recommendation">
           <div className="flex flex-wrap items-center gap-3"><DecisionBadge d={d.recommendation} large />{d.hold ? <Pill tone="bad">HOLD</Pill> : null}</div>
           <ul className="mt-5 space-y-3">
             {d.reasons.map((r, i) => (
@@ -183,34 +183,34 @@ function Inner({ v }: { v: Venture }) {
           </ul>
           <div className="mt-5 rounded-xl border border-mineral/40 p-3 text-sm">
             <p className="eyebrow">Proposed next experiment</p>
-            <p className="mt-1 font-semibold">{d.next_experiment?.title ?? "None defined. Define one with a success gate in Validation & Forecasts."}</p>
-            {d.next_experiment?.waiting_on?.length ? <p className="mt-1 text-xs text-unverified">Waiting on prerequisites without confirmed evidence: {d.next_experiment.waiting_on.join(", ")}. No planned test is ready yet.</p> : d.next_experiment ? <p className="mt-1 text-xs text-muted">Prerequisites satisfied; chosen by the validation dependency planner.</p> : null}
+            <p className="mt-1 font-semibold">{d.next_experiment?.title ?? "None yet. Add an experiment with a success gate in Validation & Forecasts."}</p>
+            {d.next_experiment?.waiting_on?.length ? <p className="mt-1 text-xs text-unverified">Waiting on {d.next_experiment.waiting_on.join(", ")} to succeed with a confirmed outcome.</p> : d.next_experiment ? <p className="mt-1 text-xs text-muted">All prerequisites are met.</p> : null}
           </div>
         </Card>
-        <Card title="Decision gates" eyebrow="Precedence"><DecisionGateList ev={ev} /></Card>
+        <Card title="Decision gates" eyebrow="Checked in order"><DecisionGateList ev={ev} /></Card>
       </div>
       <Card title="Evidence revalidation">
         <div className="space-y-2 text-sm">
-          <p><Pill tone={expired.length ? "bad" : "neutral"}>{human(freshness.decision_status)}</Pill> <span>{expired.length} expired {expired.length === 1 ? "record" : "records"} supporting the current decision.</span></p>
+          <p className="flex flex-wrap items-center gap-2"><span>Evidence status</span><Pill tone={expired.length ? "bad" : "neutral"}>{human(freshness.decision_status)}</Pill><span>{expired.length ? `${expired.length} expired ${expired.length === 1 ? "record supports" : "records support"} the current decision.` : "No expired evidence supports the current decision."}</span></p>
           {history && history.tracked > 0 ? <p>{history.current} of {history.tracked} tracked saved decisions supported by current evidence ({fmtPct(String(history.current / history.tracked), 0)}).</p> : <p>No saved decisions with tracked evidence.</p>}
-          {history?.legacy ? <p className="text-muted">{history.legacy} earlier saved decisions have no recorded freshness assessment.</p> : null}
+          {history?.legacy ? <p className="text-muted">{history.legacy} earlier saved {history.legacy === 1 ? "decision has" : "decisions have"} no freshness record.</p> : null}
           {affected.length ? <ul className="space-y-1">
             {affected.map((item) => <li key={item.id}><span className="font-mono">{item.id}</span> · {human(item.recommendation)} · Revalidation required ({item.expired_claim_ids.join(", ")})</li>)}
           </ul> : null}
           <Link className="text-amber underline" href={{ pathname: "/research/", query: { venture: v.id, tab: "expiration" } }}>Review evidence deadlines</Link>
         </div>
       </Card>
-      <Card title="Readiness rubric" eyebrow="Explainable, not predictive"><Rubric v={v} ev={ev} draft={draft} setDraft={setDraft} /></Card>
+      <Card title="Readiness rubric"><Rubric v={v} ev={ev} draft={draft} setDraft={setDraft} /></Card>
       <div className="grid gap-6 lg:grid-cols-3">
-        <Card title="Evidence confidence" eyebrow={ev.confidence.version}>
+        <Card title="Evidence confidence">
           {ev.confidence.factors.length ? <FactorBars c={ev.confidence} /> : null}
           <table className="data-table"><caption>{ev.confidence.note}</caption><thead><tr><th scope="col">Factor</th><th scope="col" className="num">Weight</th><th scope="col" className="num">Value</th></tr></thead><tbody>{ev.confidence.factors.map((f) => <tr key={f.key}><td>{human(f.key)}</td><td className="num">{f.weight}</td><td className="num">{f.value}</td></tr>)}</tbody></table>
           {!ev.confidence.factors.length ? <p className="text-sm text-muted">UNKNOWN: {ev.confidence.note}</p> : null}
         </Card>
-        <Card title="Evidence gaps" eyebrow={`${gaps.length} material claims`}>
+        <Card title="Evidence gaps" eyebrow={`${gaps.length} material ${gaps.length === 1 ? "claim" : "claims"}`}>
           <ul className="space-y-2 text-sm">{gaps.map((c) => <li key={c.id} className="flex gap-2"><ClaimStatus state={c.state} compact /><button type="button" className="text-left hover:text-amber" onClick={() => open({ kind: "claim", id: c.id, ventureId: v.id })}>{c.text}{c.critical ? <span className="ml-1 text-xs text-contradicted">critical</span> : null}</button></li>)}</ul>
         </Card>
-        <Card title="Priority risks" eyebrow="Non-overridable flags">
+        <Card title="Priority risks">
           <ul className="space-y-2 text-sm">
             {v.flags.map((f) => <li key={f.id}><Pill tone={f.critical ? "bad" : "warn"}>{f.critical ? "critical" : f.category}</Pill> <span className="text-ink-2">{f.text}</span></li>)}
             {review ? <li><Pill tone={review.critical_unresolved.length ? "bad" : "neutral"}>review</Pill> <span className="text-ink-2">Board {human(review.status)}; {review.critical_unresolved.length} critical unresolved; coverage {fmtPct(review.coverage_ratio)}.</span></li> : <li className="text-muted">No review round.</li>}
@@ -218,8 +218,8 @@ function Inner({ v }: { v: Venture }) {
           </ul>
         </Card>
       </div>
-      <Card title="User judgment" eyebrow="Override is labeled, never AI-validated"><Override v={v} ev={saved.data} /></Card>
-      <p className="text-xs text-muted">{APP_MODE === "demo" ? "Demo: computed in your browser with the same deterministic TypeScript engine that is parity-tested against the Python backend." : "Local: computed by the FastAPI engine from versioned PostgreSQL records."} Rubric {ev.readiness.rubric_version}, confidence {ev.confidence.version}, gate {d.decision_version}.</p>
+      <Card title="User judgment"><Override v={v} ev={saved.data} /></Card>
+      <p className="text-xs text-muted">{APP_MODE === "demo" ? "Computed in your browser." : "Computed by the local API."} Rule versions: rubric {ev.readiness.rubric_version}, confidence {ev.confidence.version}, gate {d.decision_version}.</p>
     </div>
   );
 }
@@ -227,8 +227,8 @@ function Inner({ v }: { v: Venture }) {
 /** Static heading, rendered into the exported HTML so it paints before the venture data loads. */
 export function DecisionHeader() {
   return (
-    <SectionHeader eyebrow="07 Decision Room" title="The recommendation and its reasons">
-      Deterministic rules combine research coverage, source quality, reviewer dissent, economics and validation evidence. Model prose never sets the score or the decision.
+    <SectionHeader title="Decision Room">
+      The recommendation is computed by fixed rules from research coverage, source quality, review results, economics and experiment outcomes.
     </SectionHeader>
   );
 }

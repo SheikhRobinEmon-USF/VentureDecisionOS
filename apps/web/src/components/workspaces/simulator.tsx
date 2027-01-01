@@ -203,7 +203,7 @@ function Inner({ v }: { v: Venture }) {
           ) : null}
         </div>
       </div>
-      <Card title="Compare versions" eyebrow={<span className="inline-flex items-center gap-1"><GitBranch size={12} aria-hidden />Immutable history</span>}>
+      <Card title="Compare versions">
         <Compare v={v} />
       </Card>
     </div>
@@ -213,8 +213,8 @@ function Inner({ v }: { v: Venture }) {
 /** Static heading, rendered into the exported HTML so it paints before the venture data loads. */
 export function SimulatorHeader() {
   return (
-    <SectionHeader eyebrow="05 Venture Simulator" title="Change an assumption, watch the plan move">
-        A deterministic monthly model with break-even, runway, capacity breakpoints and sensitivity. The live preview runs the parity-tested engine in your browser; saving creates an immutable new version.
+    <SectionHeader title="Venture Simulator">
+        A 24-month cash model with break-even, runway and sensitivity. Edit the inputs to preview; saving adds a new version and keeps the earlier ones.
     </SectionHeader>
   );
 }

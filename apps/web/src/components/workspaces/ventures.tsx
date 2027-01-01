@@ -16,7 +16,7 @@ export function VenturesWorkspace() {
   const list = useVentureList();
   return (
     <div>
-      <SectionHeader eyebrow="Workspace" title="All ventures" actions={<Link href="/ideas/#create" className="btn btn-primary">New venture</Link>}>
+      <SectionHeader title="All ventures" actions={<Link href="/ideas/#create" className="btn btn-primary">New venture</Link>}>
         Seeded ventures are fictional organizations. Ventures you create are stored {APP_MODE === "demo" ? "only in this browser" : "in your local PostgreSQL"}.
       </SectionHeader>
       {list.isLoading ? <Loading /> : null}
@@ -90,17 +90,17 @@ export function VentureView() {
         const counts = v.claims.reduce<Record<string, number>>((a, c) => ((a[c.state] = (a[c.state] ?? 0) + 1), a), {});
         return (
           <div className="space-y-6">
-            <SectionHeader eyebrow="Venture profile" title={v.name} actions={<Link className="btn btn-primary" href={`/research/?venture=${v.id}`}>Open dossier <ArrowRight size={14} aria-hidden /></Link>}>
+            <SectionHeader title={v.name} actions={<Link className="btn btn-primary" href={`/research/?venture=${v.id}`}>Open dossier <ArrowRight size={14} aria-hidden /></Link>}>
               <span className="flex flex-wrap items-center gap-2"><LabelTag label={v.label} /> {v.fictional_note}</span>
             </SectionHeader>
             <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
-              <Card title="Brief" eyebrow="Editable"><EditForm v={v} /></Card>
+              <Card title="Brief"><EditForm v={v} /></Card>
               <div className="space-y-6">
-                <Card title="Initial hypotheses, not conclusions" eyebrow="Claims">
+                <Card title="Initial claims">
                   <div className="flex flex-wrap gap-2">{Object.entries(counts).map(([s, n]) => <span key={s} className="inline-flex items-center gap-1"><ClaimStatus state={s} /><span className="font-mono text-xs">{n}</span></span>)}</div>
                   <ul className="mt-4 space-y-2 text-sm">{v.claims.filter((c) => c.state === "HYPOTHESIS").slice(0, 5).map((c) => <li key={c.id} className="text-ink-2">{c.text}</li>)}</ul>
                 </Card>
-                <Card title="Audit trail" eyebrow="Lineage">
+                <Card title="Audit trail">
                   <ol className="max-h-72 space-y-2 overflow-y-auto text-xs">
                     {[...v.audit].reverse().map((a, i) => (
                       <li key={`${a.at}-${i}`} className="flex gap-2"><History size={13} aria-hidden className="mt-0.5 shrink-0 text-muted" /><span><span className="font-mono text-muted">{fmtDate(a.at)}</span> <b className="text-ink">{a.action}</b> by {a.actor} <span className="font-mono text-muted">{a.ref}</span></span></li>

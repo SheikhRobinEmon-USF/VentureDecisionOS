@@ -27,7 +27,7 @@ function CountryPairComparison({ obs, countries, v }: { obs: Evidence[]; countri
   return (
     <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
       <table className="data-table">
-        <caption>Official indicators with definition, unit and vintage. Missing values show as missing, never zero.</caption>
+        <caption>Official indicators with unit and reference year. Missing values are left blank.</caption>
         <thead><tr><th scope="col">Indicator</th>{countries.map((c) => <th key={c} scope="col" className="num">{NAMES[c]}</th>)}</tr></thead>
         <tbody>
           {ROWS.map((r) => (
@@ -68,7 +68,7 @@ function FxVsPpp({ obs }: { obs: Evidence[] }) {
       <div className="space-y-4">
         <Field label="Price in USD per month" htmlFor="fx-usd"><input id="fx-usd" className="field font-mono" inputMode="decimal" value={usd} onChange={(e) => setUsd(e.target.value)} aria-invalid={!valid} /></Field>
         {!valid ? <p role="alert" className="text-xs text-contradicted">Enter a non-negative amount with up to 2 decimals.</p> : null}
-        <Field label="Actual FX assumption (1 USD = X BDT)" htmlFor="fx-rate" hint={fx ? `Default: World Bank ${fx.period} annual average ${fmtNum(fx.value, 4)}. Replace with a dated spot rate for real billing.` : "No FX observation available."}>
+        <Field label="Exchange rate (1 USD = X BDT)" htmlFor="fx-rate" hint={fx ? `Default: World Bank ${fx.period} annual average, ${fmtNum(fx.value, 4)}. Use a current rate for real pricing.` : "No FX observation available."}>
           <input id="fx-rate" className="field font-mono" inputMode="decimal" placeholder={fx?.value ?? ""} value={fxOverride} onChange={(e) => setFxOverride(e.target.value)} />
         </Field>
       </div>
@@ -76,15 +76,15 @@ function FxVsPpp({ obs }: { obs: Evidence[] }) {
         {calc ? (
           <>
             <div className="grid gap-3 sm:grid-cols-2">
-              <Stat label="Billing conversion (nominal FX)" value={fmtMoney(calc.billing, "BDT", 2)} sub={`1 USD = ${fmtNum(fxRate, 4)} BDT. This is what a customer is charged.`} tone="amber" />
-              <Stat label="PPP price-level equivalent" value={calc.pppEq ? fmtMoney(calc.pppEq, "BDT", 2) : "missing"} sub="Context only. Never used to convert billable cash." />
+              <Stat label="Price at exchange rate" value={fmtMoney(calc.billing, "BDT", 2)} sub={`1 USD = ${fmtNum(fxRate, 4)} BDT`} tone="amber" />
+              <Stat label="PPP-adjusted equivalent" value={calc.pppEq ? fmtMoney(calc.pppEq, "BDT", 2) : "missing"} sub="For comparison only" />
             </div>
             <FxPppBars billing={calc.billing} ppp={calc.pppEq} />
-            <Notice tone="info" title="Why the two numbers differ">
-              PPP compares local purchasing power and price levels ({ppp?.period ?? "n/a"}, {ppp?.indicator ?? "missing"}). The ratio PPP / FX is about <b className="font-mono">{calc.level ? fmtPct(calc.level, 1) : "n/a"}</b>, meaning a basket of household goods costs roughly that share of its US price at market exchange rates. That does not tell you what a Bangladeshi business buyer will pay for software. B2B willingness to pay needs actual buyer evidence.
+            <Notice tone="info" title="Why the numbers differ">
+              PPP compares local purchasing power and price levels ({ppp?.period ?? "n/a"}, {ppp?.indicator ?? "missing"}). The ratio PPP / FX is about <b className="font-mono">{calc.level ? fmtPct(calc.level, 1) : "n/a"}</b>, meaning household goods cost roughly that share of their US price at market exchange rates. It does not show what a Bangladeshi business would pay for software; that needs buyer evidence.
             </Notice>
           </>
-        ) : <Notice tone="warn" title="Cannot convert">FX rate missing or price invalid. No conversion is shown rather than a guess.</Notice>}
+        ) : <Notice tone="warn" title="Cannot convert">Enter a valid price and exchange rate.</Notice>}
       </div>
     </div>
   );
@@ -103,7 +103,7 @@ function UnitEconomics({ v }: { v: Venture }) {
   return (
     <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
       <table className="data-table">
-        <caption>Unit economics per saved scenario version, computed by the deterministic engine in each scenario&apos;s own currency.</caption>
+        <caption>Unit economics for each saved scenario version, in the scenario&apos;s currency.</caption>
         <thead><tr><th scope="col">Scenario</th><th scope="col">Currency</th><th scope="col" className="num">Price / mo</th><th scope="col" className="num">Variable / mo</th><th scope="col" className="num">Contribution margin</th><th scope="col" className="num">Break-even customers</th><th scope="col" className="num">LTV / CAC</th><th scope="col">FX</th></tr></thead>
         <tbody>
           {v.scenarios.map((s, i) => {
@@ -123,7 +123,7 @@ function UnitEconomics({ v }: { v: Venture }) {
           })}
         </tbody>
       </table>
-      <p className="mt-2 text-xs text-muted">LTV is a rough heuristic (ARPA x contribution margin / monthly churn), not financial advice. All scenario inputs are simulated unless a claim links them to evidence.</p>
+      <p className="mt-2 text-xs text-muted">LTV is estimated as revenue per account x contribution margin / monthly churn. Inputs are simulated unless linked to a claim.</p>
     </div>
   );
 }
@@ -143,7 +143,7 @@ function Provenance({ v }: { v: Venture }) {
   return (
     <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
       <table className="data-table">
-        <caption>Every input carries unit, frequency, category, geography and source. Base scenario {s.name} v{s.version}.</caption>
+        <caption>Inputs to {s.name} v{s.version} with unit, category and source.</caption>
         <thead><tr><th scope="col">Input</th><th scope="col" className="num">Value</th><th scope="col">Unit and frequency</th><th scope="col">Category</th><th scope="col">Source</th></tr></thead>
         <tbody>
           {rows.map(([l, val, unit, cat]) => <tr key={l}><td>{l}</td><td className="num">{l === "Monthly churn" ? fmtPct(val) : fmtNum(val, 2)}</td><td className="text-xs">{l === "Monthly churn" || l === "New customers" ? unit : `${s.inputs.currency} ${unit}`}</td><td className="text-xs">{cat}</td><td><LabelTag label={s.label} /> <span className="text-xs text-muted">estimate, {v.primary_country}</span></td></tr>)}
@@ -167,23 +167,23 @@ function Inner({ v }: { v: Venture }) {
         ))}
       </div>
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <Card title="Where the evidence comes from" eyebrow="Map, World Bank snapshot" actions={
+        <Card title="Indicator coverage" eyebrow="World Bank" actions={
           <div className="w-56"><label htmlFor="map-ind" className="sr-only">Indicator shown on the map</label><select id="map-ind" className="field py-1.5! text-xs!" value={mapCode} onChange={(e) => setMapCode(e.target.value)}>{MAP_INDICATORS.map((m) => <option key={m.code} value={m.code}>{m.label}</option>)}</select></div>
         }>
           {ind.data ? <CountryMap obs={ind.data.observations} code={mapCode} /> : <div className="min-h-[340px]"><Loading /></div>}
-          <p className="mt-2 text-xs text-muted">Only the United States and Bangladesh are in this snapshot; every other country is shown as no data, not zero.</p>
+          <p className="mt-2 text-xs text-muted">The snapshot covers the United States and Bangladesh only.</p>
         </Card>
         <Card title="Bangladesh relative to the US" eyebrow="Index, US = 100">
           {ind.data ? <IndexedBars obs={ind.data.observations} /> : <div className="min-h-[230px]"><Loading /></div>}
-          <p className="mt-2 text-xs text-muted">Shares are compared directly; per-capita income uses current USD and PPP international dollars respectively. Same source, same vintage.</p>
+          <p className="mt-2 text-xs text-muted">Shares are compared directly. Per-capita income is shown in current USD and in PPP international dollars, from the same release.</p>
         </Card>
       </div>
-      <Card title="Country comparison" eyebrow="Official indicators">
-        {ind.isLoading ? <div className="min-h-[34rem]"><Loading /></div> : ind.isError ? <ErrorState error={ind.error} retry={() => ind.refetch()} /> : <><CountryPairComparison obs={ind.data!.observations} countries={countries} v={v} /><p className="mt-2 text-xs text-muted">{ind.data!.note} The ICP benchmark cycle is 2021; later PPP years are World Bank extrapolations.</p></>}
+      <Card title="Country comparison" eyebrow="World Bank">
+        {ind.isLoading ? <div className="min-h-[34rem]"><Loading /></div> : ind.isError ? <ErrorState error={ind.error} retry={() => ind.refetch()} /> : <><CountryPairComparison obs={ind.data!.observations} countries={countries} v={v} /><p className="mt-2 text-xs text-muted">{ind.data!.note} PPP values after 2021 are World Bank extrapolations from the 2021 benchmark.</p></>}
       </Card>
-      <Card title="FX versus PPP" eyebrow="Interactive explainer">{ind.data ? <FxVsPpp obs={ind.data.observations} /> : <div className="min-h-[16rem]"><Loading /></div>}</Card>
-      <Card title="Unit economics by scenario" eyebrow="Deterministic engine"><UnitEconomics v={v} /></Card>
-      <Card title="Provenance of economic inputs" eyebrow="Base scenario"><Provenance v={v} /></Card>
+      <Card title="FX versus PPP">{ind.data ? <FxVsPpp obs={ind.data.observations} /> : <div className="min-h-[16rem]"><Loading /></div>}</Card>
+      <Card title="Unit economics by scenario"><UnitEconomics v={v} /></Card>
+      <Card title="Scenario inputs" eyebrow="Base scenario"><Provenance v={v} /></Card>
     </div>
   );
 }
@@ -191,8 +191,8 @@ function Inner({ v }: { v: Venture }) {
 /** Static heading, rendered into the exported HTML so it paints before the venture data loads. */
 export function EconomicsHeader() {
   return (
-    <SectionHeader eyebrow="04 Economics Lab" title="Two markets, honest units">
-        Nominal cash flows run in local currency and convert with an actual, dated FX rate. PPP explains price levels and is never used to bill anyone.
+    <SectionHeader title="Economics Lab">
+        Official indicators for the United States and Bangladesh, and unit economics for each saved scenario. Prices convert at a dated exchange rate; PPP is shown for comparison only.
     </SectionHeader>
   );
 }

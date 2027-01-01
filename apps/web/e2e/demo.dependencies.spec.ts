@@ -4,8 +4,8 @@ test.beforeEach(async ({ page }) => { await page.addInitScript(() => { if (!sess
 
 test("validation dependency planner: order, refusal before evidence, cycle rejection, next activity", async ({ page }) => {
   await page.goto("/validation/?venture=clinicflow");
-  const planner = page.locator("section", { has: page.getByRole("heading", { name: "Validation dependency planner" }) });
-  const order = planner.getByRole("table", { name: /Execution order/ });
+  const planner = page.locator("section", { has: page.getByRole("heading", { name: "Experiment order" }) });
+  const order = planner.getByRole("table", { name: /listed after its prerequisites/ });
   await expect(order.locator("tbody tr")).toHaveCount(3);
   await expect(order.locator("tbody tr").nth(0)).toContainText("cf-exp-0");
   await expect(order.locator("tbody tr").nth(1)).toContainText("cf-exp-2");
@@ -33,7 +33,7 @@ test("validation dependency planner: order, refusal before evidence, cycle rejec
     await page.getByLabel(`Outcome status for ${title}`).selectOption("CONFIRMED");
   }
   await expect(order.locator("tbody tr").nth(2)).toContainText("all prerequisites satisfied");
-  await expect(planner.locator("p.eyebrow", { hasText: "Next eligible activity" }).locator("xpath=following-sibling::p[1]")).toContainText("Concierge pilot offer test");
+  await expect(planner.locator("p.eyebrow", { hasText: "Next test" }).locator("xpath=following-sibling::p[1]")).toContainText("Concierge pilot offer test");
   await page.getByLabel("Status for Concierge pilot offer test", { exact: true }).selectOption("RUNNING");
   await expect(page.getByLabel("Status for Concierge pilot offer test", { exact: true })).toHaveValue("RUNNING");
   await expect(planner.getByText("3 of 3")).toBeVisible();
@@ -41,5 +41,5 @@ test("validation dependency planner: order, refusal before evidence, cycle rejec
   // Decisions and forecasts are untouched: the forecast card still shows one locked version.
   await expect(page.getByText("Paid pilot acceptance")).toBeVisible();
   await page.getByRole("link", { name: "Decision Room" }).click();
-  await expect(page.getByText("Prerequisites satisfied; chosen by the validation dependency planner.")).toBeVisible();
+  await expect(page.getByText("All prerequisites are met.")).toBeVisible();
 });

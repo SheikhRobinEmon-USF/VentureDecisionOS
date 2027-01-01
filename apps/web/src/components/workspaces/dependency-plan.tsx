@@ -90,7 +90,7 @@ export function DependencyPlanCard({ v }: { v: Venture }) {
   const key = JSON.stringify(v.experiments.map((e) => [e.id, e.status, e.outcome_status, e.prerequisite_ids ?? []]));
   const plan = useQuery({ queryKey: ["validation-plan", v.id, key], queryFn: () => getGateway().validationPlan(v.id) });
   return (
-    <Card title="Validation dependency planner" eyebrow={<span className="inline-flex items-center gap-1"><GitBranch size={12} aria-hidden />Sequencing</span>}>
+    <Card title="Experiment order">
       {plan.isLoading ? <Loading label="Planning" /> : plan.isError ? <ErrorState error={plan.error} retry={() => plan.refetch()} /> : plan.data ? <PlanBody v={v} plan={plan.data} /> : null}
     </Card>
   );
@@ -100,23 +100,23 @@ function PlanBody({ v, plan }: { v: Venture; plan: DependencyPlan }) {
   const k = plan.kpi;
   return (
     <div className="space-y-5">
-      <p className="text-sm text-ink-2">{plan.rule} A test cannot start, or record a result, until every prerequisite has that evidence. Circular links are refused.</p>
+      <p className="text-sm text-ink-2">A test can start once each of its prerequisites has succeeded with a confirmed outcome. Circular links are not allowed.</p>
       <div className="grid gap-3 md:grid-cols-[minmax(0,1.4fr)_repeat(2,minmax(0,1fr))]">
         <div className="rounded-xl border border-amber/50 bg-amber-soft/30 p-3.5">
-          <p className="eyebrow">Next eligible activity</p>
+          <p className="eyebrow">Next test</p>
           {plan.next ? (
             <p className="mt-1 flex items-start gap-2 text-sm"><ArrowRight size={16} aria-hidden className="mt-0.5 shrink-0 text-amber" /><span><b className="text-ink">{plan.next.title}</b> <span className="font-mono text-xs text-muted">{plan.next.id}, stage {plan.next.stage}</span></span></p>
-          ) : <p className="mt-1 text-sm text-ink-2">{plan.items.length ? "Nothing is ready: every remaining test is waiting, running, blocked or closed." : "No experiments yet."}</p>}
+          ) : <p className="mt-1 text-sm text-ink-2">{plan.items.length ? "No test is ready to start." : "No experiments yet."}</p>}
           {plan.ready.length > 1 ? <p className="mt-1 text-xs text-muted">Also ready: {plan.ready.filter((r) => r !== plan.next?.id).join(", ")}</p> : null}
         </div>
-        <Stat label="Execution order" value={`${plan.items.length} tests`} sub={`${plan.stages} stage${plan.stages === 1 ? "" : "s"}, ${plan.edges.length} link${plan.edges.length === 1 ? "" : "s"}`} />
-        <Stat label="Started with prerequisites met" value={k.ratio === null ? "n/a" : `${k.with_prerequisites_satisfied} of ${k.recorded}`} sub={k.executed ? `${k.executed} executed; ${k.unrecorded} started before start checks were recorded` : "no test has started yet"} tone="mineral" />
+        <Stat label="Tests" value={`${plan.items.length} tests`} sub={`${plan.stages} stage${plan.stages === 1 ? "" : "s"}, ${plan.edges.length} link${plan.edges.length === 1 ? "" : "s"}`} />
+        <Stat label="Started in order" value={k.ratio === null ? "n/a" : `${k.with_prerequisites_satisfied} of ${k.recorded}`} sub={k.executed ? `${k.executed} started, ${k.unrecorded} without a start record` : "no test has started yet"} tone="mineral" />
       </div>
-      {k.ratio !== null ? <Meter label="Executed with prerequisites satisfied" value={k.ratio} limit="1" limitLabel="Share of recorded starts whose prerequisites had confirmed evidence. Starts without a record are not counted as satisfied." /> : null}
+      {k.ratio !== null ? <Meter label="Started with prerequisites met" value={k.ratio} limit="1" limitLabel="Target: every start" /> : null}
       {plan.items.length ? <DependencyGraph plan={plan} /> : null}
       <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
         <table className="data-table">
-          <caption>Execution order ({plan.planner_version}): every test appears after all of its prerequisites; ties follow the experiment log.</caption>
+          <caption>Each test is listed after its prerequisites.</caption>
           <thead><tr><th scope="col" className="num">Step</th><th scope="col" className="num">Stage</th><th scope="col">Experiment</th><th scope="col">State</th><th scope="col">Needs</th><th scope="col"><span className="sr-only">Edit</span></th></tr></thead>
           <tbody>
             {plan.items.map((i, n) => (
@@ -132,7 +132,7 @@ function PlanBody({ v, plan }: { v: Venture; plan: DependencyPlan }) {
           </tbody>
         </table>
       </div>
-      {!plan.items.length ? <Notice tone="info" title="No experiments yet">Define experiments above, then link the ones that depend on others.</Notice> : null}
+      {!plan.items.length ? <Notice tone="info" title="No experiments yet">Add experiments above, then mark which ones depend on others.</Notice> : null}
     </div>
   );
 }

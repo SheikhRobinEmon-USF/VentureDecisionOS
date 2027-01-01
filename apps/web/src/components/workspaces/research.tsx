@@ -96,7 +96,7 @@ function ProposeClaim({ v }: { v: Venture }) {
       <div className="md:col-span-2"><Field label="Claim" htmlFor="pc-text"><input id="pc-text" name="text" className="field" placeholder="e.g. Bangladesh's 2025 average official exchange rate was about 121.92 BDT per USD" /></Field></div>
       <Field label="Type" htmlFor="pc-kind"><select id="pc-kind" name="kind" className="field" defaultValue="OFFICIAL_STATISTIC"><option value="OFFICIAL_STATISTIC">Official statistic</option><option value="DOCUMENTED_FACT">Documented fact</option><option value="HYPOTHESIS">Hypothesis</option></select></Field>
       <Field label="Snapshot to verify against" htmlFor="pc-snap"><select id="pc-snap" name="snapshot" className="field">{snapshots.map((s) => <option key={s} value={s}>{s}</option>)}<option value="">No snapshot</option></select></Field>
-      <div className="md:col-span-2"><Field label="Exact quotation from the snapshot" htmlFor="pc-quote" hint="Code checks that this passage exists in the immutable snapshot. Paraphrases fail."><textarea id="pc-quote" name="quote" rows={2} className="field font-mono text-xs!" /></Field></div>
+      <div className="md:col-span-2"><Field label="Exact quotation from the snapshot" htmlFor="pc-quote" hint="Must appear word for word in the saved copy of the source."><textarea id="pc-quote" name="quote" rows={2} className="field font-mono text-xs!" /></Field></div>
       <div className="grid grid-cols-2 gap-3 md:col-span-2 md:grid-cols-4">
         <Field label="Value" htmlFor="pc-val"><input id="pc-val" name="metric_value" className="field" inputMode="decimal" /></Field>
         <Field label="Unit" htmlFor="pc-unit"><input id="pc-unit" name="metric_unit" className="field" /></Field>
@@ -121,7 +121,7 @@ function RunResearch({ v }: { v: Venture }) {
   const [err, setErr] = useState<string | null>(null);
   const [urls, setUrls] = useState("");
   const run = useQuery({ queryKey: ["run", runId], queryFn: () => getGateway().researchRun(runId!), enabled: Boolean(runId), refetchInterval: (q) => (q.state.data && ["QUEUED", "RUNNING"].includes(q.state.data.status) ? 1200 : false) });
-  if (APP_MODE === "demo") return <Notice tone="lock" title="Live research runs only in the local app">The demo shows recorded research, including World Bank snapshots and curated vendor page references. No live search or fetching happens here.</Notice>;
+  if (APP_MODE === "demo") return <Notice tone="lock" title="Research runs need the local app">The demo shows saved research only and does not fetch pages.</Notice>;
   const start = async () => {
     setErr(null);
     try {
@@ -175,21 +175,21 @@ function Overview({ v }: { v: Venture }) {
         <Stat label="Material supported" value={`${supported.length}/${material.length}`} tone="amber" sub="material claims verified or estimated" />
       </div>
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.7fr)]">
-        <Card title="Verification mix" eyebrow="Donut"><ClaimMixDonut claims={v.claims} /></Card>
-        <Card title="Where the weight sits" eyebrow="Treemap, area = materiality weight">
+        <Card title="Claims by state"><ClaimMixDonut claims={v.claims} /></Card>
+        <Card title="Claims by materiality">
           <ClaimTreemap claims={v.claims} height={260} />
-          <p className="mt-2 text-xs text-muted">Faded tiles are context claims (weight 1, not material). Hover a tile for the claim text; the Claims tab lists every claim.</p>
+          <p className="mt-2 text-xs text-muted">Faded tiles are context claims that do not affect the score. Hover a tile to read the claim.</p>
         </Card>
       </div>
       <div className="grid gap-6 lg:grid-cols-2">
-        <Card title="What the evidence says" eyebrow="Verified or estimated">
+        <Card title="Verified or estimated claims">
           <ul className="space-y-2 text-sm">{v.claims.filter((c) => c.state === "VERIFIED" || c.state === "ESTIMATED").map((c) => <li key={c.id} className="flex gap-2"><ClaimStatus state={c.state} compact /><span>{c.text}</span></li>)}</ul>
         </Card>
-        <Card title="What it does not say" eyebrow="Open, unverified or contradicted">
+        <Card title="Open claims">
           <ul className="space-y-2 text-sm">{v.claims.filter((c) => !["VERIFIED", "ESTIMATED"].includes(c.state)).map((c) => <li key={c.id} className="flex gap-2"><ClaimStatus state={c.state} compact /><span>{c.text}{c.evidence_needed ? <span className="block text-xs text-muted">Needs: {c.evidence_needed}</span> : null}</span></li>)}</ul>
         </Card>
       </div>
-      <Card title="Research runs" eyebrow="Lineage">
+      <Card title="Research runs">
         {v.research_runs.length ? v.research_runs.map((r) => <RunTimeline key={r.id} run={{ ...r, steps: r.steps.map((s) => (typeof s === "string" ? { name: s, status: "DONE", at: r.finished_at } : s)) as { name: string; status: string; at: string }[] }} />) : <EmptyState title="No research runs yet" />}
       </Card>
     </div>
@@ -201,7 +201,7 @@ function Sources({ v }: { v: Venture }) {
   return (
     <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
       <table className="data-table">
-        <caption>Source registry for this venture. A missing or blocked source is listed as a gap, not as evidence.</caption>
+        <caption>Sources for this venture. A source that could not be retrieved is listed as a gap.</caption>
         <thead><tr><th scope="col">Publisher</th><th scope="col">Status</th><th scope="col">Retrieved</th><th scope="col">License</th><th scope="col">Digest</th><th scope="col"><span className="sr-only">Open</span></th></tr></thead>
         <tbody>
           {v.sources.map((s) => (
@@ -317,7 +317,7 @@ function MarketModel({ v }: { v: Venture }) {
       <p className="font-mono text-sm text-ink">{m.formula}</p>
       <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
         <table className="data-table">
-          <caption>Market-sizing inputs. Missing inputs block the calculation and are never zero-filled.</caption>
+          <caption>Market-sizing inputs. The estimate is not calculated while an input is missing.</caption>
           <thead><tr><th scope="col">Input</th><th scope="col" className="num">Value</th><th scope="col">State</th><th scope="col">Claim</th></tr></thead>
           <tbody>{m.inputs.map((i) => <tr key={i.label}><td>{i.label}{i.note ? <p className="text-xs text-muted">{i.note}</p> : null}</td><td className="num">{i.value ?? <span className="text-unverified">missing</span>}</td><td><ClaimStatus state={i.state} /></td><td className="font-mono text-xs">{i.claim_id ?? "none"}</td></tr>)}</tbody>
         </table>
@@ -330,8 +330,8 @@ function MarketModel({ v }: { v: Venture }) {
 /** Static heading, rendered into the exported HTML so it paints before the venture data loads. */
 export function ResearchHeader() {
   return (
-    <SectionHeader eyebrow="02 Research Dossier" title="What is known, and how we know it">
-      Every claim shows its verification state and the sources and evidence behind it. Unverified means shown as unverified.
+    <SectionHeader title="Research Dossier">
+      Claims about the venture, how each one was checked, and the sources behind it.
     </SectionHeader>
   );
 }
@@ -358,8 +358,8 @@ export function ResearchWorkspace() {
             <TabPanel id="market"><Card><MarketModel v={v} /></Card></TabPanel>
             <TabPanel id="add">
               <div className="grid gap-6 xl:grid-cols-2">
-                <Card title="Propose a claim" eyebrow="Verified by code, not by assertion"><ProposeClaim v={v} /></Card>
-                <Card title="Research run" eyebrow="Async job"><RunResearch v={v} /></Card>
+                <Card title="Propose a claim"><ProposeClaim v={v} /></Card>
+                <Card title="Research run"><RunResearch v={v} /></Card>
               </div>
             </TabPanel>
           </Tabs>

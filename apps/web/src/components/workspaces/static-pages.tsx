@@ -5,7 +5,7 @@ import { DIMENSIONS } from "@vdos/domain";
 export function Methodology() {
   return (
     <div className="space-y-6">
-      <SectionHeader eyebrow="Methodology" title="How every number is produced">Deterministic, versioned rules. Coefficients are explainable policy weights, not empirically calibrated probabilities.</SectionHeader>
+      <SectionHeader title="Methodology">The rules behind each score, state and recommendation. Rules are versioned; weights are policy choices, not fitted probabilities.</SectionHeader>
       <div className="grid gap-6 lg:grid-cols-2">
         <Card title="Claim taxonomy">
           <dl className="space-y-2 text-sm">
@@ -18,7 +18,7 @@ export function Methodology() {
             <li>A numeric value must match a number in the quotation at the stated precision, and needs a unit.</li>
             <li>The claim period and geography must agree with the snapshot metadata.</li>
             <li>Causal language (because, drives, leads to) requires causal language in the source.</li>
-            <li>Blocked, failed or missing sources never verify anything. Non-response is not proof of absence.</li>
+            <li>A source that could not be retrieved verifies nothing, and does not disprove anything either.</li>
           </ul>
         </Card>
         <Card title="Economics (engine econ-1.0.0)">
@@ -70,14 +70,14 @@ export function Methodology() {
 export function About() {
   return (
     <div className="max-w-3xl space-y-6">
-      <SectionHeader eyebrow="About" title="Venture Decision OS">An evidence-first workbench for founders and product builders evaluating ventures across the United States and Bangladesh.</SectionHeader>
+      <SectionHeader title="About">Venture Decision OS helps founders and product teams evaluate venture ideas for the United States and Bangladesh against sourced evidence.</SectionHeader>
       <Card title="What is real and what is not">
         <ul className="list-disc space-y-1.5 pl-5 text-sm text-ink-2">
           <li>The three sample ventures (ClinicFlow, Shonar Budget, AuditBridge) are fictional. Their internal assumptions are simulated.</li>
           <li>Official indicators come from a real World Bank API snapshot with its retrieval date, period and SHA-256 digest.</li>
           <li>Competitors are unnamed mock archetypes without pricing.</li>
-          <li>Review rounds in the demo are authored synthetic fixtures. No model generated them.</li>
-          <li>Forecast outcomes in the demo are illustrative, never observed production evidence.</li>
+          <li>Review rounds in the demo were written by hand. No model generated them.</li>
+          <li>Forecast outcomes in the demo are illustrative examples.</li>
           <li>There are no surveys, outreach, payments, accounts or analytics.</li>
         </ul>
       </Card>

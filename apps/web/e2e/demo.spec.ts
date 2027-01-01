@@ -26,7 +26,7 @@ test("every route loads directly, shows the demo label, and makes no off-origin 
   for (const r of ROUTES) {
     await page.goto(r);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByText("DEMO · recorded research + local interactive calculations")).toBeVisible();
+    await expect(page.getByText("Sample ventures are fictional. Your changes are saved only in this browser.")).toBeVisible();
     await page.reload();
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   }
@@ -106,7 +106,7 @@ test("evidence expiration flags a saved decision and preserves forecast history"
 
   await page.clock.setFixedTime(new Date("2027-11-29T15:00:00Z"));
   await page.reload();
-  await expect(page.getByText("1 expired record supporting the current decision.")).toBeVisible();
+  await expect(page.getByText("1 expired record supports the current decision.")).toBeVisible();
   await expect(page.getByText(/Revalidation required.*cf-c02/)).toBeVisible();
   await page.getByRole("link", { name: "Review evidence deadlines" }).click();
   const panel = page.getByRole("tabpanel", { name: "Evidence expiration" });
@@ -167,7 +167,7 @@ test("simulator: inputs move the plan deterministically; versions save, persist 
   await page.goto("/settings/");
   await page.getByRole("button", { name: "Reset" }).click();
   await page.getByRole("button", { name: "Confirm reset" }).click();
-  await expect(page.getByText("Demo data reset to the deterministic initial state.")).toBeVisible();
+  await expect(page.getByText("Demo data reset.")).toBeVisible();
   await page.goto("/simulator/?venture=clinicflow");
   await expect(page.getByLabel("Scenario version")).not.toContainText("Base v2");
 });
@@ -197,11 +197,11 @@ test("simulator ranks cash boundaries and saves an evidence link with a scenario
 
 test("economics: FX converts billing, PPP is context only", async ({ page }) => {
   await page.goto("/economics/?venture=auditbridge");
-  await expect(page.getByText("Billing conversion (nominal FX)")).toBeVisible();
-  await expect(page.getByText("Context only. Never used to convert billable cash.")).toBeVisible();
+  await expect(page.getByText("Price at exchange rate")).toBeVisible();
+  await expect(page.getByText("For comparison only", { exact: true })).toBeVisible();
   await page.getByLabel("Price in USD per month").fill("49");
   await expect(page.getByText("৳5,974.12")).toBeVisible();
-  await page.getByLabel("Actual FX assumption (1 USD = X BDT)").fill("120");
+  await page.getByLabel("Exchange rate (1 USD = X BDT)").fill("120");
   await expect(page.getByText("৳5,880.00")).toBeVisible();
 });
 
@@ -225,7 +225,7 @@ test("decision: gates, not-scorable readiness, labeled override and exports", as
   await page.goto("/decision/?venture=clinicflow");
   await expect(page.getByText("MATERIAL_GAPS")).toBeVisible();
   await expect(page.getByText("Not scorable").first()).toBeVisible();
-  await expect(page.getByText("not computed", { exact: true })).toBeVisible();
+  await expect(page.getByText("Not estimated", { exact: true })).toBeVisible();
   const [md] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Markdown" }).click()]);
   const text = await (await md.createReadStream()).toArray().then((c) => Buffer.concat(c).toString());
   expect(text).toContain("# ClinicFlow: research dossier");
@@ -272,9 +272,9 @@ test("ideas: create a venture locally and see hypotheses, not conclusions", asyn
   await page.getByLabel("Bangladesh").check();
   await page.getByRole("button", { name: "Create venture" }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Ferry Freight" })).toBeVisible();
-  await expect(page.getByText("Initial hypotheses, not conclusions")).toBeVisible();
+  await expect(page.getByText("Initial claims")).toBeVisible();
   await page.goBack();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Ideas are hypotheses");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Idea Discovery");
 });
 
 test("keyboard: skip link and navigation work without a mouse", async ({ page }) => {

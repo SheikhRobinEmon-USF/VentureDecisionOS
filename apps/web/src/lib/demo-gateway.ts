@@ -155,7 +155,7 @@ export class DemoGateway implements DataGateway {
   async startReview(): Promise<never> { return this.unavailable("Running a model review"); }
   async suggestIdeas(): Promise<never> { return this.unavailable("AI idea generation"); }
   async indicators(countries: string[]) {
-    return { observations: (await this.evidence()).filter((e) => countries.includes(e.geography ?? "")), note: "Recorded World Bank snapshot shipped with the demo. Missing indicators are omitted, never zero-filled." };
+    return { observations: (await this.evidence()).filter((e) => countries.includes(e.geography ?? "")), note: "World Bank snapshot included with the demo. Indicators without data are omitted." };
   }
   async compute(inputs: ScenarioInputs) {
     try { return runScenario(inputs); } catch (e) { if (e instanceof ScenarioError) throw new GatewayError("INVALID_SCENARIO", e.message, 422); throw e; }

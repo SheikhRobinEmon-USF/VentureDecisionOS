@@ -16,7 +16,7 @@ const STATUS_TONE: Record<string, "good" | "bad" | "warn" | "neutral" | "amber">
 
 function Availability() {
   const caps = useCapabilities();
-  if (APP_MODE === "demo") return <Notice tone="lock" title="Models do not run in the public demo">Review rounds below are recorded fixtures with explicit labels. Run the local app with Ollama to produce real reviews.</Notice>;
+  if (APP_MODE === "demo") return <Notice tone="lock" title="Sample review rounds">The public demo does not run models. These rounds are written examples; run the local app with Ollama to produce real reviews.</Notice>;
   if (caps.isLoading) return <Loading label="Checking model availability" />;
   if (caps.isError) return <Notice tone="bad" title="Local API unreachable">Start the backend to see model availability.</Notice>;
   const c = caps.data!;
@@ -29,7 +29,7 @@ function Availability() {
           <p className="mt-1 text-xs text-ink-2">{a.available ? `${a.model ?? ""} (${a.family})` : a.reason}</p>
         </div>
       ))}
-      {c.independent_families_available < 2 ? <div className="md:col-span-3"><Notice tone="warn" title="Insufficient model diversity">Fewer than two independent model families are available. One reviewer is still useful, but the board cannot claim consensus.</Notice></div> : null}
+      {c.independent_families_available < 2 ? <div className="md:col-span-3"><Notice tone="warn" title="Only one model family available">Agreement needs reviewers from at least two independent model families. A single reviewer can still flag problems.</Notice></div> : null}
     </div>
   );
 }
@@ -40,8 +40,8 @@ function Metrics({ r }: { r: RoundEvaluation }) {
     <div className="space-y-4">
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Board status" value={<Pill tone={STATUS_TONE[m.status] ?? "neutral"}>{human(m.status)}</Pill>} sub={`round ${m.round} of max 2`} />
-        <Stat label="Agreement on supported material" value={fmtPct(m.agreement_ratio)} sub={`target ${fmtPct(m.agreement_target, 0)}: ${m.target_note}`} tone="amber" />
-        <Stat label="Material coverage" value={fmtPct(m.coverage_ratio)} sub="reviewed supported weight / total material weight" />
+        <Stat label="Agreement on supported material" value={fmtPct(m.agreement_ratio)} sub={`target ${fmtPct(m.agreement_target, 0)}`} tone="amber" />
+        <Stat label="Material coverage" value={fmtPct(m.coverage_ratio)} sub="share of material claim weight reviewed" />
         <Stat label="Independent families" value={m.independent_families.length} sub={m.independent_families.join(", ") || "none"} tone={m.cross_family_reviewed ? "mineral" : "warn"} />
       </div>
       {m.notes.map((n) => <Notice key={n} tone="info" title="Independence note">{n}</Notice>)}
@@ -53,11 +53,11 @@ function Metrics({ r }: { r: RoundEvaluation }) {
 function CriticalDissentPanel({ r, v }: { r: RoundEvaluation; v: Venture }) {
   const { open } = useDrawer();
   const crit = r.metrics.critical_unresolved;
-  if (!crit.length) return <Notice tone="info" title="No critical dissent recorded in this round">Absence of dissent on reviewed claims is not proof of correctness.</Notice>;
+  if (!crit.length) return <Notice tone="info" title="No critical disagreement in this round">Only reviewed claims are covered; see coverage above.</Notice>;
   return (
     <section aria-labelledby="dissent-title" className="rounded-2xl border border-contradicted/50 bg-contradicted-soft/30 p-5">
       <h3 id="dissent-title" className="flex items-center gap-2 font-display text-lg font-semibold"><ShieldAlert size={18} aria-hidden className="text-contradicted" />Critical dissent ({crit.length})</h3>
-      <p className="mt-1 text-sm text-ink-2">Unresolved disagreement on a critical claim blocks an unqualified BUILD regardless of aggregate agreement.</p>
+      <p className="mt-1 text-sm text-ink-2">While a critical claim is disputed, the recommendation cannot be BUILD.</p>
       <ul className="mt-3 space-y-2">{crit.map((c) => <li key={c.claim_id} className="text-sm"><button type="button" className="font-mono text-xs text-amber underline" onClick={() => open({ kind: "claim", id: c.claim_id, ventureId: v.id })}>{c.claim_id}</button> {c.text} <span className="font-mono text-xs text-muted">A {c.verdicts.a ?? "none"}, B {c.verdicts.b ?? "none"}, skeptic {c.verdicts.skeptic ?? "none"}</span></li>)}</ul>
     </section>
   );
@@ -71,7 +71,7 @@ function Matrix({ r, v }: { r: RoundEvaluation; v: Venture }) {
   return (
     <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
       <table className="data-table">
-        <caption>Support matrix over the frozen bundle. Agreement counts only supported material claims that both independent reviewers evaluated.</caption>
+        <caption>Verdicts per material claim. Agreement counts only supported claims that both independent reviewers assessed.</caption>
         <thead><tr><th scope="col">Claim</th><th scope="col">Evidence state</th><th scope="col">Reviewer A</th><th scope="col">Reviewer B</th><th scope="col">Skeptic</th><th scope="col">Board</th></tr></thead>
         <tbody>
           {rows.map((c) => {
@@ -121,8 +121,8 @@ function Reviewers({ round, r }: { round: Venture["review_rounds"][number]; r: R
 /** Static heading, rendered into the exported HTML so it paints before the venture data loads. */
 export function ReviewHeader() {
   return (
-    <SectionHeader eyebrow="03 AI Review Board" title="Independent reviewers, open disagreement">
-      Role-separated reviewers judge the same frozen evidence bundle. Code audits every cited evidence ID. Agreement is a quality signal, never forced, and never a success probability.
+    <SectionHeader title="AI Review Board">
+      Reviewers assess the same fixed set of evidence. Every citation is checked against that set, and disagreements are shown claim by claim.
     </SectionHeader>
   );
 }
@@ -150,7 +150,7 @@ function ReviewInner({ v }: { v: Venture }) {
       {APP_MODE === "local" ? <div className="flex justify-end" data-print-hide><button type="button" className="btn btn-primary" onClick={run} disabled={start.isPending}><Play size={15} aria-hidden />{start.isPending ? "Reviewing sequentially" : "Start new review round"}</button></div> : null}
       <Availability />
       {err ? <Notice tone="bad" title="Review could not run">{err}</Notice> : null}
-      {!rounds.length ? <EmptyState title="No review rounds yet">Start a round in the local app. Prior rounds are always retained.</EmptyState> : null}
+      {!rounds.length ? <EmptyState title="No review rounds yet">Start a round in the local app. Earlier rounds are kept.</EmptyState> : null}
       {round ? (
         <>
           <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Review rounds">
@@ -163,18 +163,18 @@ function ReviewInner({ v }: { v: Venture }) {
             <>
               <Metrics r={r} />
               <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)]">
-                <Card title="Against the quality bar" eyebrow="Meters">
+                <Card title="Agreement and coverage">
                   <div className="space-y-5">
-                    <Meter label="Agreement on supported material claims" value={r.metrics.agreement_ratio} limit={r.metrics.agreement_target} limitLabel={`Amber tick: ${Number(r.metrics.agreement_target) * 100}% target. A quality signal, never forced.`} />
-                    <Meter label="Material coverage" value={r.metrics.coverage_ratio} limit="0.80" limitLabel="Amber tick: 80% minimum coverage before the board can be ALIGNED." />
-                    <p className="text-xs text-muted">High agreement on low coverage means little: in this round the reviewers compared {r.metrics.claims.filter((c) => c.a && c.b).length} of {r.metrics.claims.length} material claims.</p>
+                    <Meter label="Agreement on supported material claims" value={r.metrics.agreement_ratio} limit={r.metrics.agreement_target} limitLabel={`Marker: ${Number(r.metrics.agreement_target) * 100}% target`} />
+                    <Meter label="Material coverage" value={r.metrics.coverage_ratio} limit="0.80" limitLabel="Marker: 80% coverage needed for an Aligned status" />
+                    <p className="text-xs text-muted">Both reviewers assessed {r.metrics.claims.filter((c) => c.a && c.b).length} of {r.metrics.claims.length} material claims in this round.</p>
                   </div>
                 </Card>
-                <Card title="Verdict heat map" eyebrow="Material claims by reviewer">{r.metrics.claims.length ? <VerdictHeatmap m={r.metrics} /> : <p className="text-sm text-muted">No material claims in this bundle.</p>}</Card>
+                <Card title="Verdict heat map">{r.metrics.claims.length ? <VerdictHeatmap m={r.metrics} /> : <p className="text-sm text-muted">No material claims in this bundle.</p>}</Card>
               </div>
               <CriticalDissentPanel r={r} v={v} />
-              <Card title="Support matrix" eyebrow="Material claims"><Matrix r={r} v={v} /></Card>
-              <Card title="Side by side reviewers" eyebrow="Raw outputs after audit"><Reviewers round={round} r={r} /></Card>
+              <Card title="Support matrix"><Matrix r={r} v={v} /></Card>
+              <Card title="Reviewer outputs" eyebrow="After citation audit"><Reviewers round={round} r={r} /></Card>
             </>
           ) : <Loading label="Auditing round" />}
         </>

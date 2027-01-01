@@ -44,7 +44,7 @@ function Experiments({ v }: { v: Venture }) {
       {v.experiments.length ? (
         <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
           <table className="data-table">
-            <caption>Manual experiment log. Recording only: no outreach, survey or ad automation exists in this product.</caption>
+            <caption>Experiments are entered by hand. The app records results; it does not run surveys, ads or outreach.</caption>
             <thead><tr><th scope="col">Experiment</th><th scope="col">Measure</th><th scope="col">Gates</th><th scope="col">Status</th><th scope="col">Outcome evidence</th></tr></thead>
             <tbody>
               {v.experiments.map((x) => (
@@ -79,11 +79,11 @@ function Experiments({ v }: { v: Venture }) {
           <div className="md:col-span-2"><Field label="Method (manual recording)" htmlFor="x-m"><textarea id="x-m" name="method" rows={2} className="field" /></Field></div>
           <Field label="Metric" htmlFor="x-metric"><input id="x-metric" name="metric" className="field" /></Field>
           <Field label="Denominator" htmlFor="x-den"><input id="x-den" name="denominator" className="field" /></Field>
-          <Field label="Success gate" htmlFor="x-s" hint="Required to mark the experiment PLANNED (a viable test)."><input id="x-s" name="success" className="field" /></Field>
+          <Field label="Success gate" htmlFor="x-s" hint="Needed before the experiment can be marked Planned."><input id="x-s" name="success" className="field" /></Field>
           <Field label="Failure gate" htmlFor="x-f"><input id="x-f" name="failure" className="field" /></Field>
           {v.experiments.length ? (
             <fieldset className="md:col-span-2">
-              <legend className="mb-1.5 text-xs font-semibold text-ink-2">Prerequisites (tests that must succeed with a confirmed outcome first)</legend>
+              <legend className="mb-1.5 text-xs font-semibold text-ink-2">Must succeed first (with a confirmed outcome)</legend>
               <div className="flex flex-wrap gap-x-5 gap-y-1.5">
                 {v.experiments.map((x) => <label key={x.id} className="inline-flex items-center gap-2 text-sm"><input type="checkbox" name="prereq" value={x.id} className="h-4 w-4 accent-[var(--amber)]" />{x.title}</label>)}
               </div>
@@ -139,14 +139,14 @@ function ForecastCard({ v, f }: { v: Venture; f: Forecast }) {
     if (p && !/^(0(\.\d+)?|1(\.0+)?)$/.test(p)) { setMsg({ tone: "bad", title: "Invalid probability", text: "Enter a value between 0 and 1, or leave it empty for a qualitative forecast." }); return; }
     try {
       const ver = await lock.mutateAsync({ probability: p || null, confidence_label: (String(fd.get("conf")) || null) as LockInput["confidence_label"], rationale: String(fd.get("why")), assumptions: String(fd.get("assume")).split("\n").map((s) => s.trim()).filter(Boolean), evidence_snapshot_id: latest?.evidence_snapshot_id ?? null });
-      setMsg({ tone: "info", title: `Locked version ${ver.version_number}`, text: "Earlier versions remain inspectable and unchanged." });
+      setMsg({ tone: "info", title: `Locked version ${ver.version_number}`, text: "Earlier versions are unchanged." });
       e.currentTarget.reset();
     } catch (x) { setMsg({ tone: "bad", title: "Not locked", text: x instanceof Error ? x.message : String(x) }); }
   };
   const onOutcome = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
-    try { await out.mutateAsync({ status: String(fd.get("status")), note: String(fd.get("note")), evidence: String(fd.get("evidence")), illustrative: true }); setMsg({ tone: "info", title: "Outcome recorded", text: "Stored as a separate record. The locked forecast content did not change." }); }
+    try { await out.mutateAsync({ status: String(fd.get("status")), note: String(fd.get("note")), evidence: String(fd.get("evidence")), illustrative: true }); setMsg({ tone: "info", title: "Outcome recorded", text: "The forecast itself is unchanged." }); }
     catch (x) { setMsg({ tone: "bad", title: "Not recorded", text: x instanceof Error ? x.message : String(x) }); }
   };
   return (
@@ -160,13 +160,13 @@ function ForecastCard({ v, f }: { v: Venture; f: Forecast }) {
       </dl>
       <div className="grid gap-6 lg:grid-cols-[1.2fr_1fr]">
         <div className="space-y-4">
-          {f.versions.length ? <div><p className="eyebrow mb-1">Probability by locked version (uncalibrated)</p><ForecastLine versions={f.versions} /></div> : null}
+          {f.versions.length ? <div><p className="eyebrow mb-1">Probability by version (uncalibrated)</p><ForecastLine versions={f.versions} /></div> : null}
           <ForecastVersionTimeline f={f} />
         </div>
         <div className="space-y-4">
           <div>
-            <p className="eyebrow mb-2">Outcomes (separate records)</p>
-            {f.outcomes.length ? <ul className="space-y-2">{f.outcomes.map((o) => <li key={o.id} className="text-sm"><Pill tone={tone(o.status)}>{human(o.status)}</Pill> <span className="font-mono text-xs text-muted">{fmtDate(o.recorded_at)}</span>{o.illustrative ? <span className="ml-1"><LabelTag label="SIMULATED" /></span> : null}<p className="text-xs text-ink-2">{o.note}{o.evidence ? ` Evidence: ${o.evidence}` : ""}</p></li>)}</ul> : <p className="text-sm text-muted">No outcome recorded. {state === "MISSING" ? "The deadline has passed: follow-up is missing." : "Pending until the deadline."}</p>}
+            <p className="eyebrow mb-2">Outcomes</p>
+            {f.outcomes.length ? <ul className="space-y-2">{f.outcomes.map((o) => <li key={o.id} className="text-sm"><Pill tone={tone(o.status)}>{human(o.status)}</Pill> <span className="font-mono text-xs text-muted">{fmtDate(o.recorded_at)}</span>{o.illustrative ? <span className="ml-1"><LabelTag label="SIMULATED" /></span> : null}<p className="text-xs text-ink-2">{o.note}{o.evidence ? ` Evidence: ${o.evidence}` : ""}</p></li>)}</ul> : <p className="text-sm text-muted">No outcome recorded. {state === "MISSING" ? "The deadline has passed without a recorded outcome." : "Pending until the deadline."}</p>}
           </div>
           {latest ? <button type="button" className="btn" onClick={tryMutate}><Pencil size={14} aria-hidden />Try to edit version {latest.version_number}</button> : null}
           {msg ? <Notice tone={msg.tone} title={msg.title}>{msg.text}</Notice> : null}
@@ -191,7 +191,7 @@ function ForecastCard({ v, f }: { v: Venture; f: Forecast }) {
             <Field label="Status" htmlFor={`s-${f.event.id}`}><select id={`s-${f.event.id}`} name="status" className="field" defaultValue="PENDING">{OUTCOME_LEGEND.map(([s]) => <option key={s} value={s}>{human(s)}</option>)}</select></Field>
             <Field label="Note" htmlFor={`n-${f.event.id}`}><textarea id={`n-${f.event.id}`} name="note" rows={2} className="field" defaultValue="Illustrative entry on fictional data." /></Field>
             <Field label="Supporting evidence" htmlFor={`e-${f.event.id}`}><input id={`e-${f.event.id}`} name="evidence" className="field" /></Field>
-            <p className="text-xs text-muted">{APP_MODE === "demo" ? "Demo outcomes are always labeled illustrative, never observed production evidence." : "Outcomes are stored as separate append-only records."}</p>
+            <p className="text-xs text-muted">{APP_MODE === "demo" ? "Outcomes entered in the demo are labeled illustrative." : "Outcomes cannot be edited once recorded."}</p>
             <button className="btn" type="submit">Record outcome</button>
           </form>
         </details>
@@ -207,7 +207,7 @@ function NewEvent({ v }: { v: Venture }) {
     e.preventDefault();
     const f = new FormData(e.currentTarget);
     const ev: EventInput = { title: String(f.get("title")).trim(), outcome_definition: String(f.get("def")).trim(), denominator: String(f.get("den")).trim(), geography: String(f.get("geo")) as "US" | "BD", start_date: String(f.get("start")), deadline: String(f.get("deadline")), evaluator: String(f.get("eval")).trim(), evidence_standard: String(f.get("std")).trim() };
-    if (Object.values(ev).some((x) => !x)) { setErr("Every field is required: an event must be observable and date-bounded."); return; }
+    if (Object.values(ev).some((x) => !x)) { setErr("Fill in every field. The event needs a clear yes or no outcome and a deadline."); return; }
     if (ev.deadline < ev.start_date) { setErr("The deadline must be on or after the start date."); return; }
     setErr(null);
     try { await create.mutateAsync(ev); e.currentTarget.reset(); } catch (x) { setErr(x instanceof Error ? x.message : String(x)); }
@@ -231,8 +231,8 @@ function NewEvent({ v }: { v: Venture }) {
 /** Static heading, rendered into the exported HTML so it paints before the venture data loads. */
 export function ValidationHeader() {
   return (
-    <SectionHeader eyebrow="06 Validation & Forecasts" title="Define the test before you see the result" actions={<Link href="/validation/budget/" className="btn"><Wallet size={15} aria-hidden />Plan research budget across ventures</Link>}>
-      Experiments are recorded manually. Forecasts are locked, hash-chained and append-only; new information creates a successor version. Probabilities are UNCALIBRATED by design.
+    <SectionHeader title="Validation & Forecasts" actions={<Link href="/validation/budget/" className="btn"><Wallet size={15} aria-hidden />Research budget</Link>}>
+      Log experiments with pass and fail criteria, and record forecasts before the outcome is known. Forecast versions cannot be edited; a change creates a new version.
     </SectionHeader>
   );
 }
@@ -242,13 +242,13 @@ export function ValidationWorkspace() {
     <WithVenture>
       {(v) => (
         <div className="space-y-6">
-          <Card title="Experiment log" eyebrow="Manual"><Experiments v={v} /></Card>
+          <Card title="Experiment log"><Experiments v={v} /></Card>
           <DependencyPlanCard v={v} />
           <div className="space-y-4">{v.forecasts.map((f) => <ForecastCard key={f.event.id} v={v} f={f} />)}</div>
-          <Card title="Define an observable event" eyebrow="Journey D"><NewEvent v={v} /></Card>
+          <Card title="New forecast event"><NewEvent v={v} /></Card>
           <Card title="Outcome status legend">
             <ul className="grid gap-2 md:grid-cols-3">{OUTCOME_LEGEND.map(([s, d]) => <li key={s} className={cx("flex items-start gap-2 text-sm")}><Pill tone={tone(s)}>{human(s)}</Pill><span className="text-ink-2">{d}</span></li>)}</ul>
-            <p className="mt-3 text-xs text-muted">Labeling forecasts CALIBRATED is disabled until a separately approved validation protocol shows adequate sample size, baseline superiority, stable calibration, no leakage and complete follow-up.</p>
+            <p className="mt-3 text-xs text-muted">Forecasts stay labeled uncalibrated until enough resolved outcomes exist to measure calibration.</p>
           </Card>
         </div>
       )}

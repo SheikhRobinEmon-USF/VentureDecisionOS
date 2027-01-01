@@ -11,7 +11,7 @@ test("local: health, capabilities and honest model availability", async ({ page 
   await expect(page.getByText("LOCAL", { exact: true }).first()).toBeVisible();
   await expect(page.getByText(/Health:/)).toContainText("ok");
   await page.goto("/review/?venture=clinicflow");
-  await expect(page.getByText("Insufficient model diversity")).toBeVisible();
+  await expect(page.getByText("Only one model family available")).toBeVisible();
   await axe(page);
   expect(w.foreign).toEqual([]);
   expect(w.errors).toEqual([]);
@@ -123,7 +123,7 @@ test("local: the API refuses to start a test before its prerequisites have confi
   const pilot = plan.items.find((i: { id: string }) => i.id === "cf-exp-1");
   test.skip(pilot.state !== "WAITING", "pilot already unlocked by an earlier test in this database");
   await page.goto("/validation/?venture=clinicflow");
-  await expect(page.getByRole("table", { name: /Execution order/ }).locator("tbody tr")).toHaveCount(plan.items.length);
+  await expect(page.getByRole("table", { name: /listed after its prerequisites/ }).locator("tbody tr")).toHaveCount(plan.items.length);
   await page.getByLabel("Status for Concierge pilot offer test", { exact: true }).selectOption("RUNNING");
   await expect(page.getByText(/cannot start cf-exp-1: prerequisite evidence missing/)).toBeVisible();
   const after = await (await request.get(`${API}/api/v1/ventures/clinicflow`)).json();

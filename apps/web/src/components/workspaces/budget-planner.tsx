@@ -74,14 +74,14 @@ function PlanResult({ plan, ventures }: { plan: BudgetPlan; ventures: Record<str
         <Stat label="Key assumptions covered" value={`${plan.coverage.covered} of ${plan.coverage.key_assumptions}`} sub="critical, material and still uncertain" tone="mineral" />
       </div>
       <div className="grid gap-5 md:grid-cols-2">
-        <Meter label="Budget used" value={share(plan.totals.cost, plan.limits.cost)} limit="1" limitLabel="Amber tick: the cost limit. The plan never crosses it." />
-        <Meter label="Effort used" value={share(plan.totals.effort_hours, plan.limits.effort_hours)} limit="1" limitLabel="Amber tick: the effort limit. The plan never crosses it." />
+        <Meter label="Budget used" value={share(plan.totals.cost, plan.limits.cost)} limit="1" limitLabel="Cost limit" />
+        <Meter label="Effort used" value={share(plan.totals.effort_hours, plan.limits.effort_hours)} limit="1" limitLabel="Effort limit" />
       </div>
       <Card title="Recommended tests" eyebrow={`${plan.selected.length} selected across ${plan.totals.ventures_covered} venture${plan.totals.ventures_covered === 1 ? "" : "s"}`}>
         {plan.selected.length ? (
           <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
             <table className="data-table">
-              <caption>Tests that fit both limits with the highest total score. Each links to the assumption it tests and that claim&apos;s evidence.</caption>
+              <caption>The highest-scoring set of tests that fits both limits.</caption>
               <thead><tr><th scope="col">Test</th><th scope="col">Venture</th><th scope="col">Assumption</th><th scope="col" className="num">Cost</th><th scope="col" className="num">Hours</th><th scope="col" className="num">Score</th></tr></thead>
               <tbody>
                 {plan.selected.map((s) => (
@@ -102,8 +102,8 @@ function PlanResult({ plan, ventures }: { plan: BudgetPlan; ventures: Record<str
         ) : <EmptyState title="Nothing fits yet">Raise a limit, lower a test&apos;s cost or effort, or price more tests.</EmptyState>}
       </Card>
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]">
-        <Card title="Score by test" eyebrow="Selected highlighted"><ScoreBars plan={plan} /></Card>
-        <Card title="Not selected, and why" eyebrow={`${plan.excluded.length} tests`}>
+        <Card title="Score by test"><ScoreBars plan={plan} /></Card>
+        <Card title="Not selected" eyebrow={`${plan.excluded.length} tests`}>
           {plan.excluded.length ? (
             <ul className="space-y-2.5">
               {plan.excluded.map((x) => (
@@ -117,7 +117,7 @@ function PlanResult({ plan, ventures }: { plan: BudgetPlan; ventures: Record<str
         </Card>
       </div>
       <div className="grid gap-6 xl:grid-cols-2">
-        <Card title="Key assumptions" eyebrow="Coverage">
+        <Card title="Key assumptions">
           <ul className="space-y-1.5 text-sm">
             {plan.coverage.items.map((i) => (
               <li key={`${i.venture_id}-${i.claim_id}`} className="flex items-start gap-2">
@@ -128,13 +128,12 @@ function PlanResult({ plan, ventures }: { plan: BudgetPlan; ventures: Record<str
             {!plan.coverage.items.length ? <li className="text-muted">No uncertain key assumptions in the selected ventures.</li> : null}
           </ul>
         </Card>
-        <Card title="How this was chosen" eyebrow={plan.planner_version}>
+        <Card title="How this was chosen">
           <ul className="list-disc space-y-1 pl-5 text-sm text-ink-2">
-            <li>Every combination of the {plan.combinations.eligible_tests} eligible tests was checked ({fmtNum(String(plan.combinations.searched), 0)} combinations, {fmtNum(String(plan.combinations.feasible_evaluated), 0)} within both limits), so this is the best feasible set for your scores.</li>
-            <li>At most one test per assumption, so an assumption is never counted twice.</li>
+            <li>All {fmtNum(String(plan.combinations.searched), 0)} combinations of the {plan.combinations.eligible_tests} priced tests were checked; {fmtNum(String(plan.combinations.feasible_evaluated), 0)} fit both limits.</li>
+            <li>At most one test is chosen per assumption.</li>
             <li>Ties are broken by: {plan.tie_break.join(", then ")}.</li>
             <li>One currency ({plan.currency}); costs are not converted.</li>
-            <li>{plan.note}</li>
           </ul>
           <ul className="mt-3 space-y-1 text-xs text-muted">{plan.per_venture.map((p) => <li key={p.venture_id}>{p.venture_name}: {p.selected} {p.selected === 1 ? "test" : "tests"}, {money(p.cost)}, {fmtNum(p.effort_hours, 2)} h. Latest decision snapshot: <span className="font-mono">{p.latest_decision_id ?? "none yet"}</span>{ventures[p.venture_id] ? null : " (venture since deleted)"}</li>)}</ul>
         </Card>
@@ -146,7 +145,7 @@ function PlanResult({ plan, ventures }: { plan: BudgetPlan; ventures: Record<str
 function SavedPlans({ onLoad }: { onLoad: (p: SavedBudgetPlan) => void }) {
   const plans = useQuery({ queryKey: ["budget-plans"], queryFn: () => getGateway().listResearchBudgets() });
   if (plans.isLoading) return <Loading label="Loading saved plans" />;
-  if (!plans.data?.length) return <p className="text-sm text-muted">No saved plans yet. Saving keeps an immutable copy; a new budget is saved as a new plan.</p>;
+  if (!plans.data?.length) return <p className="text-sm text-muted">No saved plans yet. Saved plans cannot be edited; save again to keep a new version.</p>;
   return (
     <ol className="space-y-2">
       {plans.data.map((p) => (
@@ -166,8 +165,8 @@ function SavedPlans({ onLoad }: { onLoad: (p: SavedBudgetPlan) => void }) {
 /** Static heading, rendered into the exported HTML so it paints before the venture data loads. */
 export function BudgetPlannerHeader() {
   return (
-    <SectionHeader eyebrow="06 Validation & Forecasts" title="Where should the next research hours go?" actions={<Link href="/validation/" className="btn"><FlaskConical size={15} aria-hidden />Venture experiments</Link>}>
-      Pick up to five ventures, price one test per key assumption, and set one budget. The planner checks every combination and recommends the tests that fit both the cost and the effort limit with the highest total score you assigned.
+    <SectionHeader title="Research budget" actions={<Link href="/validation/" className="btn"><FlaskConical size={15} aria-hidden />Experiments</Link>}>
+      Choose which validation tests to fund across up to five ventures. Enter a cost, hours and a priority score for each test; the planner picks the highest-scoring set that fits your budget and time.
     </SectionHeader>
   );
 }
@@ -245,10 +244,10 @@ export function BudgetPlannerWorkspace() {
   if (list.isLoading || !allLoaded || scope === null || rows === null) return <Loading label="Loading ventures" />;
   return (
     <div className="space-y-6">
-      <Notice tone="info" title="Scores are your judgment, not a forecast">Value scores (0 to 100) are relative priorities you enter. The plan is the best fit for those scores; it is not a calibrated return, a success probability or investment advice.</Notice>
+      <Notice tone="info" title="Scores are your judgment, not a forecast">Scores (0 to 100) are your own priorities. They are not expected returns or probabilities.</Notice>
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
-        <Card title="1. Ventures in this plan" eyebrow={`${scope.length} of max ${MAX_VENTURES}`}>
+        <Card title="1. Ventures in this plan" eyebrow={`${scope.length} of ${MAX_VENTURES}`}>
           <fieldset>
             <legend className="sr-only">Ventures in this plan</legend>
             <ul className="space-y-1.5">
@@ -267,7 +266,7 @@ export function BudgetPlannerWorkspace() {
             </ul>
           </fieldset>
         </Card>
-        <Card title="2. Budget" eyebrow="One currency, no conversion">
+        <Card title="2. Budget">
           <div className="grid gap-4 sm:grid-cols-3">
             <Field label="Currency" htmlFor="bp-cur"><select id="bp-cur" className="field" value={currency} onChange={(e) => setCurrency(e.target.value as "USD" | "BDT")}><option>USD</option><option>BDT</option></select></Field>
             <Field label="Cost limit" htmlFor="bp-cost" hint={`Total ${currency}, up to 2 decimals`}><input id="bp-cost" className="field font-mono" inputMode="decimal" value={costLimit} onChange={(e) => setCostLimit(e.target.value)} placeholder="1500" /></Field>
@@ -275,9 +274,9 @@ export function BudgetPlannerWorkspace() {
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-3">
             <button type="button" className="btn" onClick={applyExample}><Wand2 size={15} aria-hidden />Fill illustrative numbers</button>
-            <p className="text-xs text-muted">Fills empty rows for the fictional seed ventures with made-up numbers labeled SIMULATED.</p>
+            <p className="text-xs text-muted">Fills empty rows on the sample ventures with example numbers, labeled Simulated.</p>
           </div>
-          {exampleUsed ? <p className="mt-2 flex items-center gap-2 text-xs text-ink-2"><LabelTag label="SIMULATED" />Illustrative costs, hours and scores: not estimates of real research costs.</p> : null}
+          {exampleUsed ? <p className="mt-2 flex items-center gap-2 text-xs text-ink-2"><LabelTag label="SIMULATED" />Example costs, hours and scores, not real estimates.</p> : null}
         </Card>
       </div>
 
@@ -285,7 +284,7 @@ export function BudgetPlannerWorkspace() {
         {rows.length ? (
           <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
             <table className="data-table">
-              <caption>One suggested test per uncertain key assumption. Add an alternative to compare two ways of testing the same assumption; only one can be selected. Rows without cost, hours and score are left out of the plan.</caption>
+              <caption>One test per uncertain key assumption. Add an alternative to compare two ways of testing it; only one can be chosen. Rows without cost, hours and score are skipped.</caption>
               <thead><tr><th scope="col">Test</th><th scope="col">Assumption</th><th scope="col" className="num">Cost ({currency})</th><th scope="col" className="num">Hours</th><th scope="col" className="num">Score 0 to 100</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
               <tbody>
                 {rows.map((r) => {
@@ -320,7 +319,7 @@ export function BudgetPlannerWorkspace() {
 
       {!request ? <Notice tone="info" title="Set a cost and an effort limit to see the plan" /> : preview.isError ? <Notice tone="bad" title="The plan cannot be computed">{preview.error instanceof Error ? preview.error.message : String(preview.error)}. Nothing was guessed.</Notice> : preview.data ? <PlanResult plan={preview.data} ventures={ventures} /> : <Loading label="Planning" />}
 
-      <Card title="Save and compare plans" eyebrow="Append-only history" actions={<History size={16} aria-hidden className="text-muted" />}>
+      <Card title="Save and compare plans" actions={<History size={16} aria-hidden className="text-muted" />}>
         <div className="flex flex-wrap items-end gap-3">
           <Field label="Plan name (optional)" htmlFor="bp-label"><input id="bp-label" className="field" value={label} onChange={(e) => setLabel(e.target.value)} placeholder="Q1 discovery" /></Field>
           <button type="button" className="btn btn-primary" onClick={save} disabled={!request || !preview.data || preview.isError}><Save size={15} aria-hidden />Save plan</button>

@@ -85,7 +85,7 @@ function CreateForm({ preset, onDone }: { preset?: VentureInput | null; onDone: 
       <Field label="Constraints (one per line)" htmlFor="constraints"><textarea id="constraints" name="constraints" rows={2} className="field" /></Field>
       <div className="flex flex-wrap items-center gap-3 md:col-span-2">
         <button type="submit" className="btn btn-primary" disabled={busy}><Plus size={15} aria-hidden />{busy ? "Creating" : "Create venture"}</button>
-        <p className="text-xs text-muted">The UI reveals initial hypotheses, not conclusions. {APP_MODE === "demo" ? "Saved only in this browser." : "Saved to your local PostgreSQL."}</p>
+        <p className="text-xs text-muted">New ventures start with every claim marked as a hypothesis. {APP_MODE === "demo" ? "Saved only in this browser." : "Saved to your local PostgreSQL."}</p>
       </div>
       {serverError ? <div className="md:col-span-2"><Notice tone="bad" title="Could not create the venture">{serverError}</Notice></div> : null}
     </form>
@@ -97,7 +97,7 @@ function Generator({ onUse }: { onUse: (i: VentureInput) => void }) {
   const [countries, setCountries] = useState<("US" | "BD")[]>(["BD"]);
   const [state, setState] = useState<{ busy: boolean; ideas?: IdeaSuggestion[]; model?: string; error?: string }>({ busy: false });
   if (APP_MODE === "demo") {
-    return <Notice tone="lock" title="AI idea generation runs only in the local app">The public demo never calls a model. Use the authored catalog or describe your own idea below.</Notice>;
+    return <Notice tone="lock" title="AI idea generation runs only in the local app">The demo does not run models. Pick an example idea or describe your own below.</Notice>;
   }
   const run = async () => {
     setState({ busy: true });
@@ -134,8 +134,8 @@ function Generator({ onUse }: { onUse: (i: VentureInput) => void }) {
 /** Static heading, rendered into the exported HTML so it paints before the venture data loads. */
 export function IdeasHeader() {
   return (
-    <SectionHeader eyebrow="01 Idea Discovery" title="Ideas are hypotheses until evidence says otherwise">
-      Compare ventures, start from an authored prompt, or describe your own. Nothing here is a validated opportunity.
+    <SectionHeader title="Idea Discovery">
+      Compare your ventures, start from an example idea, or describe a new one.
     </SectionHeader>
   );
 }
@@ -149,10 +149,10 @@ export function IdeasWorkspace() {
   const applyPreset = (p: VentureInput) => { setPreset(p); document.getElementById("create")?.scrollIntoView({ behavior: "smooth", block: "start" }); };
   return (
     <div className="space-y-8">
-            <Card title="Venture comparison" eyebrow="Your workspace" className="min-h-[22rem]">
+            <Card title="Venture comparison" className="min-h-[22rem]">
         <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
           <table className="data-table">
-            <caption>Claims by verification state and the current deterministic recommendation for each venture.</caption>
+            <caption>Claims by verification state and the current recommendation for each venture.</caption>
             <thead><tr><th scope="col">Venture</th><th scope="col">Industry</th><th scope="col">Markets</th><th scope="col">Stage</th><th scope="col" className="num">Claims</th><th scope="col" className="num">Verified or estimated</th><th scope="col">Recommendation</th></tr></thead>
             <tbody>
               {(list.data ?? []).map((v, i) => {
@@ -175,11 +175,11 @@ export function IdeasWorkspace() {
         </div>
       </Card>
       {ventures.every((q) => q.data) && ventures.length ? (
-        <Card title="Evidence profile by venture" eyebrow="Heat map, claim counts by state">
+        <Card title="Evidence profile by venture">
           <StateHeatmap rows={ventures.map((q) => ({ name: q.data!.name, claims: q.data!.claims }))} />
         </Card>
       ) : null}
-      <Card title="Authored idea prompts" eyebrow="Hypothetical catalog">
+      <Card title="Example ideas" eyebrow="Examples">
         <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {CATALOG.map((c) => (
             <li key={c.name} className="flex flex-col rounded-xl border border-line bg-bg-2 p-4">
@@ -194,7 +194,7 @@ export function IdeasWorkspace() {
       <Card title="Generate ideas with a local model" eyebrow="Optional">
         <Generator onUse={applyPreset} />
       </Card>
-      <Card title={preset ? `New venture from "${preset.name}"` : "Create a venture"} eyebrow="Journey A" id="create">
+      <Card title={preset ? `New venture from "${preset.name}"` : "Create a venture"} id="create">
         <CreateForm preset={preset} onDone={(id) => router.push(`/ventures/view/?venture=${id}`)} />
       </Card>
     </div>
