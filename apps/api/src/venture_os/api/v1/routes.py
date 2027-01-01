@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 from datetime import UTC, datetime
+from decimal import Decimal
 from typing import Any
 
 from fastapi import APIRouter, HTTPException, Query, Request, Response
@@ -515,8 +516,8 @@ def preview_concentration(vid: str, body: s.ConcentrationRequest) -> dict[str, A
 def save_concentration(vid: str, body: s.ConcentrationSave) -> dict[str, Any]:
     request = body.model_dump(exclude={"label"})
     scenario, result = _concentration(vid, request)
-    largest = result["concentration"]["largest"]
-    label = body.label.strip() or f"{scenario['name']} v{scenario['version']}, largest {largest['name']}"
+    pct = (Decimal(result["concentration"]["largest"]["share"]) * 100).quantize(Decimal("0.1"))
+    label = body.label.strip() or f"{scenario['name']} v{scenario['version']}, largest share {pct}%"
     with _engine().begin() as conn:
         return store.save_concentration_analysis(conn, vid, request, result, label)
 

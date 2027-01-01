@@ -13,6 +13,8 @@ import { WithVenture } from "../page";
 
 const LEVEL_TONE = { LOW: "good", MODERATE: "warn", HIGH: "bad" } as const;
 const AMOUNT = /^\d+(\.\d{1,2})?$/;
+/** True when cash runs out, and sooner than in the base scenario. */
+const sooner = (after: number | null, base: number | null) => after !== null && (base === null || after < base);
 
 type Row = RevenueAccount & { kind: AccountKind };
 
@@ -48,9 +50,11 @@ function compute(s: Scenario | undefined, rows: Row[], lost: string[], month: nu
 function MixTable({ rows, setRows, lost, setLost, currency }: { rows: Row[]; setRows: (r: Row[]) => void; lost: string[]; setLost: (l: string[]) => void; currency: string }) {
   const update = (id: string, patch: Partial<Row>) => setRows(rows.map((r) => (r.id === id ? { ...r, ...patch } : r)));
   return (
+    <>
+    <p className="text-sm text-ink-2">Current monthly revenue by customer or segment, in {currency}. Tick the ones to lose in the loss test.</p>
     <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Revenue mix">
       <table className="data-table">
-        <caption>Current monthly revenue by customer or segment, in {currency}. Tick the ones to lose in the loss test.</caption>
+        <caption className="sr-only">Current monthly revenue by customer or segment, in {currency}.</caption>
         <thead><tr><th scope="col">Lose</th><th scope="col">Customer or segment</th><th scope="col">Type</th><th scope="col" className="num">Monthly revenue</th><th scope="col"><span className="sr-only">Remove</span></th></tr></thead>
         <tbody>
           {rows.map((r, i) => (
@@ -65,6 +69,7 @@ function MixTable({ rows, setRows, lost, setLost, currency }: { rows: Row[]; set
         </tbody>
       </table>
     </div>
+    </>
   );
 }
 
@@ -98,7 +103,7 @@ function LossOutcome({ r }: { r: ConcentrationResult }) {
         <Stat label="Revenue lost" value={fmtMoney(l.lost_revenue, c)} sub={`months ${l.month} to ${r.months}`} tone="bad" />
         <Stat label="Ending cash" value={fmtMoney(l.after.ending_cash, c)} sub={`base ${fmtMoney(r.base.ending_cash, c)}`} />
         <Stat label="Change in ending cash" value={fmtMoney(l.ending_cash_change, c)} tone={Number(l.ending_cash_change) < 0 ? "warn" : undefined} />
-        <Stat label="Cash runs out" value={l.after.cash_out_month ? `Month ${l.after.cash_out_month}` : "No"} sub={r.base.cash_out_month ? `base: month ${r.base.cash_out_month}` : "base: no"} tone={l.after.cash_out_month && !r.base.cash_out_month ? "bad" : undefined} />
+        <Stat label="Cash runs out" value={l.after.cash_out_month ? `Month ${l.after.cash_out_month}` : "No"} sub={r.base.cash_out_month ? `base: month ${r.base.cash_out_month}` : "base: no"} tone={sooner(l.after.cash_out_month, r.base.cash_out_month) ? "bad" : undefined} />
       </div>
       <Chart categories={categories} series={series} label={`Month-end cash in ${c} for the base scenario and after the loss, months 1 to ${r.months}. The sensitivity table lists ending values.`} height={240} yFormatter={(v) => fmtNum(String(Math.round(v)), 0)} />
     </div>
@@ -108,9 +113,11 @@ function LossOutcome({ r }: { r: ConcentrationResult }) {
 function SingleLossTable({ r }: { r: ConcentrationResult }) {
   const c = r.currency;
   return (
+    <div className="space-y-3">
+    <p className="text-sm text-ink-2">Effect of losing each entry on its own from month {r.loss_month}, largest effect first. {r.base.cash_out_month ? `In the base scenario cash runs out in month ${r.base.cash_out_month}; earlier months are highlighted.` : "The base scenario does not run out of cash."}</p>
     <div className="overflow-x-auto" tabIndex={0} role="region" aria-label="Scrollable table">
       <table className="data-table">
-        <caption>Effect of losing each entry on its own from month {r.loss_month}, largest effect first.</caption>
+        <caption className="sr-only">Effect of losing each entry on its own from month {r.loss_month}, largest effect first.</caption>
         <thead><tr><th scope="col">Customer or segment</th><th scope="col" className="num">Share</th><th scope="col" className="num">Revenue lost</th><th scope="col" className="num">Ending cash</th><th scope="col" className="num">Change</th><th scope="col">Cash runs out</th></tr></thead>
         <tbody>
           {r.single_loss.map((x) => (
@@ -120,11 +127,12 @@ function SingleLossTable({ r }: { r: ConcentrationResult }) {
               <td className="num">{fmtMoney(x.lost_revenue, c)}</td>
               <td className="num">{fmtMoney(x.ending_cash_after, c)}</td>
               <td className="num">{fmtMoney(x.ending_cash_change, c)}</td>
-              <td>{x.cash_out_month ? <Pill tone="bad">Month {x.cash_out_month}</Pill> : <span className="text-muted">No</span>}</td>
+              <td>{x.cash_out_month ? (sooner(x.cash_out_month, r.base.cash_out_month) ? <Pill tone="bad">Month {x.cash_out_month}</Pill> : <span>Month {x.cash_out_month}</span>) : <span className="text-muted">No</span>}</td>
             </tr>
           ))}
         </tbody>
       </table>
+    </div>
     </div>
   );
 }
@@ -230,7 +238,7 @@ function Inner({ v }: { v: Venture }) {
           <Card title="Sensitivity to each loss"><SingleLossTable r={r} /></Card>
           <Card title="Save analysis">
             <div className="flex flex-wrap items-end gap-3">
-              <div className="min-w-[16rem] flex-1"><Field label="Label (optional)" htmlFor="cc-label"><input id="cc-label" className="field" maxLength={120} value={label} onChange={(e) => setLabel(e.target.value)} placeholder={`${scenario?.name} v${scenario?.version}, largest ${r.concentration.largest.name}`} /></Field></div>
+              <div className="min-w-[16rem] flex-1"><Field label="Label (optional)" htmlFor="cc-label"><input id="cc-label" className="field" maxLength={120} value={label} onChange={(e) => setLabel(e.target.value)} placeholder={`${scenario?.name} v${scenario?.version}, largest share ${fmtPct(r.concentration.largest.share)}`} /></Field></div>
               <button type="button" className="btn btn-primary" disabled={busy} onClick={save}><Save size={15} aria-hidden />{busy ? "Saving" : "Save analysis"}</button>
             </div>
             {msg ? <div className="mt-3"><Notice tone={msg.ok ? "info" : "bad"} title={msg.ok ? "Saved" : "Not saved"}>{msg.text}</Notice></div> : null}

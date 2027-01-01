@@ -603,7 +603,7 @@ def test_concentration_preview_save_and_history_are_append_only(client, engine):
         json={**_mix(loss={"account_ids": ["bay"], "month": 1}), "label": "Lose Bay clinics"},
     ).json()
     assert first["result"]["loss"] == r["loss"] and first["inputs_hash"] != second["inputs_hash"]
-    assert first["label"].endswith("largest Regional dental group") and second["label"] == "Lose Bay clinics"
+    assert first["label"] == "Base v1, largest share 52.0%" and second["label"] == "Lose Bay clinics"
     history = client.get("/api/v1/ventures/clinicflow/concentration-analyses").json()
     assert [h["id"] for h in history] == [second["id"], first["id"]]
     assert client.get("/api/v1/ventures/shonar-budget/concentration-analyses").json() == []

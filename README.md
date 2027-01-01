@@ -67,6 +67,14 @@ Self links, unknown or duplicate IDs and cycles are rejected with 422 `INVALID_D
 
 ![Experiment order](docs/screenshots/18-validation-dependency-plan.png)
 
+### Customer concentration
+
+**Venture Simulator, Customer concentration** (`/simulator/concentration/`) shows how much revenue depends on a few customers or segments. For a saved scenario, enter up to 25 customers or segments with their current monthly revenue. The page shows the largest share, the top three share, HHI, how many entries make up half of revenue and a level (moderate from 10% largest share, high from 25%; these are policy thresholds).
+
+Tick entries to lose and pick a month: their share of modeled revenue and variable cost is removed from that month on, and the 24-month cash outlook is recalculated next to the base scenario. Fixed, step and acquisition costs are unchanged. A table ranks the effect of losing each entry on its own. Analyses are saved as new records and never change the scenario. **Fill example mix** adds made-up rows labeled Simulated.
+
+![Customer concentration](docs/screenshots/19-customer-concentration.png)
+
 ## Quick start (local full mode)
 
 Prerequisites: Node.js 22+, pnpm 10, Python 3.12+, [uv](https://docs.astral.sh/uv/), PostgreSQL 16 (Docker Desktop or a local install). Ollama is optional.
@@ -120,9 +128,9 @@ NEXT_PUBLIC_BASE_PATH=/VentureDecisionOS node scripts/serve_static.mjs apps/web/
 
 | Command | What it checks |
 | --- | --- |
-| `cd apps/api && uv run pytest -q` | 145 tests: validation dependency fixtures, permutation oracle and cycle properties; research budget planner fixtures, brute-force oracle and properties; economics formulas and properties (Hypothesis), evidence verification, review audit and agreement, decision gate, forecast hash chain, SSRF guards, provider adapters, DuckDB analytics, API and PostgreSQL append-only triggers |
+| `cd apps/api && uv run pytest -q` | 203 tests: customer concentration fixtures and oracle; validation dependency fixtures, permutation oracle and cycle properties; research budget planner fixtures, brute-force oracle and properties; economics formulas and properties (Hypothesis), evidence verification, review audit and agreement, decision gate, forecast hash chain, SSRF guards, provider adapters, DuckDB analytics, API and PostgreSQL append-only triggers |
 | `pnpm test` | Python/TypeScript parity on golden fixtures, OpenAPI contract coverage, formatting |
-| `pnpm --filter web build:e2e` then `pnpm test:e2e` | 24 Playwright tests: every demo route, axe accessibility, mobile, keyboard, the budget and dependency planners, and the local golden walkthrough against FastAPI and PostgreSQL |
+| `pnpm --filter web build:e2e` then `pnpm test:e2e` | 27 Playwright tests: every demo route, axe accessibility, mobile, keyboard, the budget, dependency and concentration pages, and the local golden walkthrough against FastAPI and PostgreSQL |
 | `uv run --project apps/api python scripts/model_eval.py` | 20 synthetic review bundles; every scripted failure mode must be caught |
 | `uv run --project apps/api python scripts/verify_fixture_sources.py` | Pinned snapshot digests and claim states reproduce |
 | `python3 scripts/check_no_secrets.py . apps/web/out` | No credentials in the repo or the public bundle |
@@ -134,7 +142,7 @@ If Playwright's bundled browser is not installed, set `PLAYWRIGHT_CHROMIUM_PATH`
 ```
 apps/api        FastAPI, SQLAlchemy, Alembic, research worker, providers, tests
 apps/web        Next.js 16 App Router UI (static export), Playwright E2E
-packages/domain Deterministic TypeScript engines (economics, evidence, review, decision, forecasts, export)
+packages/domain Deterministic TypeScript engines (economics, concentration, evidence, review, decision, forecasts, export)
 packages/contracts  OpenAPI exported from FastAPI and the client endpoint table checked against it
 packages/fixtures   Pinned World Bank snapshot, curated vendor source records and the seed ventures
 scripts         seed, golden fixtures, demo build, secret scan, source verification, evaluation

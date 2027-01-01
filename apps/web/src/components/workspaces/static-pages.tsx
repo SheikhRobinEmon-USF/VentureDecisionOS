@@ -56,6 +56,9 @@ export function Methodology() {
         <Card title="Validation dependency planner (validation-dependencies-1.0.0)">
           <p className="text-sm text-ink-2">Experiments may name prerequisite experiments in the same venture. A prerequisite is satisfied only by an upstream test that SUCCEEDED with a CONFIRMED outcome; until then the downstream test cannot start or record a result. Self, unknown, duplicate and circular links are refused with the exact loop. The execution order lists every test after its prerequisites, ties following the experiment log. The KPI counts recorded starts whose prerequisites were satisfied; earlier starts are shown as unrecorded.</p>
         </Card>
+        <Card title="Customer concentration (concentration-1.0.0)">
+          <p className="text-sm text-ink-2">Shares come from the entered monthly revenue of up to 25 customers or segments. HHI is the sum of squared percentage shares (0 to 10,000). Level uses the largest share: moderate from 10%, high from 25%; these are policy thresholds, not a standard. A loss removes the lost share of modeled revenue and variable cost, rounded to cents each month, from the chosen month to the end of the horizon; fixed, step and acquisition costs are unchanged. The saved scenario is read only, and each saved analysis is a new record.</p>
+        </Card>
         <Card title="Forecasts">
           <p className="text-sm text-ink-2">Events are observable and date-bounded with a denominator and evidence standard. Versions are hash-chained (SHA-256 over canonical JSON) and append-only; PostgreSQL triggers reject UPDATE and DELETE. Outcomes are separate records. Probabilities are UNCALIBRATED. Brier score and log loss exist only as engineering checks on synthetic fixtures.</p>
         </Card>

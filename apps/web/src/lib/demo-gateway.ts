@@ -6,7 +6,7 @@
  */
 import {
   checkTransition, DependencyError, planDependencies, PrerequisiteUnmet, validateDependencyGraph,
-  analyzeConcentration, ConcentrationError, BudgetError, buildPlannerContext, contentHash, planResearchBudget, type BudgetRequest,
+  analyzeConcentration, ConcentrationError, D, BudgetError, buildPlannerContext, contentHash, planResearchBudget, type BudgetRequest,
   decisionFreshnessHistory, dossierJson, dossierMarkdown, evaluateVenture, lockVersion, runScenario, ScenarioError, verifyClaim,
   type Claim, type Evidence, type Experiment, type Forecast, type ForecastVersion, type Outcome, type Scenario, type ScenarioInputs, type SeedData, type Venture,
 } from "@vdos/domain";
@@ -298,7 +298,7 @@ export class DemoGateway implements DataGateway {
     const v = s.ventures.find((x) => x.id === ventureId)!;
     const saved: SavedConcentration = {
       id: uid("ca"), venture_id: ventureId, scenario_id: input.scenario_id, created_at: now(), inputs_hash: await contentHash(input), request: clone(input), result,
-      label: label?.trim() || `${result.scenario.name} v${result.scenario.version}, largest ${result.concentration.largest.name}`,
+      label: label?.trim() || `${result.scenario.name} v${result.scenario.version}, largest share ${new D(result.concentration.largest.share).times(100).toFixed(1)}%`,
     };
     // Append-only: each analysis is a new record; the scenario and earlier analyses are never edited.
     s.concentration = [...(s.concentration ?? []), saved];

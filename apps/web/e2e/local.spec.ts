@@ -129,3 +129,26 @@ test("local: the API refuses to start a test before its prerequisites have confi
   const after = await (await request.get(`${API}/api/v1/ventures/clinicflow`)).json();
   expect(after.experiments.find((e: { id: string }) => e.id === "cf-exp-1").status).toBe("PLANNED");
 });
+
+test("local: concentration analyses are computed by the API and saved append-only", async ({ page, request }) => {
+  const url = `${API}/api/v1/ventures/clinicflow/concentration-analyses`;
+  const before = (await (await request.get(url)).json()).length;
+  await page.goto("/simulator/concentration/?venture=clinicflow");
+  for (const [i, [name, amount]] of ([["Anchor clinic group", "400"], ["Second practice", "300"], ["Everyone else", "300"]] as const).entries()) {
+    await page.getByRole("button", { name: "Add customer" }).click();
+    await page.getByLabel(`Name, row ${i + 1}`).fill(name);
+    await page.getByLabel(`Monthly revenue, row ${i + 1}`).fill(amount);
+  }
+  await page.getByLabel("Lose Anchor clinic group").check();
+  await page.getByLabel("Loss starts in month").selectOption("4");
+  const shown = await page.locator("p.eyebrow", { hasText: "Revenue lost" }).locator("xpath=following-sibling::p[1]").textContent();
+  await page.getByRole("button", { name: "Save analysis" }).click();
+  await expect(page.getByText(/Saved "Base v1, largest share 40.0%"/)).toBeVisible();
+  const list = await (await request.get(url)).json();
+  expect(list.length).toBe(before + 1);
+  const saved = list[0].result;
+  expect(saved.concentration.hhi).toBe("3400.00");
+  expect(saved.loss.month).toBe(4);
+  // The browser preview and the API agree to the dollar shown.
+  expect(shown).toBe(`$${Math.round(Number(saved.loss.lost_revenue)).toLocaleString("en-US")}`);
+});
